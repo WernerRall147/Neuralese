@@ -1,0 +1,29 @@
+name: Open problem
+description: Suggest a question the project should work on, with a measurable success criterion.
+title: "[Problem] "
+labels: ["open-problem"]
+body:
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+    validations:
+      required: true
+  - type: textarea
+    id: known
+    attributes:
+      label: What is already known
+      description: Link findings and papers you have read. Mark anything unverified.
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: Success criteria
+      description: Something measurable that another contributor could check.
+    validations:
+      required: true
+  - type: textarea
+    id: approach
+    attributes:
+      label: Suggested approach and first steps

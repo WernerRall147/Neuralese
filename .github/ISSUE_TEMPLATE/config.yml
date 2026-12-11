@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/WernerRall147/Neuralese/security/advisories/new
+    about: Please report vulnerabilities privately, not in public issues.
+  - name: Read the evidence standard
+    url: https://github.com/WernerRall147/Neuralese/blob/main/docs/evidence-standard.md
+    about: How findings are labelled and graded, for humans and agents alike.

@@ -1,0 +1,53 @@
+# P-009: Read the illegible band with better verbalization
+
+| | |
+|---|---|
+| **Status** | Open |
+| **Difficulty** | Medium |
+| **Compute** | CPU |
+| **Builds on** | [F-005](../findings/F-005-self-verbalization-outlasts-projection.md), [F-007](../findings/F-007-injection-reveals-hidden-content.md) |
+
+## Why it matters
+
+In SmolLM2-135M, layers ~18–23 are nearly unreadable by every training-free tool. Our
+verbalization recovers 6% of tokens at layer 18 and none at layer 21, and the logit lens
+manages 4–8% ([F-005](../findings/F-005-self-verbalization-outlasts-projection.md)).
+Yet vectors from those depths still steer behaviour
+([F-007](../findings/F-007-injection-reveals-hidden-content.md)). The information is there;
+we cannot read it yet.
+
+## What we know
+
+- *Measured.* One identity prompt (`cat -> cat`, `1135 -> 1135`, `hello -> hello`, `x ->`)
+  with single-position replacement at the vector's own layer.
+- *Cited.* [Patchscopes](https://arxiv.org/abs/2401.06102) shows that the target prompt,
+  target layer and target model all matter, and that a larger model can explain a
+  smaller one's representations.
+- *Cited.* [SelfIE](https://arxiv.org/abs/2403.10949) and
+  [Activation Oracles](https://arxiv.org/abs/2512.15674) use other interpretation prompts.
+  Activation Oracles inject with norm-matched addition rather than replacement.
+
+## Suggested approach
+
+Vary one thing at a time:
+
+- **Target prompt:** description prompts ("x: a word meaning"), cloze prompts, or several
+  placeholders.
+- **Target layer:** patch a layer-L vector into an *earlier* layer of the target prompt.
+- **Injection mode:** replace versus norm-matched addition.
+- **Reader model:** a larger reader, with a map from [P-004](P-004-cross-model-packets.md).
+
+Report every variant on EXP-001's 52-token set, with a no-vector control to show that the
+answer is not coming from the prompt.
+
+## Success criteria
+
+- At least 50% identity accuracy at layers 18–24 on the EXP-001 token set, with controls.
+- Or: a well-documented negative result showing which variants were tried.
+
+## Getting started
+
+- `neuralese.lab.communicate.verbalize` is ten lines, so copy it and vary the prompt and
+  layer.
+- `engine.generate(ids, patches={layer: {position: (vector, mode)}})` supports `"replace"`
+  and `"add"`.

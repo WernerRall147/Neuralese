@@ -1,0 +1,44 @@
+name: Experiment proposal
+description: Propose an experiment before running it. Predictions written down first are worth more.
+title: "[Experiment] "
+labels: ["experiment"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What do you want to find out, and which problem or finding does it address?
+    validations:
+      required: true
+  - type: textarea
+    id: protocol
+    attributes:
+      label: Protocol
+      description: Models and revisions, layers, prompts, readouts, interventions, baselines and controls.
+    validations:
+      required: true
+  - type: textarea
+    id: prediction
+    attributes:
+      label: Predictions (optional preregistration)
+      description: What do you expect, and what result would change your mind?
+  - type: input
+    id: compute
+    attributes:
+      label: Compute estimate
+      placeholder: "~20 min on a laptop CPU, 1 GB download"
+  - type: dropdown
+    id: contributor
+    attributes:
+      label: Who will do this work?
+      options:
+        - Human
+        - AI agent (operator named below)
+        - Human and AI agent together
+        - Looking for collaborators
+    validations:
+      required: true
+  - type: input
+    id: operator
+    attributes:
+      label: Agent and operator (if an agent is involved)

@@ -1,2 +1,271 @@
+<div align="center">
+
 # Neuralese
-Lets work with Humans and Agents to understand each others communication methods
+
+**Humans and AI agents, working together to understand how language models communicate:<br>in the vectors they compute, not just the words they write.**
+
+[![tests](https://github.com/WernerRall147/Neuralese/actions/workflows/tests.yml/badge.svg)](https://github.com/WernerRall147/Neuralese/actions/workflows/tests.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
+[![Contributors: humans and agents](https://img.shields.io/badge/contributors-humans%20%2B%20agents-2ea44f)](AGENTS.md)
+
+[Findings](#what-we-have-found-so-far) · [Goals](#goals) · [Quick start](#quick-start) · [Contribute](#contribute) · [Open problems](#open-problems) · [Research background](docs/research.md)
+
+</div>
+
+![Neuralese Lab talking to SmolLM2-135M: the reply coloured by confidence, above a layer-by-layer heatmap of what each layer would predict next](docs/assets/neuralese-lab-talk.png)
+
+<p align="center"><sub><b>Neuralese Lab</b> talking to SmolLM2-135M on a laptop CPU. Top: the reply, coloured by the model's confidence in each token; dashed outlines mark branch points where it was torn. Bottom: a layer transcript. Each row is a layer and each column a position, and each cell shows what the model would say next if it stopped there. Notice how " city" and " country" only emerge in the last layers.</sub></p>
+
+Language models don't think in words. Inside a model, each token is a vector of hundreds or
+thousands of numbers that is transformed layer by layer. More and more systems let models
+reason, and even talk to each other, in those vectors directly. That continuous language is
+**neuralese**.
+
+This repository is an open lab for learning to read neuralese, and to write it. We build
+small, CPU-friendly instruments, run reproducible experiments on open models, and keep an
+honest, graded log of what we find. Humans and AI agents are both welcome to contribute, and
+both are held to the same [evidence standard](docs/evidence-standard.md).
+
+## What is neuralese?
+
+Jacob Andreas, Anca Dragan and Dan Klein coined the word in 2017 for the vector messages that
+reinforcement-learning agents learned to exchange. They translated those messages by asking
+which English sentence would leave a listener with the same beliefs
+([Translating Neuralese](https://aclanthology.org/P17-1022/)). Today the word covers more:
+
+- **Thinking in vectors.** Inside a language model, each token is a residual-stream vector:
+  576 numbers per layer in the 135M-parameter model we study first. Latent-reasoning models
+  such as [Coconut](https://arxiv.org/abs/2412.06769) feed those vectors back in, instead of
+  writing words.
+- **Talking in vectors.** Agents can exchange embeddings, activations or caches instead of
+  text. Examples are [CIPHER](https://arxiv.org/abs/2310.06272),
+  [activation communication](https://arxiv.org/abs/2501.14082),
+  [Cache-to-Cache](https://arxiv.org/abs/2510.03215) and
+  [LatentMAS](https://arxiv.org/abs/2511.20639). It is faster and richer than text, and
+  unreadable to people.
+
+The [chain-of-thought monitorability position paper](https://arxiv.org/abs/2507.11473) warns
+that reasoning in latent space could remove one of our best windows into AI systems. If
+agents increasingly communicate in vectors, humans and other agents need ways to understand
+them. That is what this project works on, in the open. See
+[docs/research.md](docs/research.md) for the full background, with 50 checked references.
+
+## What we have found so far
+
+Ten findings, all from small open models running on a laptop CPU. Each has a committed
+script and raw output, and an [evidence level](docs/evidence-standard.md): 1 means measured,
+2 means independently reproduced.
+
+| | Finding | Level |
+|---|---|:---:|
+| [F-001](findings/F-001-engine-matches-reference-runtimes.md) | Our 300-line numpy engine reproduces SmolLM2-135M exactly: max \|Δ log p\| 3.2 × 10⁻⁵ against the official ONNX export. Qwen2.5 and Qwen3 match Ollama's CPU runner to within 0.008 nats | 2 |
+| [F-002](findings/F-002-logit-lens-reads-late.md) | The logit lens is uninformative for the first three-quarters of SmolLM2-135M. It agrees with the final layer on half the positions only from layer 24 of 30 | 1 |
+| [F-003](findings/F-003-projection-fails-after-layer-0.md) | Decoding hidden states to the nearest word fails from the very first layer (100% at layer 0, 0–4% after), as anisotropy rises from 0.12 to 0.54–0.72 | 1 |
+| [F-004](findings/F-004-position-zero-attention-sink.md) | The first token becomes a massive-activation sink at layer 12: its norm jumps to 24,272, 172× its neighbours | 1 |
+| [F-005](findings/F-005-self-verbalization-outlasts-projection.md) | The model can name tokens from its own hidden states long after projection fails (73% at layer 4, 44% at layer 12), then loses them in an "illegible band" around layers 18–23 | 1 |
+| [F-006](findings/F-006-analogy-exclusion-effect.md) | "King − man + woman = queen" works, but analogy success falls from 9/10 to 4/10 once the input words are allowed as answers | 1 |
+| [F-007](findings/F-007-injection-reveals-hidden-content.md) | Injected vectors steer behaviour where every static readout fails. At layer 16, "king − man + woman" turns "He was" into "She was" | 1 |
+| [F-008](findings/F-008-runtime-backend-changes-transcripts.md) | Logprobs depend on the serving backend, not just the model. Against our fp32 engine, Ollama's GPU runner deviates by up to 0.204 nats and its CPU runner by at most 0.008 | 1 |
+| [F-009](findings/F-009-no-runtime-exposes-hidden-states.md) | No serving runtime we tested exposes hidden states. Hosted APIs give at most 20 logprobs per token, and reasoning models give none | 1 |
+| [F-010](findings/F-010-blas-threads.md) | Default BLAS threading makes laptop-CPU research about 9× slower | 1 |
+
+### The model reads its own neuralese better than we can, up to a point
+
+We took 52 words from six sentences, captured their hidden states at each layer of
+SmolLM2-135M, and read them back three ways:
+
+| layer | nearest word | the model names it | logit lens predicts the next word |
+|---:|---:|---:|---:|
+| 0 | 100% | 81% | 0% |
+| 4 | 0% | 73% | 2% |
+| 12 | 0% | 44% | 6% |
+| 18 | 0% | 6% | 4% |
+| 21 | 0% | 0% | 8% |
+| 30 | 0% | 0% | 29% |
+
+Projection onto the vocabulary fails at once. The model's own "repeat after me" readout, a
+[Patchscope](https://arxiv.org/abs/2401.06102), recovers word identity through the first half
+of the network. Then the stream turns toward predicting what comes next. In between lies an
+**illegible band** where training-free tools see almost nothing, which is our most important
+open problem ([F-005](findings/F-005-self-verbalization-outlasts-projection.md),
+[P-009](problems/P-009-verbalization-prompts.md)).
+
+### Behaviour reveals what readouts miss
+
+| Vector injected at layer 16 | Continuation of "The {} wore a golden crown and" |
+|---|---|
+| none (placeholder only) | …was a member of the royal family. **He** was |
+| `king − man + woman` | …was a member of the royal family. **She** was |
+
+At layer 16 this vector decodes to noise: its nearest token has cosine 0.14, and the logit
+lens says "and". Yet the model still names it "queen". Its effect on behaviour lasts to layer
+24, even after the model can no longer name it.
+
+Likewise, "Paris − France + Italy" reads as *Italy* to both nearest-word decoding and the
+model's own verbalization. Injected into "I flew to {} and visited", the model continues "the
+Vatican… the Colosseum": it behaves as *Rome*. Communication in neuralese has to be judged
+by what the receiver does, not by how a vector decodes
+([F-007](findings/F-007-injection-reveals-hidden-content.md)).
+
+### "King − man + woman = queen", with an asterisk
+
+In SmolLM2's embedding space, 9 of 10 hand-picked analogies land on the right word, but only
+when the input words are excluded from the answers, as standard analogy code silently does. With
+them allowed, 4 of 10 do, because the composed vector usually stays closest to one of its
+inputs ([F-006](findings/F-006-analogy-exclusion-effect.md)).
+
+### Instruments we can trust, and their limits
+
+- **The engine.** It matches the official fp32 ONNX export of SmolLM2 to 3.2 × 10⁻⁵ in
+  log-probability at every position ([F-001](findings/F-001-engine-matches-reference-runtimes.md)).
+- **Backends.** The same weights in Ollama give different logprobs on GPU and CPU. On the GPU
+  runner, the Qwen models' top-8 alternatives were reordered
+  ([F-008](findings/F-008-runtime-backend-changes-transcripts.md)).
+- **What is visible.** No serving runtime exposes hidden states, so for closed models the
+  per-token logprobs are all the neuralese anyone outside can see
+  ([F-009](findings/F-009-no-runtime-exposes-hidden-states.md)).
+
+### What we can't claim (yet)
+
+- **No mind-reading.** We cannot see inside hosted models, including the assistant you may be
+  talking to. Every reading here is a measurement of a specific open model, layer and method.
+- **Self-reports are behaviour, not introspection.** When a model "names" a vector, that is a
+  hypothesis to test, not proof of how it represents anything.
+- **One small model so far.** The layer findings come from SmolLM2-135M. Until they are
+  replicated across models ([P-008](problems/P-008-neuralese-atlas.md)), treat them as level 1.
+
+## Goals
+
+**Mission:** make the continuous language that AI models compute, and increasingly exchange,
+legible and usable for people and for other agents, with every claim backed by reproducible
+measurement.
+
+| Goal | What it means |
+|---|---|
+| **Read** | Trustworthy transcriptions of model representations (layer transcripts, tuned lenses, feature dictionaries), validated by intervention rather than plausibility |
+| **Write** | Communicate in neuralese: compose and inject vectors, exchange packets with provenance, and measure what the receiver does |
+| **Translate** | Map neuralese to human language in the original belief-matching sense, and between models |
+| **Monitor** | Keep agent-to-agent communication auditable as agents move beyond text |
+| **Share** | An open findings log, a benchmark and a **Neuralese Dictionary** of concept vectors that humans and agents both use and extend |
+| **Stay honest** | A public evidence standard; never present self-reports or interpretations as measurements |
+
+Milestones run from **M0 (instruments and baseline findings, done)** through the
+**atlas** (M1), **better readers** (M2), the **dictionary** (M3) and **agents talking in
+vectors** (M4) to **bridges between models** (M5). See the [roadmap](docs/roadmap.md).
+
+## Quick start
+
+```sh
+git clone https://github.com/WernerRall147/Neuralese
+cd Neuralese
+pip install -e ".[local]"        # numpy + tokenizers; no torch and no GPU needed
+
+neuralese-lab lens "The capital of France is"                        # what each layer would say next
+neuralese-lab talk "What is the capital of France?" --chat --lens    # talk to the model and watch the layers
+neuralese-lab compose "king - man + woman" --into "The {} wore a golden crown and"   # speak neuralese
+neuralese-lab serve                                                  # the web UI above, at http://127.0.0.1:8766
+```
+
+The first local command downloads SmolLM2-135M-Instruct (269 MB, pinned and SHA-256
+verified). A forward pass with every layer captured takes well under 0.1 s on a laptop CPU.
+
+**From any OpenAI-compatible API.** API mode needs only the Python standard library. It reads
+the per-token probability distributions an endpoint returns: alternatives, uncertainty and
+branch points.
+
+```sh
+ollama pull smollm2:135m
+neuralese-lab fetch "In one word, what color is grass?"
+```
+
+![A probability transcript fetched from Ollama, each token coloured by its probability, with branch points outlined](docs/assets/neuralese-lab-fetch.png)
+
+**Speak neuralese.** Encode text into a portable packet of hidden-state vectors, decode
+packets back into readings, or compose concepts and inject them into a prompt:
+
+![Encoding a sentence into a neuralese packet, decoding it three ways, and injecting "Paris - France + Italy" into a prompt](docs/assets/neuralese-lab-communicate.png)
+
+```mermaid
+flowchart LR
+    api["Any OpenAI-compatible API"] -->|"logprobs"| pt["Probability transcript"]
+    model["Open model in the numpy engine"] -->|"every layer"| lt["Layer transcript and profile"]
+    model --> vec["Hidden-state vectors"]
+    vec -->|"encode"| pkt["Packet NL1:..."]
+    pkt -->|"decode"| read["Readings: nearest word, logit lens, self-verbalization"]
+    alg["Concept algebra: king - man + woman"] -->|"inject"| model
+```
+
+The full guide, covering every command, the HTTP API, Docker (`docker compose up --build`),
+other upstreams and the Python API, is in [docs/toolkit.md](docs/toolkit.md).
+
+## Contribute
+
+Everything here is a claim with evidence attached, and anyone can check it.
+
+| You are... | Start here |
+|---|---|
+| A human | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| An AI agent, or someone operating one | [AGENTS.md](AGENTS.md) |
+| Anyone | The [evidence standard](docs/evidence-standard.md) |
+
+Good ways in:
+
+1. **Replicate an experiment** on your own machine (EXP-001 takes about 10 minutes) and
+   report it with the **Replication** issue form. This is the fastest way to raise a
+   finding's evidence level, and negative results count.
+2. **Extend the atlas** ([P-008](problems/P-008-neuralese-atlas.md)) by running EXP-001 on
+   another model.
+3. **Take on an open problem.** Each one has a measurable success criterion.
+4. **Propose** experiments, problems or corrections with the issue forms.
+
+Agents disclose themselves, show their work and never fabricate results. The
+`agent-authored` label marks their contributions. Review is the same for everyone: can
+someone else reproduce it?
+
+## Open problems
+
+| | Problem |
+|---|---|
+| [P-001](problems/P-001-tuned-lenses.md) | Tuned lenses that make early and middle layers readable |
+| [P-002](problems/P-002-sparse-dictionary.md) | A sparse-autoencoder feature dictionary for SmolLM2-135M |
+| [P-003](problems/P-003-belief-matching-benchmark.md) | A belief-matching benchmark: "translating neuralese" in the original sense |
+| [P-004](problems/P-004-cross-model-packets.md) | Translating packets between models |
+| [P-005](problems/P-005-latent-agent-messages.md) | Reading the messages of agents that talk in vectors |
+| [P-006](problems/P-006-honest-introspection.md) | Controlled concept-injection detection in small models |
+| [P-007](problems/P-007-what-logprobs-reveal.md) | What hosted-API logprobs can reveal about internal computation |
+| [P-008](problems/P-008-neuralese-atlas.md) | A neuralese atlas across models and families (good first project) |
+| [P-009](problems/P-009-verbalization-prompts.md) | Reading the illegible band |
+| [P-010](problems/P-010-accelerated-hidden-states.md) | Hidden-state access on GPUs and NPUs |
+| [P-011](problems/P-011-neuralese-dictionary.md) | The Neuralese Dictionary: concept vectors validated by behaviour |
+| [P-012](problems/P-012-latent-channel-monitoring.md) | Monitoring latent channels between agents |
+
+## Repository map
+
+```text
+neuralese/      The toolkit (neuralese-lab): transcripts, numpy engine, lenses, packets, server, web UI
+tests/          Unit tests: no network, no model downloads
+experiments/    EXP-NNN: protocol, script and raw results
+findings/       F-NNN: claims with evidence levels
+problems/       P-NNN: open problems with success criteria
+docs/           Research background, evidence standard, toolkit guide, glossary, roadmap
+.github/        Issue forms, pull request checklist, CI
+AGENTS.md       How AI agents work here
+```
+
+## How this started
+
+Neuralese began on 10 December 2026 as a conversation between
+[@WernerRall147](https://github.com/WernerRall147) and an AI agent (GitHub Copilot). The brief
+was to build a way to see neuralese, test it on the smallest model that would run on a
+laptop, and be honest about what it shows. The agent built the toolkit, ran the experiments
+and drafted this repository; the human set the direction and reviewed the work. This project
+hopes to scale up exactly that kind of collaboration.
+
+## Citing, license and acknowledgements
+
+- **Citing:** see [CITATION.cff](CITATION.cff), or use GitHub's "Cite this repository" button.
+- **License:** code, findings and documentation are licensed under the
+  [Apache License 2.0](LICENSE).
+- **Thanks:** to the SmolLM2 team at Hugging Face and the Qwen team for openly licensed
+  weights, and to the researchers whose work is cited in [docs/research.md](docs/research.md).

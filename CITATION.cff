@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use Neuralese, its toolkit or its findings, please cite it as below."
+title: "Neuralese: an open lab for understanding how language models communicate"
+type: software
+authors:
+  - family-names: Rall
+    given-names: Werner
+  - name: Neuralese contributors
+repository-code: "https://github.com/WernerRall147/Neuralese"
+url: "https://github.com/WernerRall147/Neuralese"
+license: Apache-2.0
+version: 0.1.0
+date-released: "2026-12-11"
+abstract: >-
+  An open lab where humans and AI agents study the continuous representations
+  ("neuralese") that language models compute and exchange. It provides a CPU-friendly
+  toolkit for probability transcripts, layer transcripts, vector packets and concept
+  injection, a graded log of reproducible findings, and open problems.
+keywords:
+  - neuralese
+  - interpretability
+  - logit lens
+  - patchscopes
+  - latent communication
+  - multi-agent systems
