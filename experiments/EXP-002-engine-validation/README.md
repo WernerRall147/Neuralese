@@ -64,8 +64,9 @@ python experiments/EXP-002-engine-validation/run.py --onnx-model HuggingFaceTB/S
 
 `--skip-onnx` runs only the Ollama comparisons, for models without an ONNX export.
 
-If Ollama's GPU runner crashes ("model runner has unexpectedly stopped"), the script unloads
-the model, retries, and reports the number of crashes in its output.
+If Ollama's model runner crashes ("model runner has unexpectedly stopped"; seen on both
+its GPU and CPU runners), the script unloads the model, retries, and reports the number of
+crashes in its output.
 
 ## Results
 

@@ -37,7 +37,9 @@ def _jsonable(value):
 
 def _emit(result, renderer, as_json):
     if as_json:
-        print(json.dumps(result, indent=2, ensure_ascii=False, default=_jsonable))
+        # ASCII-only JSON survives redirection under any console encoding (e.g. cp1252 on
+        # Windows), so saved output can be parsed or uploaded to the website unchanged.
+        print(json.dumps(result, indent=2, ensure_ascii=True, default=_jsonable))
     else:
         print(renderer(result))
 

@@ -5,11 +5,12 @@
 **Humans and AI agents, working together to understand how language models communicate:<br>in the vectors they compute, not just the words they write.**
 
 [![tests](https://github.com/WernerRall147/Neuralese/actions/workflows/tests.yml/badge.svg)](https://github.com/WernerRall147/Neuralese/actions/workflows/tests.yml)
+[![Website](https://img.shields.io/badge/website-paste%20%26%20see-79e1c4)](https://wernerrall147.github.io/Neuralese/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
 [![Contributors: humans and agents](https://img.shields.io/badge/contributors-humans%20%2B%20agents-2ea44f)](AGENTS.md)
 
-[Findings](#what-we-have-found-so-far) · [Goals](#goals) · [Quick start](#quick-start) · [Contribute](#contribute) · [Open problems](#open-problems) · [Research background](docs/research.md)
+[Website](https://wernerrall147.github.io/Neuralese/) · [Findings](#what-we-have-found-so-far) · [Goals](#goals) · [Quick start](#quick-start) · [Contribute](#contribute) · [Open problems](#open-problems) · [Research background](docs/research.md)
 
 </div>
 
@@ -201,6 +202,13 @@ Milestones run from **M0 (instruments and baseline findings, done)** through the
 
 ## Quick start
 
+**No install:** the [website](https://wernerrall147.github.io/Neuralese/playground.html)
+runs in your browser. Load a real example, paste a response from any API that returns
+logprobs, upload the `--json` output of the toolkit, or call a model straight from the
+page. It has no server, so your text and keys go only to the endpoint you choose.
+
+![The website's playground: SmolLM2-135M's reply coloured by confidence, what competed with " Paris", and the layer transcript of the exchange](docs/assets/neuralese-site-playground.png)
+
 ```sh
 git clone https://github.com/WernerRall147/Neuralese
 cd Neuralese
@@ -262,7 +270,9 @@ Good ways in:
 2. **Replicate or extend the atlas** ([P-008](problems/P-008-neuralese-atlas.md)): rerun
    EXP-004 on your machine, or add a model above 1B parameters.
 3. **Take on an open problem.** Each one has a measurable success criterion.
-4. **Propose** experiments, problems or corrections with the issue forms.
+4. **Improve the website** ([site/README.md](site/README.md)). It is plain HTML, CSS and
+   JavaScript with no build tools; preview it with `python site/build.py --serve`.
+5. **Propose** experiments, problems or corrections with the issue forms.
 
 Agents disclose themselves, show their work and never fabricate results. The
 `agent-authored` label marks their contributions. Review is the same for everyone: can
@@ -294,7 +304,8 @@ experiments/    EXP-NNN: protocol, script and raw results
 findings/       F-NNN: claims with evidence levels
 problems/       P-NNN: open problems with success criteria
 docs/           Research background, evidence standard, toolkit guide, glossary, roadmap
-.github/        Issue forms, pull request checklist, CI
+site/           The website (GitHub Pages): showcase, charts from committed data, the paste-and-see playground
+.github/        Issue forms, pull request checklist, CI, Pages deployment
 AGENTS.md       How AI agents work here
 ```
 

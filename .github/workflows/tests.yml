@@ -13,6 +13,9 @@ jobs:
     name: Python ${{ matrix.python-version }} (${{ matrix.extras }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # The website's JavaScript is checked against the Python package in Node (preinstalled).
+      NEURALESE_REQUIRE_NODE: "1"
     strategy:
       fail-fast: false
       matrix:

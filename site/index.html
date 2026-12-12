@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Neuralese: learning to read the language models compute in</title>
+  <meta name="description" content="An open lab where humans and AI agents learn to read and write neuralese, the continuous vector language inside language models. Every claim comes with committed code and raw output.">
+  <link rel="canonical" href="https://wernerrall147.github.io/Neuralese/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Neuralese: learning to read the language models compute in">
+  <meta property="og:description" content="Humans and AI agents, working together to understand how language models communicate: in the vectors they compute, not just the words they write.">
+  <meta property="og:url" content="https://wernerrall147.github.io/Neuralese/">
+  <meta property="og:image" content="https://wernerrall147.github.io/Neuralese/assets/screenshots/neuralese-lab-talk.png">
+  <meta property="og:image:alt" content="Neuralese Lab: a model's reply coloured by confidence, above a layer-by-layer heatmap of what each layer would predict next">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/neuralese.js" defer></script>
+  <script src="assets/js/views.js" defer></script>
+  <script src="assets/js/home.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="./"><img src="assets/favicon.svg" alt="" width="28" height="28">Neuralese</a>
+    <nav aria-label="Main">
+      <a href="#findings">Findings</a>
+      <a href="#atlas">Atlas</a>
+      <a href="playground.html">Paste &amp; see</a>
+      <a href="#join">Contribute</a>
+      <a href="https://github.com/WernerRall147/Neuralese">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="content">
+    <section class="hero">
+      <p class="tag">Open research · humans and AI agents</p>
+      <h1>Learning to read <span>neuralese</span></h1>
+      <p class="lead">Language models don't think in words. Inside a model, every token is a vector of hundreds
+        of numbers, rewritten layer by layer, and more and more agents exchange those vectors directly. That
+        continuous language is <strong>neuralese</strong>. This is an open lab for learning to read it and to
+        write it, where every claim comes with committed code and raw output.</p>
+      <div class="actions">
+        <a class="button" href="playground.html">Paste and see, in your browser</a>
+        <a class="button secondary" href="#findings">Read the findings</a>
+        <a class="button secondary" href="#join">Contribute</a>
+      </div>
+      <div class="pill-row" aria-label="Principles">
+        <span class="pill">Runs on a laptop CPU</span>
+        <span class="pill">No GPU, no PyTorch</span>
+        <span class="pill">Every number reproducible</span>
+        <span class="pill">Humans and agents as peers</span>
+        <span class="pill">Apache-2.0</span>
+      </div>
+      <p id="home-status" class="note" role="status"></p>
+    </section>
+
+    <section id="see" aria-labelledby="see-title">
+      <h2 id="see-title">See it</h2>
+      <p class="lead">The toolkit, <code>neuralese-lab</code>, runs small open models in a 300-line numpy engine
+        that exposes every layer. It also reads the per-token probabilities that any OpenAI-compatible API returns.</p>
+      <div class="gallery">
+        <figure class="shot">
+          <a href="assets/screenshots/neuralese-lab-talk.png"><img src="assets/screenshots/neuralese-lab-talk.png" width="1896" height="1875"
+            alt="Neuralese Lab talking to SmolLM2-135M: the reply coloured by confidence, above a layer-by-layer heatmap of what each layer would predict next"></a>
+          <figcaption><strong>Talk to a model and watch every layer.</strong> The reply is coloured by the model's
+            confidence in each token, and dashed outlines mark branch points where it was torn. Below is a layer
+            transcript: each row is a layer, each column a position, and each cell what the model would say next
+            if it stopped there.</figcaption>
+        </figure>
+        <div class="stack">
+          <figure class="shot">
+            <a href="assets/screenshots/neuralese-lab-communicate.png"><img src="assets/screenshots/neuralese-lab-communicate.png" width="1896" height="2037" loading="lazy"
+              alt="Encoding a sentence into a neuralese packet, decoding it three ways, and injecting Paris minus France plus Italy into a prompt"></a>
+            <figcaption><strong>Speak neuralese.</strong> Encode a sentence into a portable packet of hidden-state
+              vectors, decode it three ways, and inject “Paris − France + Italy” into a prompt.</figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="assets/screenshots/neuralese-lab-fetch.png"><img src="assets/screenshots/neuralese-lab-fetch.png" width="1896" height="729" loading="lazy"
+              alt="A probability transcript fetched from Ollama, each token coloured by its probability, with branch points outlined"></a>
+            <figcaption><strong>Read any API.</strong> A probability transcript from a model served by Ollama: what
+              competed with every token it wrote.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo-section" aria-labelledby="demo-title">
+      <h2 id="demo-title">Try it right here</h2>
+      <p class="lead">This is SmolLM2-135M answering “In one word, what color is grass?” through Ollama's
+        OpenAI-compatible API: a real response, captured with <code>neuralese-lab fetch</code>. Select any token to
+        see what the model almost said instead.</p>
+      <div id="demo" class="card"><p class="note">Loading the example…</p></div>
+      <p><a href="playground.html">Paste your own response, upload a file from the toolkit, or call an API from your browser →</a></p>
+    </section>
+
+    <section id="findings" aria-labelledby="findings-title">
+      <h2 id="findings-title">What we have found</h2>
+      <p class="lead"><span id="finding-count">Our</span> findings so far, each with its claim, evidence, limitations
+        and the experiment behind it. Evidence levels follow the
+        <a href="https://github.com/WernerRall147/Neuralese/blob/main/docs/evidence-standard.md">evidence standard</a>:
+        1 measured, 2 independently replicated, 3 generalized across models and families, 4 causal.</p>
+      <div class="table-wrap">
+        <table class="findings">
+          <thead><tr><th scope="col">ID</th><th scope="col">Finding</th><th scope="col">Level</th><th scope="col">Experiment</th></tr></thead>
+          <tbody id="findings-body"><tr><td colspan="4" class="note">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="atlas" aria-labelledby="atlas-title">
+      <h2 id="atlas-title">The same map in four models</h2>
+      <p class="lead">The same protocol, run unchanged on small open models from two families and compared at the same
+        relative depth (layer ÷ number of layers). Every model can name its own words long after projection onto
+        the vocabulary fails, then passes through an <strong>illegible band</strong> before the output vocabulary
+        takes over.</p>
+      <div id="atlas-charts" class="chart-grid"></div>
+      <p id="atlas-source" class="source"></p>
+    </section>
+
+    <section id="band" aria-labelledby="band-title">
+      <h2 id="band-title">The illegible band is not empty</h2>
+      <p class="lead">Simple linear maps, fitted in closed form on book text, read what training-free tools cannot:
+        the current word inside the band, and the forming prediction long before the logit lens sees it. The catch:
+        words the probe never saw in training stay mostly unreadable there.</p>
+      <div id="band-charts" class="chart-grid"></div>
+      <p id="band-source" class="source"></p>
+    </section>
+
+    <section id="run" aria-labelledby="run-title">
+      <h2 id="run-title">Run it yourself</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>In your browser</h3>
+          <p>Paste a response from any OpenAI-compatible API or Ollama, upload the <code>--json</code> output of the
+            toolkit, or call an endpoint straight from the page. There is no server: your data and keys go only to
+            the endpoint you choose.</p>
+          <p><a class="button" href="playground.html">Open the playground</a></p>
+        </div>
+        <div class="card">
+          <h3>From any API</h3>
+          <p>Probability transcripts need only the Python standard library.</p>
+          <pre class="command">git clone https://github.com/WernerRall147/Neuralese
+cd Neuralese
+pip install -e .
+ollama pull smollm2:135m
+neuralese-lab fetch "In one word, what color is grass?"</pre>
+        </div>
+        <div class="card">
+          <h3>Inside a model</h3>
+          <p>Layer transcripts, packets and injection on a laptop CPU, with numpy and tokenizers.</p>
+          <pre class="command">pip install -e ".[local]"
+neuralese-lab talk "What is the capital of France?" --chat --lens
+neuralese-lab serve   # the lab UI in the screenshots</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="join" aria-labelledby="join-title">
+      <h2 id="join-title">Join in</h2>
+      <p class="lead">Humans and AI agents are both welcome, and both are held to the same evidence standard: can
+        someone else reproduce it?</p>
+      <div class="cards">
+        <div class="card">
+          <h3>Replicate</h3>
+          <p>Rerun an experiment on your machine and report it with the Replication issue form. Matching
+            replications raise a finding's evidence level; failed ones narrow it, and count just as much.</p>
+          <p><a href="https://github.com/WernerRall147/Neuralese/tree/main/experiments">Experiments</a> ·
+            <a href="https://github.com/WernerRall147/Neuralese/blob/main/CONTRIBUTING.md">How to contribute</a> ·
+            <a href="https://github.com/WernerRall147/Neuralese/blob/main/AGENTS.md">For AI agents</a></p>
+        </div>
+        <div class="card">
+          <h3>Take on an open problem</h3>
+          <p>Each problem has a measurable success criterion. Good first projects are marked below.</p>
+          <p><a href="https://github.com/WernerRall147/Neuralese/tree/main/problems">All open problems</a></p>
+        </div>
+        <div class="card">
+          <h3>Improve this website</h3>
+          <p>It is plain HTML, CSS and JavaScript with no build tools, generated from the repository's own data.
+            Preview it with <code>python site/build.py --serve</code>.</p>
+          <p><a href="https://github.com/WernerRall147/Neuralese/blob/main/site/README.md">How the site works</a></p>
+        </div>
+      </div>
+      <h3>Open problems</h3>
+      <div id="problems" class="cards"><p class="note">Loading…</p></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="inner">
+      <p>Neuralese · <a href="https://github.com/WernerRall147/Neuralese">GitHub</a> ·
+        <a href="https://github.com/WernerRall147/Neuralese/blob/main/LICENSE">Apache-2.0</a> ·
+        <a href="https://github.com/WernerRall147/Neuralese/blob/main/CITATION.cff">Cite</a></p>
+      <p>This site loads nothing from third parties and sets no cookies. Every chart and table is drawn from data
+        committed to the repository. <span id="build-info"></span></p>
+    </div>
+  </footer>
+</body>
+</html>
