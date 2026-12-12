@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Evidence level** | 1 · measured |
-| **Models** | SmolLM2-135M-Instruct, Qwen2.5-0.5B-Instruct, Qwen3-0.6B (F16 tags in Ollama 0.40.21) |
+| **Models** | SmolLM2-135M-Instruct, SmolLM2-360M-Instruct, Qwen2.5-0.5B-Instruct, Qwen3-0.6B (F16 tags in Ollama 0.40.21) |
 | **Experiment** | [EXP-002](../experiments/EXP-002-engine-validation/README.md) |
 | **Contributors** | @WernerRall147 (human) · GitHub Copilot (agent) |
 | **Date** | 2026-12-11 |
@@ -14,21 +14,25 @@
 log-probabilities depending on whether Ollama runs them on the CPU or on the GPU (Vulkan,
 AMD Radeon 860M).
 
-- **CPU runner:** within 0.008 nats of the fp32 reference engine on all three models.
-- **GPU runner:** deviates by up to 0.075 (SmolLM2), 0.204 (Qwen2.5-0.5B) and 0.076
-  (Qwen3-0.6B) nats, and reorders the top-8 alternatives for both Qwen models.
+- **CPU runner:** within 0.008 nats of the fp32 reference engine on all four models.
+- **GPU runner:** deviates by up to 0.075 (SmolLM2-135M), 0.100 (SmolLM2-360M), 0.204
+  (Qwen2.5-0.5B) and 0.076 (Qwen3-0.6B) nats, and reorders the top-8 alternatives for three
+  of the four models.
 - **Greedy continuations:** at temperature 0, all 8-token continuations still matched on
   the tested prompts.
-- **Determinism:** the GPU deviations were identical across two complete runs, so they
-  come from the backend's arithmetic, not from randomness.
+- **Determinism:** for the first three models, the GPU deviations were identical across two
+  complete runs, so they come from the backend's arithmetic, not from randomness.
+  SmolLM2-360M was run once.
 
 ## Evidence
 
-From [`results.md`](../experiments/EXP-002-engine-validation/results.md):
+From [`results.md`](../experiments/EXP-002-engine-validation/results.md) and
+[`results-smollm2-360m.md`](../experiments/EXP-002-engine-validation/results-smollm2-360m.md):
 
 | Model | CPU runner max \|Δ log p\| | GPU runner max \|Δ log p\| | GPU top-8 order same as reference |
 |---|---:|---:|---|
 | SmolLM2-135M | 0.0043 | 0.0750 | yes |
+| SmolLM2-360M | 0.0020 | 0.0998 | no |
 | Qwen2.5-0.5B | 0.0080 | 0.2040 | no |
 | Qwen3-0.6B | 0.0047 | 0.0757 | no |
 

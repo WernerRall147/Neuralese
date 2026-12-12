@@ -201,7 +201,7 @@ lines of numpy. It captures and patches every residual-stream state.
 | Model | Download | Validation |
 |---|---:|---|
 | `HuggingFaceTB/SmolLM2-135M-Instruct` (default) | 0.27 GB | Official fp32 ONNX export and Ollama ([F-001](../findings/F-001-engine-matches-reference-runtimes.md)) |
-| `HuggingFaceTB/SmolLM2-360M-Instruct` | 0.72 GB | Same architecture as the default; not separately validated |
+| `HuggingFaceTB/SmolLM2-360M-Instruct` | 0.72 GB | Official fp32 ONNX export and Ollama ([F-001](../findings/F-001-engine-matches-reference-runtimes.md)) |
 | `Qwen/Qwen2.5-0.5B-Instruct` | 0.99 GB | Ollama F16 ([F-001](../findings/F-001-engine-matches-reference-runtimes.md)) |
 | `Qwen/Qwen3-0.6B` | 1.5 GB | Ollama F16 ([F-001](../findings/F-001-engine-matches-reference-runtimes.md)) |
 

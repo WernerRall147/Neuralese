@@ -20,6 +20,11 @@ we cannot read it yet.
 
 - *Measured.* One identity prompt (`cat -> cat`, `1135 -> 1135`, `hello -> hello`, `x ->`)
   with single-position replacement at the vector's own layer.
+- *Measured* ([F-013](../findings/F-013-identity-linearly-decodable-in-illegible-band.md)).
+  The information is there. At layers 18–24, a linear identity probe fitted on book text
+  names 41–48% of the EXP-001 words at positions 1 and later, where verbalization names
+  0–7%. On held-out book text it names 74–75% of tokens in the band. A probe is a
+  supervised reader, not the model's own, so it does not meet the success criterion below.
 - *Cited.* [Patchscopes](https://arxiv.org/abs/2401.06102) shows that the target prompt,
   target layer and target model all matter, and that a larger model can explain a
   smaller one's representations.

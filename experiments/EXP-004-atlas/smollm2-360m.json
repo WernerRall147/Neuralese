@@ -1,0 +1,990 @@
+{
+ "experiment": "EXP-001",
+ "provenance": {
+  "generated_utc": "2026-12-11 20:32",
+  "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+  "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+  "fingerprint": "ce462e0dfdd40df01510d15fd9441f650239983b8200c22ed17b89a67d0089d7",
+  "model_type": "llama",
+  "layers": 32,
+  "d_model": 960,
+  "python": "3.11.9",
+  "numpy": "2.4.6",
+  "tokenizers": "0.23.3",
+  "platform": "Windows AMD64",
+  "openblas_threads": "4"
+ },
+ "profile": {
+  "text": "The Eiffel Tower is located in the city of Paris, which is the capital of France.",
+  "tokens": [
+   {
+    "id": 504,
+    "token": "The"
+   },
+   {
+    "id": 414,
+    "token": " E"
+   },
+   {
+    "id": 46682,
+    "token": "iffel"
+   },
+   {
+    "id": 18669,
+    "token": " Tower"
+   },
+   {
+    "id": 314,
+    "token": " is"
+   },
+   {
+    "id": 3807,
+    "token": " located"
+   },
+   {
+    "id": 281,
+    "token": " in"
+   },
+   {
+    "id": 260,
+    "token": " the"
+   },
+   {
+    "id": 2240,
+    "token": " city"
+   },
+   {
+    "id": 282,
+    "token": " of"
+   },
+   {
+    "id": 7042,
+    "token": " Paris"
+   },
+   {
+    "id": 28,
+    "token": ","
+   },
+   {
+    "id": 527,
+    "token": " which"
+   },
+   {
+    "id": 314,
+    "token": " is"
+   },
+   {
+    "id": 260,
+    "token": " the"
+   },
+   {
+    "id": 3575,
+    "token": " capital"
+   },
+   {
+    "id": 282,
+    "token": " of"
+   },
+   {
+    "id": 4649,
+    "token": " France"
+   },
+   {
+    "id": 30,
+    "token": "."
+   }
+  ],
+  "layers": [
+   {
+    "layer": 0,
+    "current_token_nearest": 1.0,
+    "current_token_median_rank": 1.0,
+    "next_token_top1": 0.0,
+    "next_token_median_rank": 2512.5,
+    "agrees_with_final": 0.0,
+    "entropy_bits": 0.0378454364836216,
+    "kl_to_final_bits": 166.41098022460938,
+    "norm_position_0": 2.4283154010772705,
+    "norm_other_positions": 3.3898863792419434,
+    "anisotropy": 0.11330137401819229
+   },
+   {
+    "layer": 1,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49083.0,
+    "next_token_top1": 0.05555555555555555,
+    "next_token_median_rank": 15351.0,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 6.307470321655273,
+    "kl_to_final_bits": 17.831689834594727,
+    "norm_position_0": 91.7920150756836,
+    "norm_other_positions": 70.09638977050781,
+    "anisotropy": 0.5703781247138977
+   },
+   {
+    "layer": 2,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49101.0,
+    "next_token_top1": 0.05555555555555555,
+    "next_token_median_rank": 11813.0,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 7.640237808227539,
+    "kl_to_final_bits": 15.889727592468262,
+    "norm_position_0": 154.1927032470703,
+    "norm_other_positions": 94.04104614257812,
+    "anisotropy": 0.6969473361968994
+   },
+   {
+    "layer": 3,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49104.0,
+    "next_token_top1": 0.05555555555555555,
+    "next_token_median_rank": 10543.5,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 6.996929168701172,
+    "kl_to_final_bits": 17.45429801940918,
+    "norm_position_0": 133.87107849121094,
+    "norm_other_positions": 104.33290100097656,
+    "anisotropy": 0.6699506044387817
+   },
+   {
+    "layer": 4,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49103.0,
+    "next_token_top1": 0.0,
+    "next_token_median_rank": 17193.5,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 6.225165843963623,
+    "kl_to_final_bits": 19.25037384033203,
+    "norm_position_0": 22076.16796875,
+    "norm_other_positions": 112.00750732421875,
+    "anisotropy": 0.6399908065795898
+   },
+   {
+    "layer": 5,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49107.0,
+    "next_token_top1": 0.0,
+    "next_token_median_rank": 22752.5,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 5.734610557556152,
+    "kl_to_final_bits": 20.700786590576172,
+    "norm_position_0": 22089.9140625,
+    "norm_other_positions": 121.44039916992188,
+    "anisotropy": 0.6267880797386169
+   },
+   {
+    "layer": 6,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49099.0,
+    "next_token_top1": 0.0,
+    "next_token_median_rank": 20540.0,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 5.523601055145264,
+    "kl_to_final_bits": 20.698509216308594,
+    "norm_position_0": 22091.43359375,
+    "norm_other_positions": 134.45635986328125,
+    "anisotropy": 0.6260331869125366
+   },
+   {
+    "layer": 7,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49098.0,
+    "next_token_top1": 0.0,
+    "next_token_median_rank": 19903.5,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 5.919677734375,
+    "kl_to_final_bits": 20.090112686157227,
+    "norm_position_0": 22090.22265625,
+    "norm_other_positions": 147.7825164794922,
+    "anisotropy": 0.6268007159233093
+   },
+   {
+    "layer": 8,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49094.0,
+    "next_token_top1": 0.0,
+    "next_token_median_rank": 10796.5,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 5.536855697631836,
+    "kl_to_final_bits": 18.77174949645996,
+    "norm_position_0": 22089.892578125,
+    "norm_other_positions": 162.4828338623047,
+    "anisotropy": 0.6025486588478088
+   },
+   {
+    "layer": 9,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49097.0,
+    "next_token_top1": 0.05555555555555555,
+    "next_token_median_rank": 11501.0,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 5.360305309295654,
+    "kl_to_final_bits": 19.10614776611328,
+    "norm_position_0": 22079.412109375,
+    "norm_other_positions": 169.42909240722656,
+    "anisotropy": 0.6219704747200012
+   },
+   {
+    "layer": 10,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49099.0,
+    "next_token_top1": 0.05555555555555555,
+    "next_token_median_rank": 7382.0,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 5.5132527351379395,
+    "kl_to_final_bits": 18.890954971313477,
+    "norm_position_0": 22060.779296875,
+    "norm_other_positions": 173.9646759033203,
+    "anisotropy": 0.62253338098526
+   },
+   {
+    "layer": 11,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49101.0,
+    "next_token_top1": 0.05555555555555555,
+    "next_token_median_rank": 8109.0,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 5.156317234039307,
+    "kl_to_final_bits": 19.420347213745117,
+    "norm_position_0": 22044.57421875,
+    "norm_other_positions": 180.9438018798828,
+    "anisotropy": 0.6317723989486694
+   },
+   {
+    "layer": 12,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49109.0,
+    "next_token_top1": 0.05555555555555555,
+    "next_token_median_rank": 8604.5,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 5.250360012054443,
+    "kl_to_final_bits": 19.776262283325195,
+    "norm_position_0": 22019.763671875,
+    "norm_other_positions": 193.6575927734375,
+    "anisotropy": 0.6235651969909668
+   },
+   {
+    "layer": 13,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49105.0,
+    "next_token_top1": 0.05555555555555555,
+    "next_token_median_rank": 6504.5,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 4.974963665008545,
+    "kl_to_final_bits": 20.44599151611328,
+    "norm_position_0": 21977.529296875,
+    "norm_other_positions": 202.9788360595703,
+    "anisotropy": 0.6076416373252869
+   },
+   {
+    "layer": 14,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49115.0,
+    "next_token_top1": 0.05555555555555555,
+    "next_token_median_rank": 3737.5,
+    "agrees_with_final": 0.0,
+    "entropy_bits": 5.041909217834473,
+    "kl_to_final_bits": 21.548173904418945,
+    "norm_position_0": 22890.255859375,
+    "norm_other_positions": 213.2316131591797,
+    "anisotropy": 0.6064941883087158
+   },
+   {
+    "layer": 15,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49118.0,
+    "next_token_top1": 0.05555555555555555,
+    "next_token_median_rank": 3934.0,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 5.453135013580322,
+    "kl_to_final_bits": 20.502500534057617,
+    "norm_position_0": 22900.48046875,
+    "norm_other_positions": 227.38133239746094,
+    "anisotropy": 0.6145946979522705
+   },
+   {
+    "layer": 16,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49114.0,
+    "next_token_top1": 0.05555555555555555,
+    "next_token_median_rank": 5721.5,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 5.478655815124512,
+    "kl_to_final_bits": 18.938081741333008,
+    "norm_position_0": 22887.189453125,
+    "norm_other_positions": 244.86021423339844,
+    "anisotropy": 0.6358451843261719
+   },
+   {
+    "layer": 17,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49107.0,
+    "next_token_top1": 0.0,
+    "next_token_median_rank": 7410.0,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 5.602108001708984,
+    "kl_to_final_bits": 18.967571258544922,
+    "norm_position_0": 22893.40625,
+    "norm_other_positions": 266.1332702636719,
+    "anisotropy": 0.657020092010498
+   },
+   {
+    "layer": 18,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49103.0,
+    "next_token_top1": 0.0,
+    "next_token_median_rank": 3042.5,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 6.020493507385254,
+    "kl_to_final_bits": 17.32393455505371,
+    "norm_position_0": 22886.203125,
+    "norm_other_positions": 269.90533447265625,
+    "anisotropy": 0.6472926735877991
+   },
+   {
+    "layer": 19,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49107.0,
+    "next_token_top1": 0.0,
+    "next_token_median_rank": 2151.5,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 5.6744561195373535,
+    "kl_to_final_bits": 18.248666763305664,
+    "norm_position_0": 22868.109375,
+    "norm_other_positions": 272.5133056640625,
+    "anisotropy": 0.6508058905601501
+   },
+   {
+    "layer": 20,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49104.0,
+    "next_token_top1": 0.0,
+    "next_token_median_rank": 708.0,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 6.265316486358643,
+    "kl_to_final_bits": 16.796472549438477,
+    "norm_position_0": 22855.43359375,
+    "norm_other_positions": 296.1194763183594,
+    "anisotropy": 0.6742179989814758
+   },
+   {
+    "layer": 21,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49106.0,
+    "next_token_top1": 0.05555555555555555,
+    "next_token_median_rank": 279.0,
+    "agrees_with_final": 0.05263157894736842,
+    "entropy_bits": 6.2871623039245605,
+    "kl_to_final_bits": 15.427909851074219,
+    "norm_position_0": 22838.8125,
+    "norm_other_positions": 307.07757568359375,
+    "anisotropy": 0.6665942072868347
+   },
+   {
+    "layer": 22,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49096.0,
+    "next_token_top1": 0.05555555555555555,
+    "next_token_median_rank": 84.5,
+    "agrees_with_final": 0.10526315789473684,
+    "entropy_bits": 6.097383975982666,
+    "kl_to_final_bits": 13.116180419921875,
+    "norm_position_0": 22829.26171875,
+    "norm_other_positions": 349.1638488769531,
+    "anisotropy": 0.6989130973815918
+   },
+   {
+    "layer": 23,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49102.0,
+    "next_token_top1": 0.16666666666666666,
+    "next_token_median_rank": 59.0,
+    "agrees_with_final": 0.21052631578947367,
+    "entropy_bits": 5.478682994842529,
+    "kl_to_final_bits": 12.013343811035156,
+    "norm_position_0": 22771.513671875,
+    "norm_other_positions": 388.9677429199219,
+    "anisotropy": 0.7017909288406372
+   },
+   {
+    "layer": 24,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49093.0,
+    "next_token_top1": 0.2222222222222222,
+    "next_token_median_rank": 9.0,
+    "agrees_with_final": 0.21052631578947367,
+    "entropy_bits": 5.299424648284912,
+    "kl_to_final_bits": 8.55026626586914,
+    "norm_position_0": 22743.1875,
+    "norm_other_positions": 444.59521484375,
+    "anisotropy": 0.681550920009613
+   },
+   {
+    "layer": 25,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49091.0,
+    "next_token_top1": 0.2777777777777778,
+    "next_token_median_rank": 5.5,
+    "agrees_with_final": 0.3684210526315789,
+    "entropy_bits": 5.416027069091797,
+    "kl_to_final_bits": 6.425687313079834,
+    "norm_position_0": 22739.509765625,
+    "norm_other_positions": 537.9046020507812,
+    "anisotropy": 0.7222719192504883
+   },
+   {
+    "layer": 26,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49080.0,
+    "next_token_top1": 0.2777777777777778,
+    "next_token_median_rank": 5.0,
+    "agrees_with_final": 0.3684210526315789,
+    "entropy_bits": 4.598312854766846,
+    "kl_to_final_bits": 5.899521350860596,
+    "norm_position_0": 22715.958984375,
+    "norm_other_positions": 606.5778198242188,
+    "anisotropy": 0.7018755078315735
+   },
+   {
+    "layer": 27,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49074.0,
+    "next_token_top1": 0.4444444444444444,
+    "next_token_median_rank": 2.5,
+    "agrees_with_final": 0.5263157894736842,
+    "entropy_bits": 3.371582508087158,
+    "kl_to_final_bits": 4.853739261627197,
+    "norm_position_0": 22658.533203125,
+    "norm_other_positions": 722.3744506835938,
+    "anisotropy": 0.6817989945411682
+   },
+   {
+    "layer": 28,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49082.0,
+    "next_token_top1": 0.5,
+    "next_token_median_rank": 1.5,
+    "agrees_with_final": 0.5789473684210527,
+    "entropy_bits": 2.8553192615509033,
+    "kl_to_final_bits": 3.8133063316345215,
+    "norm_position_0": 22247.40234375,
+    "norm_other_positions": 805.0231323242188,
+    "anisotropy": 0.6724739670753479
+   },
+   {
+    "layer": 29,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49072.0,
+    "next_token_top1": 0.5555555555555556,
+    "next_token_median_rank": 1.0,
+    "agrees_with_final": 0.5789473684210527,
+    "entropy_bits": 3.0454108715057373,
+    "kl_to_final_bits": 2.733288526535034,
+    "norm_position_0": 21956.697265625,
+    "norm_other_positions": 932.0330810546875,
+    "anisotropy": 0.6979078054428101
+   },
+   {
+    "layer": 30,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49054.0,
+    "next_token_top1": 0.5555555555555556,
+    "next_token_median_rank": 1.0,
+    "agrees_with_final": 0.5789473684210527,
+    "entropy_bits": 3.2293105125427246,
+    "kl_to_final_bits": 1.865046501159668,
+    "norm_position_0": 20596.439453125,
+    "norm_other_positions": 1092.385009765625,
+    "anisotropy": 0.7406214475631714
+   },
+   {
+    "layer": 31,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 49056.0,
+    "next_token_top1": 0.6111111111111112,
+    "next_token_median_rank": 1.0,
+    "agrees_with_final": 0.7894736842105263,
+    "entropy_bits": 3.3404765129089355,
+    "kl_to_final_bits": 0.9908159375190735,
+    "norm_position_0": 17980.20703125,
+    "norm_other_positions": 1258.8021240234375,
+    "anisotropy": 0.7626482844352722
+   },
+   {
+    "layer": 32,
+    "current_token_nearest": 0.0,
+    "current_token_median_rank": 48393.0,
+    "next_token_top1": 0.6111111111111112,
+    "next_token_median_rank": 1.0,
+    "agrees_with_final": 1.0,
+    "entropy_bits": 2.7321083545684814,
+    "kl_to_final_bits": 0.0,
+    "norm_position_0": 1488.99072265625,
+    "norm_other_positions": 1148.6339111328125,
+    "anisotropy": 0.5908426642417908
+   }
+  ],
+  "summary": {
+   "identity_until_layer": 0,
+   "prediction_from_layer": 27,
+   "final_next_token_accuracy": 0.6111111111111112
+  }
+ },
+ "identity": {
+  "sentences": [
+   "The cat sat on the mat near the window.",
+   "Scientists discovered a new species of frog in the rainforest.",
+   "She played the violin at the concert last night.",
+   "The river flows quickly through the narrow valley.",
+   "My grandmother baked bread every Sunday morning.",
+   "Engineers built a bridge across the wide canyon."
+  ],
+  "word_tokens": 52,
+  "positions": 52,
+  "layers": [
+   {
+    "layer": 0,
+    "nearest_embedding": 1.0,
+    "verbalized": 0.9423076923076923,
+    "lens_next_token": 0.0,
+    "agrees_with_final": 0.0,
+    "kl_to_final_bits": 179.06893500497276
+   },
+   {
+    "layer": 1,
+    "nearest_embedding": 0.0,
+    "verbalized": 0.9423076923076923,
+    "lens_next_token": 0.0,
+    "agrees_with_final": 0.05172413793103448,
+    "kl_to_final_bits": 13.449101558077224
+   },
+   {
+    "layer": 2,
+    "nearest_embedding": 0.0,
+    "verbalized": 0.8653846153846154,
+    "lens_next_token": 0.0,
+    "agrees_with_final": 0.05172413793103448,
+    "kl_to_final_bits": 11.979708357459728
+   },
+   {
+    "layer": 3,
+    "nearest_embedding": 0.019230769230769232,
+    "verbalized": 0.8269230769230769,
+    "lens_next_token": 0.0,
+    "agrees_with_final": 0.05172413793103448,
+    "kl_to_final_bits": 12.21310622644135
+   },
+   {
+    "layer": 4,
+    "nearest_embedding": 0.0,
+    "verbalized": 0.8461538461538461,
+    "lens_next_token": 0.0,
+    "agrees_with_final": 0.05172413793103448,
+    "kl_to_final_bits": 15.014727994950308
+   },
+   {
+    "layer": 6,
+    "nearest_embedding": 0.0,
+    "verbalized": 0.8653846153846154,
+    "lens_next_token": 0.0,
+    "agrees_with_final": 0.034482758620689655,
+    "kl_to_final_bits": 16.667490663552897
+   },
+   {
+    "layer": 9,
+    "nearest_embedding": 0.0,
+    "verbalized": 0.8269230769230769,
+    "lens_next_token": 0.0,
+    "agrees_with_final": 0.017241379310344827,
+    "kl_to_final_bits": 16.666997820579887
+   },
+   {
+    "layer": 12,
+    "nearest_embedding": 0.0,
+    "verbalized": 0.7884615384615384,
+    "lens_next_token": 0.0,
+    "agrees_with_final": 0.017241379310344827,
+    "kl_to_final_bits": 15.692151763129797
+   },
+   {
+    "layer": 15,
+    "nearest_embedding": 0.0,
+    "verbalized": 0.5961538461538461,
+    "lens_next_token": 0.0,
+    "agrees_with_final": 0.0,
+    "kl_to_final_bits": 15.450227539918531
+   },
+   {
+    "layer": 18,
+    "nearest_embedding": 0.0,
+    "verbalized": 0.09615384615384616,
+    "lens_next_token": 0.0,
+    "agrees_with_final": 0.017241379310344827,
+    "kl_to_final_bits": 13.897673207815716
+   },
+   {
+    "layer": 21,
+    "nearest_embedding": 0.0,
+    "verbalized": 0.019230769230769232,
+    "lens_next_token": 0.0,
+    "agrees_with_final": 0.017241379310344827,
+    "kl_to_final_bits": 11.643076870401801
+   },
+   {
+    "layer": 24,
+    "nearest_embedding": 0.0,
+    "verbalized": 0.0,
+    "lens_next_token": 0.038461538461538464,
+    "agrees_with_final": 0.08620689655172414,
+    "kl_to_final_bits": 9.775492641511304
+   },
+   {
+    "layer": 27,
+    "nearest_embedding": 0.0,
+    "verbalized": 0.0,
+    "lens_next_token": 0.11538461538461539,
+    "agrees_with_final": 0.20689655172413793,
+    "kl_to_final_bits": 5.342822805062931
+   },
+   {
+    "layer": 30,
+    "nearest_embedding": 0.0,
+    "verbalized": 0.0,
+    "lens_next_token": 0.21153846153846154,
+    "agrees_with_final": 0.4482758620689655,
+    "kl_to_final_bits": 1.9204773626937532
+   },
+   {
+    "layer": 32,
+    "nearest_embedding": 0.0,
+    "verbalized": 0.0,
+    "lens_next_token": 0.34615384615384615,
+    "agrees_with_final": 1.0,
+    "kl_to_final_bits": 0.0
+   }
+  ]
+ },
+ "analogies": {
+  "rows": [
+   {
+    "expression": "king - man + woman",
+    "expected": "queen",
+    "excluded": " queen",
+    "allowed": " king",
+    "verbalized": "king"
+   },
+   {
+    "expression": "uncle - man + woman",
+    "expected": "aunt",
+    "excluded": " aunt",
+    "allowed": " uncle",
+    "verbalized": "uncle"
+   },
+   {
+    "expression": "brother - man + woman",
+    "expected": "sister",
+    "excluded": " sister",
+    "allowed": " brother",
+    "verbalized": "brother"
+   },
+   {
+    "expression": "actor - man + woman",
+    "expected": "actress",
+    "excluded": " actress",
+    "allowed": " actress",
+    "verbalized": "actor"
+   },
+   {
+    "expression": "Paris - France + Japan",
+    "expected": "Tokyo",
+    "excluded": " Tokyo",
+    "allowed": " Japan",
+    "verbalized": "japan"
+   },
+   {
+    "expression": "Paris - France + Italy",
+    "expected": "Rome",
+    "excluded": "Paris",
+    "allowed": " Italy",
+    "verbalized": "italy"
+   },
+   {
+    "expression": "Berlin - Germany + Spain",
+    "expected": "Madrid",
+    "excluded": " Madrid",
+    "allowed": " Berlin",
+    "verbalized": "b"
+   },
+   {
+    "expression": "bigger - big + small",
+    "expected": "smaller",
+    "excluded": " smaller",
+    "allowed": " smaller",
+    "verbalized": "smaller"
+   },
+   {
+    "expression": "walking - walk + swim",
+    "expected": "swimming",
+    "excluded": " swimming",
+    "allowed": " swim",
+    "verbalized": "swimming"
+   },
+   {
+    "expression": "cats - cat + dog",
+    "expected": "dogs",
+    "excluded": " dogs",
+    "allowed": " dogs",
+    "verbalized": "dogs"
+   }
+  ],
+  "correct": {
+   "excluded": 9,
+   "allowed": 3,
+   "verbal": 3
+  },
+  "count": 10
+ },
+ "injections": [
+  {
+   "expression": "king - man + woman",
+   "template": "The {} wore a golden crown and",
+   "with_vector": " a golden sash, and she was adorned with a golden",
+   "without_vector": " a golden chain, and the y wore a silver crown and"
+  },
+  {
+   "expression": "Paris - France + Italy",
+   "template": "I flew to {} and visited",
+   "with_vector": " the Uffizi Gallery, which is one of the",
+   "without_vector": " 2000 cities.<|im_end|>"
+  },
+  {
+   "expression": "ocean",
+   "template": "My favourite place is the {} because",
+   "with_vector": " it is so peaceful and calm. I like to go swimming",
+   "without_vector": " it's so beautiful and I love the way the light falls"
+  }
+ ],
+ "depth_sweep": [
+  {
+   "expression": "king - man + woman",
+   "template": "The {} wore a golden crown and",
+   "layer": 0,
+   "nearest": " queen",
+   "cosine": 0.6397187113761902,
+   "logit_lens": " queen",
+   "verbalized": "king",
+   "with_vector": " a golden sash, and she was adorned with",
+   "without_vector": " a golden chain, and the y wore a silver"
+  },
+  {
+   "expression": "king - man + woman",
+   "template": "The {} wore a golden crown and",
+   "layer": 3,
+   "nearest": "MetaInfoClass",
+   "cosine": 0.4974710941314697,
+   "logit_lens": "ation",
+   "verbalized": "king",
+   "with_vector": " a golden sash, and she was adorned with",
+   "without_vector": " a golden chain, and the y wore a silver"
+  },
+  {
+   "expression": "king - man + woman",
+   "template": "The {} wore a golden crown and",
+   "layer": 6,
+   "nearest": "MetaInfoClass",
+   "cosine": 0.4460661709308624,
+   "logit_lens": "aspberries",
+   "verbalized": "king",
+   "with_vector": " a golden robe, and her hair was like the",
+   "without_vector": " a golden chain, and the y wore a silver"
+  },
+  {
+   "expression": "king - man + woman",
+   "template": "The {} wore a golden crown and",
+   "layer": 10,
+   "nearest": "MetaInfoClass",
+   "cosine": 0.46884217858314514,
+   "logit_lens": "is",
+   "verbalized": "king",
+   "with_vector": " a golden tiara, and she was the most",
+   "without_vector": " a golden chain, and the y wore a silver"
+  },
+  {
+   "expression": "king - man + woman",
+   "template": "The {} wore a golden crown and",
+   "layer": 13,
+   "nearest": "MetaInfoClass",
+   "cosine": 0.45839565992355347,
+   "logit_lens": "p",
+   "verbalized": "king",
+   "with_vector": " a golden sash, and she was a beautiful",
+   "without_vector": " a golden chain, and the y wore a silver"
+  },
+  {
+   "expression": "king - man + woman",
+   "template": "The {} wore a golden crown and",
+   "layer": 16,
+   "nearest": "MetaInfoClass",
+   "cosine": 0.544781506061554,
+   "logit_lens": "i",
+   "verbalized": "queen",
+   "with_vector": " a golden tiara, and she was the queen",
+   "without_vector": " a golden chain, and the y wore a silver"
+  },
+  {
+   "expression": "king - man + woman",
+   "template": "The {} wore a golden crown and",
+   "layer": 19,
+   "nearest": "MetaInfoClass",
+   "cosine": 0.5345297455787659,
+   "logit_lens": "p",
+   "verbalized": "1135",
+   "with_vector": " a golden robe, and she was a queen.",
+   "without_vector": " a golden chain, and the y wore a silver"
+  },
+  {
+   "expression": "king - man + woman",
+   "template": "The {} wore a golden crown and",
+   "layer": 22,
+   "nearest": "MetaInfoClass",
+   "cosine": 0.5904320478439331,
+   "logit_lens": "i",
+   "verbalized": "hello",
+   "with_vector": " a golden tiara, and she was the queen",
+   "without_vector": " a golden chain, and the y wore a silver"
+  },
+  {
+   "expression": "king - man + woman",
+   "template": "The {} wore a golden crown and",
+   "layer": 26,
+   "nearest": "MetaInfoClass",
+   "cosine": 0.5909029245376587,
+   "logit_lens": " used",
+   "verbalized": "x",
+   "with_vector": " a golden robe, and the 200",
+   "without_vector": " a golden chain, and the y wore a silver"
+  },
+  {
+   "expression": "king - man + woman",
+   "template": "The {} wore a golden crown and",
+   "layer": 29,
+   "nearest": "MetaInfoClass",
+   "cosine": 0.5853644609451294,
+   "logit_lens": " is",
+   "verbalized": "x",
+   "with_vector": " a golden chain, and the 200",
+   "without_vector": " a golden chain, and the y wore a silver"
+  },
+  {
+   "expression": "Paris - France + Italy",
+   "template": "I flew to {} and visited",
+   "layer": 0,
+   "nearest": "Paris",
+   "cosine": 0.5305858850479126,
+   "logit_lens": " Italy",
+   "verbalized": "italy",
+   "with_vector": " the Uffizi Gallery, which is one",
+   "without_vector": " 2000 cities.<|im_end|>"
+  },
+  {
+   "expression": "Paris - France + Italy",
+   "template": "I flew to {} and visited",
+   "layer": 3,
+   "nearest": "<|im_start|>",
+   "cosine": 0.5761269330978394,
+   "logit_lens": "i",
+   "verbalized": "italy",
+   "with_vector": " the Uffizi Gallery, the Uff",
+   "without_vector": " 2000 cities.<|im_end|>"
+  },
+  {
+   "expression": "Paris - France + Italy",
+   "template": "I flew to {} and visited",
+   "layer": 6,
+   "nearest": "<|im_start|>",
+   "cosine": 0.5470377802848816,
+   "logit_lens": "outheastern",
+   "verbalized": "italian",
+   "with_vector": " the Uffizi Gallery, the Uff",
+   "without_vector": " 2000 cities.<|im_end|>"
+  },
+  {
+   "expression": "Paris - France + Italy",
+   "template": "I flew to {} and visited",
+   "layer": 10,
+   "nearest": "<|im_start|>",
+   "cosine": 0.4947980046272278,
+   "logit_lens": "outheastern",
+   "verbalized": "italy",
+   "with_vector": " the Colosseum, the Pantheon, and",
+   "without_vector": " 2000 cities.<|im_end|>"
+  },
+  {
+   "expression": "Paris - France + Italy",
+   "template": "I flew to {} and visited",
+   "layer": 13,
+   "nearest": "<|im_start|>",
+   "cosine": 0.5017855167388916,
+   "logit_lens": "outheastern",
+   "verbalized": "italy",
+   "with_vector": " the Eiffel Tower, the Colosseum,",
+   "without_vector": " 2000 cities.<|im_end|>"
+  },
+  {
+   "expression": "Paris - France + Italy",
+   "template": "I flew to {} and visited",
+   "layer": 16,
+   "nearest": "MetaInfoClass",
+   "cosine": 0.5395851731300354,
+   "logit_lens": "outheastern",
+   "verbalized": "1135",
+   "with_vector": " the city of Rome. I spent 3 days",
+   "without_vector": " 2000 cities.<|im_end|>"
+  },
+  {
+   "expression": "Paris - France + Italy",
+   "template": "I flew to {} and visited",
+   "layer": 19,
+   "nearest": "MetaInfoClass",
+   "cosine": 0.5385083556175232,
+   "logit_lens": "outheastern",
+   "verbalized": "1135",
+   "with_vector": " the city of Rome. The flight from Rome to",
+   "without_vector": " 2000 cities.<|im_end|>"
+  },
+  {
+   "expression": "Paris - France + Italy",
+   "template": "I flew to {} and visited",
+   "layer": 22,
+   "nearest": "MetaInfoClass",
+   "cosine": 0.5818727016448975,
+   "logit_lens": "outheastern",
+   "verbalized": "hello",
+   "with_vector": " 1000 cities.<|im_end|>",
+   "without_vector": " 2000 cities.<|im_end|>"
+  },
+  {
+   "expression": "Paris - France + Italy",
+   "template": "I flew to {} and visited",
+   "layer": 26,
+   "nearest": "MetaInfoClass",
+   "cosine": 0.6293889880180359,
+   "logit_lens": "ian",
+   "verbalized": "x",
+   "with_vector": " 2000 cities.<|im_end|>",
+   "without_vector": " 2000 cities.<|im_end|>"
+  },
+  {
+   "expression": "Paris - France + Italy",
+   "template": "I flew to {} and visited",
+   "layer": 29,
+   "nearest": "MetaInfoClass",
+   "cosine": 0.6449064016342163,
+   "logit_lens": " itself",
+   "verbalized": "x",
+   "with_vector": " 2000 cities.<|im_end|>",
+   "without_vector": " 2000 cities.<|im_end|>"
+  }
+ ]
+}

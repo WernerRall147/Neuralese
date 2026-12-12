@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | **Question** | Does the numpy engine compute the published models exactly? And how much do other runtimes differ from each other? |
-| **Models** | SmolLM2-135M-Instruct @ `12fd25f7`, Qwen2.5-0.5B-Instruct @ `7ae55760`, Qwen3-0.6B @ `c1899de2` |
+| **Models** | SmolLM2-135M-Instruct @ `12fd25f7`, SmolLM2-360M-Instruct @ `a10cc151`, Qwen2.5-0.5B-Instruct @ `7ae55760`, Qwen3-0.6B @ `c1899de2` |
 | **References** | The official fp32 ONNX export, run with ONNX Runtime on CPU; Ollama (llama.cpp) F16 on its GPU (Vulkan) and CPU runners |
 | **Supports** | [F-001](../../findings/F-001-engine-matches-reference-runtimes.md), [F-008](../../findings/F-008-runtime-backend-changes-transcripts.md), [F-009](../../findings/F-009-no-runtime-exposes-hidden-states.md) |
 | **Contributors** | @WernerRall147 with GitHub Copilot (agent) |
-| **Status** | Complete. Raw output in [`results.md`](results.md) |
+| **Status** | Complete. Raw output in [`results.md`](results.md), and for SmolLM2-360M in [`results-smollm2-360m.md`](results-smollm2-360m.md) |
 
 ## Why
 
@@ -18,10 +18,10 @@ Every layer-transcript finding depends on this experiment.
 
 ## Protocol
 
-1. **ONNX.** Run the official fp32 ONNX export of SmolLM2-135M-Instruct at the same commit,
-   with a pinned SHA-256, on prompts of 5–115 tokens. At *every position*, compare the
-   log-probabilities of the reference's top 10 tokens and the full-distribution KL
-   divergence.
+1. **ONNX.** Run the official fp32 ONNX export of SmolLM2-135M-Instruct (and, separately,
+   SmolLM2-360M-Instruct) at the same commit, with a pinned SHA-256, on prompts of 5–115
+   tokens. At *every position*, compare the log-probabilities of the reference's top 10
+   tokens and the full-distribution KL divergence.
 2. **Ollama.** For each pair of a Hugging Face repository and an Ollama tag:
    - compare next-token log-probabilities of Ollama's top 8 on four prompts
      (`neuralese.lab.verify`);
@@ -51,12 +51,26 @@ On Windows PowerShell, write each Modelfile with, for example,
 the script runs only the ONNX comparison. Expect a 540 MB ONNX download, about 4 GB of
 Ollama models, and about 5 minutes.
 
+SmolLM2-360M, which the atlas ([EXP-004](../EXP-004-atlas/README.md)) uses, is checked the
+same way against its own fp32 ONNX export (1.45 GB) and against Ollama:
+
+```sh
+ollama pull smollm2:360m
+printf 'FROM smollm2:360m\nPARAMETER num_gpu 0\n' > Modelfile.cpu && ollama create smollm2-360m-cpu -f Modelfile.cpu
+python experiments/EXP-002-engine-validation/run.py --onnx-model HuggingFaceTB/SmolLM2-360M-Instruct \
+  --ollama HuggingFaceTB/SmolLM2-360M-Instruct=smollm2:360m \
+  --ollama HuggingFaceTB/SmolLM2-360M-Instruct=smollm2-360m-cpu > experiments/EXP-002-engine-validation/results-smollm2-360m.md
+```
+
+`--skip-onnx` runs only the Ollama comparisons, for models without an ONNX export.
+
 If Ollama's GPU runner crashes ("model runner has unexpectedly stopped"), the script unloads
 the model, retries, and reports the number of crashes in its output.
 
 ## Results
 
-See [`results.md`](results.md) for the full tables, and
+See [`results.md`](results.md) and [`results-smollm2-360m.md`](results-smollm2-360m.md) for
+the full tables, and
 [F-001](../../findings/F-001-engine-matches-reference-runtimes.md) and
 [F-008](../../findings/F-008-runtime-backend-changes-transcripts.md) for the claims.
 
@@ -64,4 +78,4 @@ See [`results.md`](results.md) for the full tables, and
 
 | Who | Hardware | Software | Outcome |
 |---|---|---|---|
-| @WernerRall147 + Copilot | AMD Ryzen AI 7 PRO 350 (Radeon 860M, Vulkan), Windows | Python 3.11.9, numpy 2.4.6, ONNX Runtime 1.20.1, Ollama 0.40.21 | Original, 2026-12-11 |
+| @WernerRall147 + Copilot | AMD Ryzen AI 7 PRO 350 (Radeon 860M, Vulkan), Windows | Python 3.11.9, numpy 2.4.6, ONNX Runtime 1.20.1, Ollama 0.40.21 | Original, 2026-12-11; SmolLM2-360M added the same day |
