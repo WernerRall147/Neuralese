@@ -1,0 +1,52 @@
+# P-005: Reading the messages of agents that talk in vectors
+
+| | |
+|---|---|
+| **Status** | Open |
+| **Difficulty** | Medium–hard |
+| **Compute** | CPU |
+| **Builds on** | [P-003](P-003-belief-matching-benchmark.md), [F-007](../findings/F-007-injection-reveals-hidden-content.md) |
+
+## Why it matters
+
+Multi-agent systems are starting to communicate in vectors instead of words, because it is
+faster and carries more information. If humans, or other agents, cannot read those
+messages, agent collaboration becomes unauditable. This is the core worry of the
+chain-of-thought monitorability position paper, applied to communication.
+
+## What we know
+
+- *Cited.* Latent channels help task performance:
+  - [CIPHER](https://arxiv.org/abs/2310.06272) sends the probability-weighted average of
+    token embeddings;
+  - [Ramesh & Li](https://arxiv.org/abs/2501.14082) report up to 27% better results with
+    under a quarter of the compute;
+  - [LatentMAS](https://arxiv.org/abs/2511.20639) and
+    [Interlat](https://arxiv.org/abs/2511.09149) go further.
+- *Cited.* [Korbak et al. (2025)](https://arxiv.org/abs/2507.11473) warn that latent
+  reasoning "might not need to verbalize any of their thoughts".
+- *Measured.* In SmolLM2, static readouts miss content that behaviour reveals
+  ([F-007](../findings/F-007-injection-reveals-hidden-content.md)).
+
+## Suggested approach
+
+1. Build two agents on SmolLM2-135M or Qwen2.5-0.5B that cooperate on a small task, for
+   example one describes a hidden item and the other guesses it.
+2. Run three channels:
+   - plain text;
+   - CIPHER-style expected embeddings;
+   - raw residual vectors at one layer.
+3. Log every message as a `neuralese-packet/1` with a trace ID.
+4. Transcribe the logged packets with the lab's readouts.
+5. Ask an independent observer (a human panel or a third agent) to recover the content.
+
+## Success criteria
+
+- Task success for each channel over at least 100 episodes.
+- Observer recovery accuracy for each channel and readout, compared with chance.
+- A clear statement of which latent messages stay readable and which do not.
+
+## Getting started
+
+- `neuralese.lab.communicate.inject` and `encode` cover writing and reading vectors.
+- `neuralese.lab.packet` provides the wire format with model provenance.

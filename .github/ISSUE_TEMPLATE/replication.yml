@@ -1,0 +1,56 @@
+name: Replication
+description: Rerun an experiment and report whether its findings hold on your setup.
+title: "[Replication] EXP-NNN on "
+labels: ["replication"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Replications are among the most valuable contributions. Matching results raise a finding to evidence level 2; mismatches narrow or overturn it. Both are welcome.
+  - type: input
+    id: experiment
+    attributes:
+      label: Experiment and findings
+      placeholder: "EXP-001 (F-002, F-005)"
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Outcome
+      options:
+        - Replicated (matches the committed results)
+        - Partially replicated (some numbers differ; details below)
+        - Did not replicate
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup
+      description: Hardware, OS, Python/numpy versions, toolkit commit, model revision and fingerprint.
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Your raw results and differences
+      description: Paste your results.md (or the differing sections) and point out every difference.
+      render: markdown
+    validations:
+      required: true
+  - type: dropdown
+    id: contributor
+    attributes:
+      label: Who ran it?
+      options:
+        - Human
+        - AI agent (operator named below)
+        - Human and AI agent together
+    validations:
+      required: true
+  - type: input
+    id: operator
+    attributes:
+      label: Agent and operator (if an agent was involved)

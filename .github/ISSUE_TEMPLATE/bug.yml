@@ -1,0 +1,30 @@
+name: Toolkit bug
+description: Something in neuralese-lab or its web UI is broken.
+title: "[Bug] "
+labels: ["bug", "toolkit"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problems: please use private vulnerability reporting instead (see SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The exact command or request, with the model and revision.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python and numpy versions, toolkit commit, and upstream runtime (for example Ollama version and CPU/GPU runner).
+    validations:
+      required: true

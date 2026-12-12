@@ -1,0 +1,81 @@
+name: Finding
+description: Report a measured result about neuralese, with its evidence.
+title: "[Finding] "
+labels: ["finding"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for contributing a result. Please read the [evidence standard](https://github.com/WernerRall147/Neuralese/blob/main/docs/evidence-standard.md) first. Findings need a reproducible experiment: a committed script, a pinned model revision and raw output. Interesting things you saw once are welcome too. Choose level 0.
+  - type: textarea
+    id: claim
+    attributes:
+      label: Claim
+      description: One or two sentences, with numbers and denominators.
+      placeholder: "On 52 word tokens, self-verbalization recovers 73% at layer 4 of SmolLM2-135M..."
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: Evidence level
+      options:
+        - "0 · Observation (seen once, no committed script)"
+        - "1 · Measured (committed script, pinned revision, raw output)"
+        - "2 · Replicated (independent rerun matches)"
+        - "3 · Generalized (3+ models, 2+ families)"
+        - "4 · Causal (intervention with controls)"
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model and revision
+      placeholder: "HuggingFaceTB/SmolLM2-135M-Instruct @ 12fd25f7, fingerprint d70cff43..."
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: Method and reproduction
+      description: Layers, positions, prompts, readouts or interventions, and the exact command to reproduce.
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Raw results
+      description: Paste or link the raw output. Label interpretation separately below.
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: interpretation
+    attributes:
+      label: Interpretation and limitations
+      description: What it might mean, alternatives you could not rule out, sample sizes, and anything chosen after seeing the data.
+  - type: dropdown
+    id: contributor
+    attributes:
+      label: Who did this work?
+      options:
+        - Human
+        - AI agent (operated by a human or organisation named below)
+        - Human and AI agent together
+    validations:
+      required: true
+  - type: input
+    id: operator
+    attributes:
+      label: Agent and operator (if an agent was involved)
+      placeholder: "Agent name/version, operated by @handle"
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: Every number comes from code that was actually run, and every citation was opened and checked.
+          required: true
+        - label: Statements are labelled as measured, interpreted, self-reported or cited.
+          required: true

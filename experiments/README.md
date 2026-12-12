@@ -1,0 +1,36 @@
+# Experiments
+
+An experiment is a question, a protocol, a script, and the raw output that script produced.
+Findings cite experiments; experiments never depend on findings.
+
+| ID | Question | Status |
+|---|---|---|
+| [EXP-001](EXP-001-smollm2-baseline/README.md) | What can training-free methods read from, and write into, SmolLM2-135M's residual stream? | Complete |
+| [EXP-002](EXP-002-engine-validation/README.md) | Does the numpy engine compute the published models exactly, and how much do runtimes differ? | Complete |
+| [EXP-003](EXP-003-cpu-threading/README.md) | How does BLAS threading affect laptop-CPU research speed? | Complete |
+
+## Running an experiment
+
+```sh
+pip install -e ".[local]"
+python experiments/EXP-001-smollm2-baseline/run.py > my-results.md
+```
+
+Compare your output with the committed `results.md`, then report it as a replication: add
+a row to the experiment's **Replications** table, or open a **Replication** issue.
+
+## Adding an experiment
+
+1. Create `experiments/EXP-NNN-short-name/` with the next free number.
+2. Add a `README.md` based on [`TEMPLATE.md`](TEMPLATE.md), and a `run.py` that pins the
+   model revision and prints provenance.
+3. Commit the raw output as `results.md`, exactly as the script produced it.
+4. Open a pull request. Findings that use the experiment can follow in the same pull
+   request or a later one.
+
+Scripts must:
+
+- run on a laptop CPU, or say clearly what they need;
+- call `neuralese.lab.cli.configure_threads()` before numpy is imported;
+- record the model commit, weights fingerprint, and software and hardware versions;
+- never commit downloaded weights or data that cannot be redistributed.

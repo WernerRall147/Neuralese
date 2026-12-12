@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neuralese"
+version = "0.1.0"
+description = "Open tools for reading, transcribing and communicating in the continuous representations of language models"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = []
+keywords = ["neuralese", "interpretability", "logit-lens", "patchscopes", "language-models", "multi-agent"]
+
+[project.optional-dependencies]
+local = ["numpy>=1.24", "tokenizers>=0.15"]
+
+[project.scripts]
+neuralese-lab = "neuralese.lab.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/WernerRall147/Neuralese"
+Issues = "https://github.com/WernerRall147/Neuralese/issues"
+
+[tool.setuptools.packages.find]
+include = ["neuralese*"]
+
+[tool.setuptools.package-data]
+neuralese = ["static/*.html"]

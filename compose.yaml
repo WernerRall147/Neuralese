@@ -1,0 +1,19 @@
+services:
+  lab:
+    build:
+      context: .
+      args:
+        # Set PIP_INDEX_URL in your shell if pypi.org files are blocked on your network.
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple/}
+    ports:
+      - "127.0.0.1:8766:8766"
+    environment:
+      # Leave empty to have a random token printed in `docker compose logs lab`.
+      NEURALESE_LAB_TOKEN: ${NEURALESE_LAB_TOKEN:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - neuralese-cache:/cache
+
+volumes:
+  neuralese-cache:

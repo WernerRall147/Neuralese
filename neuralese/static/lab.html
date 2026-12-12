@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neuralese Lab</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101623; color: #e5eafa; }
+    body { max-width: 1280px; margin: auto; padding: 28px 20px; }
+    h1 { margin: 4px 0; } h2 { margin-top: 0; } p { color: #b7c3d9; line-height: 1.55; }
+    .tag { color: #79e1c4; letter-spacing: .04em; font-size: 13px; }
+    section { border: 1px solid #344057; border-radius: 12px; padding: 18px 20px; margin-top: 18px; min-width: 0; }
+    label { display: block; margin: 12px 0 6px; }
+    input, textarea, select, button { box-sizing: border-box; font: inherit; border-radius: 6px; padding: 9px; }
+    input, textarea, select { width: 100%; background: #171f30; color: inherit; border: 1px solid #52617b; }
+    textarea { min-height: 84px; font-family: ui-monospace, monospace; }
+    button { cursor: pointer; background: #79e1c4; color: #101623; border: 0; margin: 12px 8px 0 0; }
+    button.secondary { background: #c0cdef; } button:disabled { opacity: .5; cursor: wait; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 12px; }
+    .wide { grid-column: span 2; } .wider { grid-column: span 3; }
+    @media (max-width: 560px) { .wide, .wider { grid-column: auto; } }
+    .check { display: flex; gap: 8px; align-items: center; } .check input { width: auto; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+    nav button { margin: 0; background: #25334b; color: inherit; } nav button.active { background: #79e1c4; color: #101623; }
+    .panel { display: none; } .panel.active { display: block; }
+    #status { min-height: 22px; color: #ffcd8b; overflow-wrap: anywhere; }
+    #info, small, .note { color: #b7c3d9; font-size: 14px; }
+    .stream { font-family: ui-monospace, monospace; line-height: 2.1; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .stream span { padding: 2px 1px; border-radius: 3px; cursor: help; }
+    .stream span.branch { outline: 1px dashed #ffcd8b; }
+    .grid { overflow: auto; max-height: 640px; margin-top: 10px; }
+    table { border-collapse: collapse; font-family: ui-monospace, monospace; font-size: 12px; }
+    th, td { border: 1px solid #263248; padding: 3px 6px; white-space: nowrap; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+    th { position: sticky; top: 0; background: #171f30; z-index: 1; } td.layer { position: sticky; left: 0; background: #171f30; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; max-height: 520px; overflow: auto; }
+    .reading { font-family: ui-monospace, monospace; background: #171f30; border-radius: 6px; padding: 8px; margin: 4px 0 10px; overflow-wrap: anywhere; }
+    svg { background: #171f30; border-radius: 8px; margin-top: 10px; max-width: 100%; }
+  </style>
+</head>
+<body>
+  <span class="tag">MEASURED, NOT MIND-READING · LOCAL ONLY</span>
+  <h1>Neuralese Lab</h1>
+  <p>Language models compute in continuous vectors, not words. This lab captures that "neuralese" two ways
+    and keeps them separate: <b>probability transcripts</b> (the per-token distributions any OpenAI-compatible
+    API can return) and <b>layer transcripts</b> (hidden states of a small open model running on your CPU).
+    Every reading is a model-specific measurement, not a literal thought.</p>
+  <section>
+    <label for="token">Lab token</label>
+    <input id="token" type="password" autocomplete="off" placeholder="Paste the token printed by neuralese-lab serve">
+    <small>Kept in this page's memory only. Nothing is stored by the lab.</small>
+    <button id="connect" class="secondary">Connect</button>
+    <div id="info"></div>
+    <div id="status" role="status" aria-live="polite"></div>
+  </section>
+  <nav>
+    <button data-tab="fetch" class="active">Probability transcript (API)</button>
+    <button data-tab="talk">Talk (local)</button>
+    <button data-tab="lens">Layer lens</button>
+    <button data-tab="profile">Layer profile</button>
+    <button data-tab="communicate">Communicate in neuralese</button>
+  </nav>
+
+  <section id="fetch" class="panel active">
+    <h2>Fetch neuralese from an API</h2>
+    <p class="note">Asks the upstream configured at server start (default: local Ollama) for per-token logprobs.
+      Colour = probability of the chosen token; dashed outline = branch point; hover for alternatives.</p>
+    <label for="fetch-prompt">Prompt</label>
+    <textarea id="fetch-prompt">Why is the sky blue? Answer in one sentence.</textarea>
+    <div class="row">
+      <div><label for="fetch-max">Max tokens</label><input id="fetch-max" type="number" value="48" min="1" max="512"></div>
+      <div><label for="fetch-top">Top logprobs</label><input id="fetch-top" type="number" value="5" min="0" max="20"></div>
+      <div><label for="fetch-temp">Temperature</label><input id="fetch-temp" type="number" value="0" min="0" max="2" step="0.1"></div>
+    </div>
+    <button id="fetch-go">Fetch and transcribe</button>
+    <div id="fetch-out"></div>
+  </section>
+
+  <section id="talk" class="panel">
+    <h2>Talk to the local model</h2>
+    <p class="note">Generates with the numpy engine, then shows the reply's probability transcript and the
+      layer-by-layer logit lens of the exchange.</p>
+    <label for="talk-prompt">Prompt</label>
+    <textarea id="talk-prompt">What is the capital of France?</textarea>
+    <div class="row">
+      <div><label for="talk-max">Max tokens</label><input id="talk-max" type="number" value="24" min="1" max="128"></div>
+      <div class="check"><input id="talk-chat" type="checkbox" checked><label for="talk-chat">Chat template</label></div>
+    </div>
+    <button id="talk-go">Talk</button>
+    <div id="talk-out"></div>
+  </section>
+
+  <section id="lens" class="panel">
+    <h2>Layer transcript (logit lens)</h2>
+    <p class="note">Each cell: the token the model would predict next if it stopped at that layer. Brighter = more
+      probable. Hover for the top-3, entropy and KL divergence to the final layer.</p>
+    <label for="lens-text">Text</label>
+    <textarea id="lens-text">The Eiffel Tower is located in the city of</textarea>
+    <button id="lens-go">Transcribe layers</button>
+    <div id="lens-out"></div>
+  </section>
+
+  <section id="profile" class="panel">
+    <h2>Layer profile</h2>
+    <p class="note">How the residual stream shifts from "what was said" to "what comes next", measured per layer.</p>
+    <label for="profile-text">Text</label>
+    <textarea id="profile-text">The Eiffel Tower is located in the city of Paris, which is the capital of France.</textarea>
+    <button id="profile-go">Profile</button>
+    <div id="profile-out"></div>
+  </section>
+
+  <section id="communicate" class="panel">
+    <h2>Communicate in neuralese</h2>
+    <p class="note">Write text as residual vectors, read vectors back, or speak directly with concept algebra.
+      Packets only make sense to the same weights and layer; the lab refuses mismatches.</p>
+    <h3>1 · Encode (text → packet)</h3>
+    <div class="row">
+      <div class="wider"><label for="enc-text">Text</label><input id="enc-text" value="The cat sat on the mat"></div>
+      <div><label for="enc-layer">Layer</label><input id="enc-layer" type="number" value="4" min="0"></div>
+    </div>
+    <button id="enc-go">Encode</button> <small id="enc-meta"></small>
+    <h3>2 · Decode (packet → readings)</h3>
+    <label for="dec-packet">Packet (compact NL1: string or JSON)</label>
+    <textarea id="dec-packet" placeholder="Encode something above, or paste a packet you received"></textarea>
+    <button id="dec-go">Decode</button>
+    <div id="dec-out"></div>
+    <h3>3 · Compose (concept algebra → vector → model)</h3>
+    <div class="row">
+      <div class="wide"><label for="comp-expr">Expression</label><input id="comp-expr" value="Paris - France + Italy"></div>
+      <div><label for="comp-layer">Layer</label><input id="comp-layer" type="number" value="0" min="0"></div>
+      <div class="wide"><label for="comp-into">Inject into (optional, {} = vector)</label><input id="comp-into" value="I flew to {} and visited"></div>
+    </div>
+    <button id="comp-go">Compose and inject</button>
+    <div id="comp-out"></div>
+  </section>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const el = (tag, text, props = {}) => {
+      const node = document.createElement(tag);
+      if (text !== undefined && text !== null) node.textContent = text;
+      return Object.assign(node, props);
+    };
+    const show = token => JSON.stringify(token).slice(1, -1);
+    const cell = token => token.trim() ? show(token) : show(token).replace(/ /g, '·');
+    const num = (id, fallback) => { const v = Number($(id).value); return Number.isFinite(v) ? v : fallback; };
+    const conf = p => `hsl(${Math.round(120 * p)} 55% ${22 + Math.round(10 * p)}%)`;
+
+    document.querySelectorAll('nav button').forEach(button => button.onclick = () => {
+      document.querySelectorAll('nav button, .panel').forEach(n => n.classList.remove('active'));
+      button.classList.add('active'); $(button.dataset.tab).classList.add('active');
+    });
+
+    async function call(path, body) {
+      const options = { headers: { Authorization: `Bearer ${$('token').value}` } };
+      if (body !== undefined) {
+        options.method = 'POST';
+        options.headers['Content-Type'] = 'application/json';
+        options.body = JSON.stringify(body);
+      }
+      const response = await fetch(path, options);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+      return data;
+    }
+    function action(button, work) {
+      $(button).onclick = async () => {
+        $('status').textContent = ''; $(button).disabled = true;
+        try { await work(); } catch (error) { $('status').textContent = error.message; }
+        finally { $(button).disabled = false; }
+      };
+    }
+
+    function stream(result) {
+      const box = el('div');
+      const s = result.summary;
+      box.append(el('p', `${result.model || 'model'} · ${s.tokens} tokens · perplexity ` +
+        `${s.perplexity == null ? 'n/a' : s.perplexity.toFixed(2)} · ` +
+        `mean entropy ≥ ${s.mean_entropy_bits_lower_bound.toFixed(2)} bits · ` +
+        `visible mass ${(100 * s.mean_visible_mass).toFixed(0)}% · ${s.branch_points.length} branch points`));
+      const line = el('div', null, { className: 'stream' });
+      for (const step of result.steps) {
+        const span = el('span', step.token, { className: step.branch ? 'branch' : '' });
+        span.style.background = conf(step.p);
+        span.title = `p=${step.p.toFixed(3)}  H≥${step.entropy_bits_lower_bound.toFixed(2)} bits\n` +
+          step.alternatives.map(a => `${show(a.token)}  ${a.p.toFixed(3)}`).join('\n');
+        line.append(span);
+      }
+      box.append(line);
+      return box;
+    }
+
+    function grid(transcript, maxPositions = 24) {
+      const wrap = el('div', null, { className: 'grid' });
+      const table = el('table');
+      const start = Math.max(0, transcript.tokens.length - maxPositions);
+      const head = el('tr');
+      head.append(el('th', 'layer'));
+      transcript.tokens.slice(start).forEach(t => head.append(el('th', cell(t.token))));
+      table.append(head);
+      for (const row of [...transcript.layers].reverse()) {
+        const tr = el('tr');
+        tr.append(el('td', String(row.layer), { className: 'layer' }));
+        row.positions.slice(start).forEach(entry => {
+          const best = entry.top[0];
+          const td = el('td', cell(best.token));
+          td.style.background = `rgba(121, 225, 196, ${Math.min(1, best.p).toFixed(3)})`;
+          if (best.p > 0.55) td.style.color = '#101623';
+          td.title = entry.top.map(t => `${show(t.token)}  ${t.p.toFixed(3)}`).join('\n') +
+            `\nentropy ${entry.entropy_bits.toFixed(2)} bits · KL→final ${entry.kl_to_final_bits.toFixed(2)} bits`;
+          tr.append(td);
+        });
+        table.append(tr);
+      }
+      const conv = el('tr');
+      conv.append(el('td', 'conv.', { className: 'layer' }));
+      transcript.convergence_layer.slice(start).forEach(c => conv.append(el('td', String(c))));
+      table.append(conv);
+      wrap.append(table);
+      return wrap;
+    }
+
+    function chart(rows) {
+      const w = 640, h = 180, pad = 28, n = rows.length - 1;
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('width', w); svg.setAttribute('height', h);
+      const maxKl = Math.max(...rows.map(r => r.kl_to_final_bits), 1e-9);
+      const series = [
+        ['agrees with final', '#79e1c4', r => r.agrees_with_final],
+        ['KL to final (scaled)', '#ffcd8b', r => r.kl_to_final_bits / maxKl],
+      ];
+      series.forEach(([name, colour, value], i) => {
+        const line = document.createElementNS(ns, 'polyline');
+        line.setAttribute('fill', 'none'); line.setAttribute('stroke', colour); line.setAttribute('stroke-width', '2');
+        line.setAttribute('points', rows.map((r, k) =>
+          `${pad + k * (w - 2 * pad) / Math.max(n, 1)},${h - pad - value(r) * (h - 2 * pad)}`).join(' '));
+        svg.append(line);
+        const label = document.createElementNS(ns, 'text');
+        label.setAttribute('x', pad + i * 200); label.setAttribute('y', 16); label.setAttribute('fill', colour);
+        label.setAttribute('font-size', '12'); label.textContent = name;
+        svg.append(label);
+      });
+      const axis = document.createElementNS(ns, 'text');
+      axis.setAttribute('x', pad); axis.setAttribute('y', h - 6); axis.setAttribute('fill', '#b7c3d9');
+      axis.setAttribute('font-size', '12'); axis.textContent = `layer 0 → ${n}`;
+      svg.append(axis);
+      return svg;
+    }
+
+    $('connect').onclick = async () => {
+      $('status').textContent = '';
+      try {
+        const info = await call('/api/lab/info');
+        const local = info.local_model ? `${info.local_model.model} (${info.local_model.layers} layers)` : 'none';
+        const up = info.upstream ? `${info.upstream.model} @ ${info.upstream.base_url}` : 'none';
+        $('info').textContent = `Local model: ${local} · Upstream: ${up}`;
+        if (info.local_model) { $('enc-layer').max = info.local_model.layers; $('comp-layer').max = info.local_model.layers; }
+      } catch (error) { $('status').textContent = error.message; }
+    };
+
+    action('fetch-go', async () => {
+      const result = await call('/api/lab/fetch', {
+        prompt: $('fetch-prompt').value, max_tokens: num('fetch-max', 48),
+        top_logprobs: num('fetch-top', 5), temperature: num('fetch-temp', 0)
+      });
+      $('fetch-out').replaceChildren(stream(result));
+    });
+    action('talk-go', async () => {
+      const result = await call('/api/lab/talk', {
+        prompt: $('talk-prompt').value, max_tokens: num('talk-max', 24), chat: $('talk-chat').checked, lens: true
+      });
+      $('talk-out').replaceChildren(stream(result), el('h3', 'Layer transcript of the exchange'), grid(result.layer_transcript, 16));
+    });
+    action('lens-go', async () => {
+      const result = await call('/api/lab/lens', { text: $('lens-text').value });
+      $('lens-out').replaceChildren(grid(result));
+    });
+    action('profile-go', async () => {
+      const result = await call('/api/lab/profile', { text: $('profile-text').value });
+      const table = el('table');
+      const head = el('tr');
+      ['layer', 'cur. token rank', 'next token rank', 'agrees w/ final', 'entropy', 'KL→final', '|h| pos 0', '|h| others']
+        .forEach(h => head.append(el('th', h)));
+      table.append(head);
+      result.layers.forEach(r => {
+        const tr = el('tr');
+        [r.layer, r.current_token_median_rank, r.next_token_median_rank ?? '-', `${(100 * r.agrees_with_final).toFixed(0)}%`,
+         r.entropy_bits.toFixed(2), r.kl_to_final_bits.toFixed(2), r.norm_position_0.toFixed(1),
+         (r.norm_other_positions ?? 0).toFixed(1)].forEach(v => tr.append(el('td', String(v))));
+        table.append(tr);
+      });
+      const s = result.summary;
+      $('profile-out').replaceChildren(
+        el('p', `Current token stays the nearest embedding through layer ${s.identity_until_layer}; ` +
+          `the final prediction is readable from layer ${s.prediction_from_layer}.`),
+        chart(result.layers), el('div', null, { className: 'grid' }));
+      $('profile-out').lastChild.append(table);
+    });
+    action('enc-go', async () => {
+      const result = await call('/api/lab/encode', { text: $('enc-text').value, layer: num('enc-layer', 4) });
+      $('dec-packet').value = result.compact;
+      $('enc-meta').textContent = `${result.tokens} vectors, ${result.compact.length} characters, ` +
+        `max quantization error ${result.max_relative_quantization_error.toExponential(1)} — copied into Decode below`;
+    });
+    action('dec-go', async () => {
+      const result = await call('/api/lab/decode', { packet: $('dec-packet').value.trim() });
+      const r = result.readings;
+      const out = [el('p', `${result.packet.count} vectors · ${result.packet.model} · layer ${result.packet.layer} · ` +
+        `fingerprint ${result.fingerprint_match ? 'matches' : 'MISMATCH'}`)];
+      out.push(el('div', 'Identity reading (nearest input embedding)'), el('div', r.identity, { className: 'reading' }));
+      out.push(el('div', 'Prediction reading (logit lens: what each vector expects next)'), el('div', r.prediction, { className: 'reading' }));
+      if (r.verbalized) out.push(el('div', 'Verbalized by the model (identity patchscope)'), el('div', r.verbalized.join(' | '), { className: 'reading' }));
+      $('dec-out').replaceChildren(...out);
+    });
+    action('comp-go', async () => {
+      const body = { expression: $('comp-expr').value, layer: num('comp-layer', 0) };
+      if ($('comp-into').value.trim()) body.into = $('comp-into').value;
+      const result = await call('/api/lab/compose', body);
+      const list = entries => entries.map(e => `${show(e.token)} ${(e.cosine ?? e.p).toFixed(3)}`).join('   ');
+      const out = [
+        el('div', 'Nearest tokens (inputs excluded)'), el('div', list(result.readout.nearest_tokens), { className: 'reading' }),
+        el('div', 'Nearest tokens (all)'), el('div', list(result.nearest_including_inputs), { className: 'reading' }),
+      ];
+      if (result.readout.verbalization !== undefined)
+        out.push(el('div', 'Verbalized by the model'), el('div', result.readout.verbalization, { className: 'reading' }));
+      if (result.injection) {
+        out.push(el('div', `With the vector in "${result.injection.template}"`), el('div', result.injection.with_vector, { className: 'reading' }));
+        out.push(el('div', 'Baseline (placeholder token only)'), el('div', result.injection.without_vector, { className: 'reading' }));
+      }
+      $('comp-out').replaceChildren(...out);
+    });
+  </script>
+</body>
+</html>
