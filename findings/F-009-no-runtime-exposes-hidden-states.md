@@ -17,6 +17,7 @@ To read neuralese below the output layer, you currently have to run the model yo
 - **Cited.** No other serving runtime we reviewed exposes per-layer residual states either.
   Hosted APIs return at most 20 alternatives per token, and reasoning models return none.
 - **Measured.** Ollama's GPU (Vulkan) runner crashed intermittently on the reference laptop.
+  *Observed* later: its CPU runner crashed the same way, so the crashes are not GPU-specific.
 - **Observed.** Windows ML saw the laptop's NPU, but offered no NPU execution provider.
 
 ## Evidence
@@ -38,6 +39,12 @@ To read neuralese below the output layer, you currently have to run the model yo
 
 In a separate check, 16 isolated cold loads of the Qwen tags at default and 4,096-token
 contexts all succeeded, so the trigger is unknown.
+
+*Observed* (level 0, console output, not committed): CPU-only tags (`PARAMETER num_gpu 0`)
+crashed with the same message twice. One crash was during the first EXP-002 run for
+SmolLM2-360M on 2026-12-11; a rerun without crashes replaced that output. The other was
+while capturing the website's examples on 2026-12-12, with Ollama 0.40.22. A retry
+succeeded both times.
 
 *Observed* (level 0, not scripted): `winml sys --list-device --list-ep` (winml-cli 0.5.0)
 listed the NPU ("NPU Compute Accelerator Device", AMD, driver 32.0.20102.4480). Its only
@@ -73,7 +80,8 @@ silently loses evidence, so experiments must record and survive crashes, as EXP-
 ## Open questions
 
 - Which NPU runtimes can export intermediate states, and at what speed?
-- What triggers the Vulkan runner crashes, and do they occur on other GPUs?
+- What triggers the runner crashes, seen on both the Vulkan GPU runner and the CPU runner,
+  and do they occur on other machines?
 
 ## Replications
 

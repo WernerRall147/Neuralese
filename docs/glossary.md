@@ -19,8 +19,16 @@ training, but it is biased in early layers
 ([F-002](../findings/F-002-logit-lens-reads-late.md)).
 
 **Tuned lens / linear shortcut.** Trained per-layer maps that translate an intermediate
-state into the final layer's space before applying the unembedding
-([P-001](../problems/P-001-tuned-lenses.md)).
+state into the final layer's space before applying the unembedding. A linear shortcut is
+fitted in closed form by least squares
+([F-012](../findings/F-012-linear-shortcut-reads-early.md)); a tuned lens is trained to
+match the final distribution ([P-001](../problems/P-001-tuned-lenses.md)).
+
+**Linear probe / control probe.** A linear map trained to read one property, such as the
+current token, from a layer's states. A control probe is trained on a deliberately
+meaningless version of the same task, such as randomly reassigned tokens, to show how much a
+probe of that size can achieve by memorization alone
+([F-013](../findings/F-013-identity-linearly-decodable-in-illegible-band.md)).
 
 **Probability transcript.** The per-token log-probabilities ("logprobs") of a generation
 and its top alternatives. This is all that hosted APIs expose.
@@ -40,8 +48,14 @@ the vector is ([Patchscopes](https://arxiv.org/abs/2401.06102)). The answer is
 *self-reported* behaviour.
 
 **Illegible band.** The layers where neither the logit lens nor self-verbalization
-recovers much (about 18–23 in SmolLM2-135M,
-[F-005](../findings/F-005-self-verbalization-outlasts-projection.md)).
+recovers much: about 18–23 in SmolLM2-135M
+([F-005](../findings/F-005-self-verbalization-outlasts-projection.md)), and from 0.56–0.67
+of the depth in all four atlas models
+([F-011](../findings/F-011-atlas-patterns-generalize.md)). Linear probes still read it
+([F-013](../findings/F-013-identity-linearly-decodable-in-illegible-band.md)).
+
+**Relative depth.** A layer's index divided by the model's number of layers, used to
+compare models of different depths.
 
 **Packet.** The lab's wire format for neuralese (`neuralese-packet/1`). It holds residual
 vectors plus the model name, layer and SHA-256 fingerprint of the weights, as JSON or as a
