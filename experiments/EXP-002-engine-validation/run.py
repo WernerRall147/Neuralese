@@ -1,6 +1,7 @@
 """EXP-002: check the numpy engine against independent implementations of the same models.
 
-1. The official fp32 ONNX export of SmolLM2-135M-Instruct, run with ONNX Runtime (CPU).
+1. The official fp32 ONNX export of SmolLM2-135M-Instruct (or, with --onnx-model,
+   SmolLM2-360M-Instruct), run with ONNX Runtime (CPU).
 2. Optionally, Ollama serving the same weights (llama.cpp), one or more tags per model.
    The script records whether Ollama ran each tag on CPU or GPU, and compares greedy
    continuations across backends.
@@ -12,8 +13,8 @@
 
 Each --ollama value is REPO=OLLAMA_TAG; revisions are pinned in PINNED below (other
 repositories use main). See README.md for creating the CPU-only tag. The ONNX file
-(540 MB) is downloaded once from the pinned commit, verified against a pinned SHA-256
-and cached next to the model weights.
+(540 MB for SmolLM2-135M, 1.45 GB for SmolLM2-360M) is downloaded once from the pinned
+commit, verified against a pinned SHA-256 and cached next to the model weights.
 """
 
 import argparse
@@ -39,10 +40,14 @@ MODEL = "HuggingFaceTB/SmolLM2-135M-Instruct"
 REVISION = "12fd25f77366fa6b3b4b768ec3050bf629380bac"
 PINNED = {
     MODEL: REVISION,
+    "HuggingFaceTB/SmolLM2-360M-Instruct": "a10cc1512eabd3dde888204e902eca88bddb4951",
     "Qwen/Qwen2.5-0.5B-Instruct": "7ae557604adf67be50417f59c2c2f167def9a775",
     "Qwen/Qwen3-0.6B": "c1899de289a04d12100db370d81485cdf75e47ca",
 }
-ONNX_SHA256 = "1e790f1d6fac94097a6516ed1f07c29049097271d536d538562cd31ffc011a71"
+ONNX_SHA256 = {
+    MODEL: "1e790f1d6fac94097a6516ed1f07c29049097271d536d538562cd31ffc011a71",
+    "HuggingFaceTB/SmolLM2-360M-Instruct": "cf419c37a4f6073a325028245d4cae2e6135765f0f2841dbe6f48c8cd261bbcd",
+}
 OLLAMA = client.DEFAULT_BASE_URLS["ollama-generate"]
 PROMPTS = [
     "The capital of France is",
@@ -60,20 +65,21 @@ def _sha256(path):
     return digest.hexdigest()
 
 
-def onnx_file():
-    target = cache_root() / "onnx" / MODEL.replace("/", "--") / REVISION / "model.onnx"
-    if target.is_file() and _sha256(target) == ONNX_SHA256:
+def onnx_file(model=MODEL):
+    revision, expected = PINNED[model], ONNX_SHA256[model]
+    target = cache_root() / "onnx" / model.replace("/", "--") / revision / "model.onnx"
+    if target.is_file() and _sha256(target) == expected:
         return target
     target.parent.mkdir(parents=True, exist_ok=True)
-    url = f"https://huggingface.co/{MODEL}/resolve/{REVISION}/onnx/model.onnx"
-    print(f"Downloading {url} (540 MB) ...", file=sys.stderr)
+    url = f"https://huggingface.co/{model}/resolve/{revision}/onnx/model.onnx"
+    print(f"Downloading {url} ...", file=sys.stderr)
     partial = target.with_suffix(".part")
     digest = hashlib.sha256()
     with urllib.request.urlopen(url, timeout=60) as response, open(partial, "wb") as handle:
         while chunk := response.read(1 << 20):
             digest.update(chunk)
             handle.write(chunk)
-    if digest.hexdigest() != ONNX_SHA256:
+    if digest.hexdigest() != expected:
         partial.unlink()
         raise SystemExit("ONNX download failed SHA-256 verification")
     partial.replace(target)
@@ -210,16 +216,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--ollama", type=parse_pair, action="append", default=[],
                         metavar="REPO=TAG", help="Compare this Hugging Face model with an Ollama tag")
+    parser.add_argument("--skip-onnx", action="store_true",
+                        help="Run only the Ollama comparisons")
+    parser.add_argument("--onnx-model", choices=list(ONNX_SHA256), default=MODEL,
+                        help="Model whose fp32 ONNX export to compare (default: %(default)s)")
     args = parser.parse_args()
+    if args.skip_onnx and not args.ollama:
+        parser.error("--skip-onnx needs at least one --ollama pair")
     sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
-    engine = load_engine(MODEL, REVISION)
     print("# EXP-002 results: engine validation\n")
-    print(f"Generated {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC on {platform.system()} "
-          f"{platform.machine()}, Python {platform.python_version()}, numpy {np.__version__}. "
-          f"{engine.name} revision `{engine.revision}`, weights fingerprint "
-          f"`{engine.fingerprint}`.\n")
-    compare_onnx(engine, onnx_file())
-    del engine
+    generated = (f"Generated {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC on {platform.system()} "
+                 f"{platform.machine()}, Python {platform.python_version()}, numpy {np.__version__}.")
+    if args.skip_onnx:
+        print(f"{generated} ONNX comparison skipped.\n")
+    else:
+        engine = load_engine(args.onnx_model, PINNED[args.onnx_model])
+        print(f"{generated} {engine.name} revision `{engine.revision}`, weights fingerprint "
+              f"`{engine.fingerprint}`.\n")
+        compare_onnx(engine, onnx_file(args.onnx_model))
+        del engine
     if args.ollama:
         compare_ollama(args.ollama)
 

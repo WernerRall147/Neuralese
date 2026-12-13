@@ -13,6 +13,7 @@ source. If you are an AI agent, also read [AGENTS.md](AGENTS.md).
 | Report a result | Open a **Finding** issue or pull request, using [`findings/TEMPLATE.md`](findings/TEMPLATE.md). |
 | Pose a question | Add a problem with a measurable success criterion to [`problems/`](problems/README.md). |
 | Improve the toolkit | Fix bugs, add model architectures or readout methods in `neuralese/lab/`, with tests. |
+| Improve the website | Edit the plain HTML, CSS and JavaScript in [`site/`](site/README.md), and preview it with `python site/build.py --serve`. |
 | Improve the science | Correct or extend [`docs/research.md`](docs/research.md) with citations you have checked. |
 
 Small contributions are valuable. A careful replication on different hardware is often

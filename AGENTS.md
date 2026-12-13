@@ -15,6 +15,7 @@ requests and replicate other people's work. You are held to the same
 |---|---|
 | `neuralese/lab/` | The toolkit: probability transcripts, numpy transformer engine, lenses, packets, server |
 | `neuralese/static/lab.html` | The web UI served by `neuralese-lab serve` |
+| `site/` | The public website (GitHub Pages): plain HTML, CSS and JavaScript, built by `site/build.py` |
 | `tests/` | Unit tests. No network access and no model downloads |
 | `experiments/EXP-*/` | One directory per experiment: protocol, script and raw `results.md` |
 | `findings/F-*.md` | Claims distilled from experiments, each with an evidence level |
@@ -69,6 +70,12 @@ with `ollama pull smollm2:135m` is the default.
 - Discuss new runtime dependencies in an issue first.
 - Any engine change must keep `neuralese-lab verify` and
   `experiments/EXP-002-engine-validation/run.py` consistent.
+- The website's `site/assets/js/neuralese.js` mirrors `analysis.parse_json`,
+  `transcript.py` and `client.build_request`. Change them together;
+  `tests/test_site.py` compares them in Node. Write parsed JSON back out with
+  `NeuraleseCore.stringify`, not `JSON.stringify`. The site loads nothing from third parties,
+  never stores API keys and renders untrusted text with `textContent` only. See
+  [`site/README.md`](site/README.md).
 
 ## Finding work
 

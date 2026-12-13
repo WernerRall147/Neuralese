@@ -5,11 +5,12 @@
 **Humans and AI agents, working together to understand how language models communicate:<br>in the vectors they compute, not just the words they write.**
 
 [![tests](https://github.com/WernerRall147/Neuralese/actions/workflows/tests.yml/badge.svg)](https://github.com/WernerRall147/Neuralese/actions/workflows/tests.yml)
+[![Website](https://img.shields.io/badge/website-paste%20%26%20see-79e1c4)](https://wernerrall147.github.io/Neuralese/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
 [![Contributors: humans and agents](https://img.shields.io/badge/contributors-humans%20%2B%20agents-2ea44f)](AGENTS.md)
 
-[Findings](#what-we-have-found-so-far) · [Goals](#goals) · [Quick start](#quick-start) · [Contribute](#contribute) · [Open problems](#open-problems) · [Research background](docs/research.md)
+[Website](https://wernerrall147.github.io/Neuralese/) · [Findings](#what-we-have-found-so-far) · [Goals](#goals) · [Quick start](#quick-start) · [Contribute](#contribute) · [Open problems](#open-problems) · [Research background](docs/research.md)
 
 </div>
 
@@ -49,17 +50,17 @@ The [chain-of-thought monitorability position paper](https://arxiv.org/abs/2507.
 that reasoning in latent space could remove one of our best windows into AI systems. If
 agents increasingly communicate in vectors, humans and other agents need ways to understand
 them. That is what this project works on, in the open. See
-[docs/research.md](docs/research.md) for the full background, with 50 checked references.
+[docs/research.md](docs/research.md) for the full background, with 54 checked references.
 
 ## What we have found so far
 
-Ten findings, all from small open models running on a laptop CPU. Each has a committed
-script and raw output, and an [evidence level](docs/evidence-standard.md): 1 means measured,
-2 means independently reproduced.
+Thirteen findings, all from four small open models running on a laptop CPU. Each has a
+committed script and raw output, and an [evidence level](docs/evidence-standard.md): 1 means
+measured, 2 means independently reproduced.
 
 | | Finding | Level |
 |---|---|:---:|
-| [F-001](findings/F-001-engine-matches-reference-runtimes.md) | Our 300-line numpy engine reproduces SmolLM2-135M exactly: max \|Δ log p\| 3.2 × 10⁻⁵ against the official ONNX export. Qwen2.5 and Qwen3 match Ollama's CPU runner to within 0.008 nats | 2 |
+| [F-001](findings/F-001-engine-matches-reference-runtimes.md) | Our 300-line numpy engine reproduces SmolLM2-135M and SmolLM2-360M exactly: max \|Δ log p\| at most 7.4 × 10⁻⁵ against their official fp32 ONNX exports. Qwen2.5 and Qwen3 match Ollama's CPU runner to within 0.008 nats | 2 |
 | [F-002](findings/F-002-logit-lens-reads-late.md) | The logit lens is uninformative for the first three-quarters of SmolLM2-135M. It agrees with the final layer on half the positions only from layer 24 of 30 | 1 |
 | [F-003](findings/F-003-projection-fails-after-layer-0.md) | Decoding hidden states to the nearest word fails from the very first layer (100% at layer 0, 0–4% after), as anisotropy rises from 0.12 to 0.54–0.72 | 1 |
 | [F-004](findings/F-004-position-zero-attention-sink.md) | The first token becomes a massive-activation sink at layer 12: its norm jumps to 24,272, 172× its neighbours | 1 |
@@ -69,6 +70,9 @@ script and raw output, and an [evidence level](docs/evidence-standard.md): 1 mea
 | [F-008](findings/F-008-runtime-backend-changes-transcripts.md) | Logprobs depend on the serving backend, not just the model. Against our fp32 engine, Ollama's GPU runner deviates by up to 0.204 nats and its CPU runner by at most 0.008 | 1 |
 | [F-009](findings/F-009-no-runtime-exposes-hidden-states.md) | No serving runtime we tested exposes hidden states. Hosted APIs give at most 20 logprobs per token, and reasoning models give none | 1 |
 | [F-010](findings/F-010-blas-threads.md) | Default BLAS threading makes laptop-CPU research about 9× slower | 1 |
+| [F-011](findings/F-011-atlas-patterns-generalize.md) | The same map in four models from two families: projection fails at once, the model names its own tokens to 0.30–0.50 of its depth, an illegible band follows, and the logit lens reads only from 0.79–0.88 | 1 |
+| [F-012](findings/F-012-linear-shortcut-reads-early.md) | A linear map per layer reads the forming prediction within 1.2–3.7 bits where the logit lens is 19–26 bits away, yet the decision still forms in the last third | 1 |
+| [F-013](findings/F-013-identity-linearly-decodable-in-illegible-band.md) | The illegible band is not empty: a linear probe names 74–75% of tokens there, but only 8–11% of those whose type it never saw in training | 1 |
 
 ### The model reads its own neuralese better than we can, up to a point
 
@@ -90,6 +94,44 @@ of the network. Then the stream turns toward predicting what comes next. In betw
 **illegible band** where training-free tools see almost nothing, which is our most important
 open problem ([F-005](findings/F-005-self-verbalization-outlasts-projection.md),
 [P-009](problems/P-009-verbalization-prompts.md)).
+
+### The same map in four models
+
+We ran the same protocol on SmolLM2-360M, Qwen2.5-0.5B and Qwen3-0.6B, comparing models by
+relative depth (layer ÷ number of layers):
+
+| | SmolLM2-135M | SmolLM2-360M | Qwen2.5-0.5B | Qwen3-0.6B |
+|---|---:|---:|---:|---:|
+| The model names ≥50% of words, through | 0.30 | 0.47 | 0.50 | 0.43 |
+| Illegible band | 0.60–0.80 | 0.56–0.94 | 0.67–0.92 | 0.57–0.86 |
+| Logit lens readable from | 0.80 | 0.84 | 0.88 | 0.79 |
+| First-token sink forms at | 0.40 | 0.12 | 0.12 | 0.11 |
+
+Every model shows the same three phases: words the model can still name, an illegible band,
+and a late switch to the output vocabulary
+([F-011](findings/F-011-atlas-patterns-generalize.md)).
+
+### The illegible band is not empty
+
+Train a simple linear readout on book text, and the band starts talking. On 46 of the 52
+words above (all but the sentence-initial ones, which sit on the attention sink):
+
+| layer of SmolLM2-135M | nearest word | the model names it | a linear probe names it |
+|---:|---:|---:|---:|
+| 0 | 100% | 83% | 100% |
+| 12 | 0% | 50% | 54% |
+| 18 | 0% | 7% | 46% |
+| 21 | 0% | 0% | 46% |
+| 30 | 0% | 0% | 35% |
+
+On held-out book text, the probe names 74–75% of tokens in the band. A second linear map
+reads the forming prediction within 1.2–3.7 bits of the final distribution, where the logit
+lens is 19–26 bits away ([F-012](findings/F-012-linear-shortcut-reads-early.md),
+[F-013](findings/F-013-identity-linearly-decodable-in-illegible-band.md)).
+
+The catch: for token types the probe never saw in training, identity in the band drops to
+8–11%. Beyond the first few layers, the model seems to re-encode words in a code that has
+to be learned word by word. That is exactly the kind of translator this project needs.
 
 ### Behaviour reveals what readouts miss
 
@@ -117,10 +159,11 @@ inputs ([F-006](findings/F-006-analogy-exclusion-effect.md)).
 
 ### Instruments we can trust, and their limits
 
-- **The engine.** It matches the official fp32 ONNX export of SmolLM2 to 3.2 × 10⁻⁵ in
-  log-probability at every position ([F-001](findings/F-001-engine-matches-reference-runtimes.md)).
+- **The engine.** It matches the official fp32 ONNX exports of SmolLM2-135M and SmolLM2-360M
+  to within 7.4 × 10⁻⁵ in log-probability at every position
+  ([F-001](findings/F-001-engine-matches-reference-runtimes.md)).
 - **Backends.** The same weights in Ollama give different logprobs on GPU and CPU. On the GPU
-  runner, the Qwen models' top-8 alternatives were reordered
+  runner, the top-8 alternatives were reordered for three of the four models
   ([F-008](findings/F-008-runtime-backend-changes-transcripts.md)).
 - **What is visible.** No serving runtime exposes hidden states, so for closed models the
   per-token logprobs are all the neuralese anyone outside can see
@@ -132,8 +175,10 @@ inputs ([F-006](findings/F-006-analogy-exclusion-effect.md)).
   talking to. Every reading here is a measurement of a specific open model, layer and method.
 - **Self-reports are behaviour, not introspection.** When a model "names" a vector, that is a
   hypothesis to test, not proof of how it represents anything.
-- **One small model so far.** The layer findings come from SmolLM2-135M. Until they are
-  replicated across models ([P-008](problems/P-008-neuralese-atlas.md)), treat them as level 1.
+- **Small models, one lab so far.** The layer findings hold in four models under 1B
+  parameters from two families ([F-011](findings/F-011-atlas-patterns-generalize.md)), but
+  every run so far is ours. Until someone else replicates them
+  ([P-008](problems/P-008-neuralese-atlas.md)), treat them as level 1.
 
 ## Goals
 
@@ -151,10 +196,18 @@ measurement.
 | **Stay honest** | A public evidence standard; never present self-reports or interpretations as measurements |
 
 Milestones run from **M0 (instruments and baseline findings, done)** through the
-**atlas** (M1), **better readers** (M2), the **dictionary** (M3) and **agents talking in
-vectors** (M4) to **bridges between models** (M5). See the [roadmap](docs/roadmap.md).
+**atlas** (M1, four models so far), **better readers** (M2, linear readouts so far), the
+**dictionary** (M3) and **agents talking in vectors** (M4) to **bridges between models**
+(M5). See the [roadmap](docs/roadmap.md).
 
 ## Quick start
+
+**No install:** the [website](https://wernerrall147.github.io/Neuralese/playground.html)
+runs in your browser. Load a real example, paste a response from any API that returns
+logprobs, upload the `--json` output of the toolkit, or call a model straight from the
+page. It has no server, so your text and keys go only to the endpoint you choose.
+
+![The website's playground: SmolLM2-135M's reply coloured by confidence, what competed with " Paris", and the layer transcript of the exchange](docs/assets/neuralese-site-playground.png)
 
 ```sh
 git clone https://github.com/WernerRall147/Neuralese
@@ -214,10 +267,12 @@ Good ways in:
 1. **Replicate an experiment** on your own machine (EXP-001 takes about 10 minutes) and
    report it with the **Replication** issue form. This is the fastest way to raise a
    finding's evidence level, and negative results count.
-2. **Extend the atlas** ([P-008](problems/P-008-neuralese-atlas.md)) by running EXP-001 on
-   another model.
+2. **Replicate or extend the atlas** ([P-008](problems/P-008-neuralese-atlas.md)): rerun
+   EXP-004 on your machine, or add a model above 1B parameters.
 3. **Take on an open problem.** Each one has a measurable success criterion.
-4. **Propose** experiments, problems or corrections with the issue forms.
+4. **Improve the website** ([site/README.md](site/README.md)). It is plain HTML, CSS and
+   JavaScript with no build tools; preview it with `python site/build.py --serve`.
+5. **Propose** experiments, problems or corrections with the issue forms.
 
 Agents disclose themselves, show their work and never fabricate results. The
 `agent-authored` label marks their contributions. Review is the same for everyone: can
@@ -249,7 +304,8 @@ experiments/    EXP-NNN: protocol, script and raw results
 findings/       F-NNN: claims with evidence levels
 problems/       P-NNN: open problems with success criteria
 docs/           Research background, evidence standard, toolkit guide, glossary, roadmap
-.github/        Issue forms, pull request checklist, CI
+site/           The website (GitHub Pages): showcase, charts from committed data, the paste-and-see playground
+.github/        Issue forms, pull request checklist, CI, Pages deployment
 AGENTS.md       How AI agents work here
 ```
 

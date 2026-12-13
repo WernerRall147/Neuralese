@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Open |
+| **Status** | Partly solved: a closed-form linear shortcut ([EXP-005](../experiments/EXP-005-linear-readouts/README.md), [F-012](../findings/F-012-linear-shortcut-reads-early.md)) meets the KL criterion but not the agreement criterion. The tuned lens is open |
 | **Difficulty** | Medium |
 | **Compute** | CPU |
 | **Builds on** | [F-002](../findings/F-002-logit-lens-reads-late.md), [F-005](../findings/F-005-self-verbalization-outlasts-projection.md) |
@@ -23,14 +23,21 @@ that cannot read most layers cannot tell us much about where neuralese changes m
   Pythia, but not for SmolLM2 or Qwen.
 - *Cited.* [Patchscopes](https://arxiv.org/abs/2401.06102) notes that linear shortcuts
   (Din et al., 2023) fit as a mapping function in the same framework.
+- *Measured* ([F-012](../findings/F-012-linear-shortcut-reads-early.md)). Step 1 below is
+  done. Ridge-regression shortcuts, fitted on 30,226 positions of *Alice in Wonderland*,
+  stay 1.2–3.7 bits from the final distribution at layers 1–23 on held-out text, against
+  18.6–25.8 bits for the logit lens. They reach 50% top-1 agreement at layer 22 (logit
+  lens: 28), but only 38% at layer 12.
 
 ## Suggested approach
 
-1. **Closed-form first.** For each layer, fit a least-squares map from the layer's
-   residual states to the final residual state, collected on a few thousand sentences.
-   Apply the final norm and unembedding. This is a "linear shortcut" and needs only numpy.
+1. **Closed-form first** (done in [EXP-005](../experiments/EXP-005-linear-readouts/README.md)).
+   For each layer, fit a least-squares map from the layer's residual states to the final
+   residual state, then apply the final norm and unembedding. This is a "linear shortcut"
+   and needs only numpy.
 2. **Then a tuned lens.** Train per-layer affine maps to minimize KL against the final
-   layer's distribution (PyTorch is fine for training; save parameters as `.npz`).
+   layer's distribution (PyTorch is fine for training; save parameters as `.npz`). Compare
+   it with the shortcut on EXP-005's held-out chunks.
 3. Add an `--lens tuned` option to `neuralese-lab lens` that loads the parameters, with
    provenance.
 

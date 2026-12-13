@@ -37,8 +37,8 @@ reproducible measurement.
 | Milestone | Outcome | Status |
 |---|---|---|
 | **M0 · Instruments** | Toolkit: probability transcripts, a validated numpy engine, lenses, packets, injection. Baseline findings on SmolLM2-135M | Done: F-001 to F-010 |
-| **M1 · Atlas** | EXP-001 replicated on 3+ models from 2+ families; findings raised to level 3 or narrowed ([P-008](../problems/P-008-neuralese-atlas.md)) | Open |
-| **M2 · Better readers** | Tuned lenses and a feature dictionary make early and middle layers readable; the illegible band shrinks ([P-001](../problems/P-001-tuned-lenses.md), [P-002](../problems/P-002-sparse-dictionary.md), [P-009](../problems/P-009-verbalization-prompts.md)) | Open |
+| **M1 · Atlas** | EXP-001 replicated on 3+ models from 2+ families; findings raised to level 3 or narrowed ([P-008](../problems/P-008-neuralese-atlas.md)) | In progress: four models from two families in [EXP-004](../experiments/EXP-004-atlas/README.md) ([F-011](../findings/F-011-atlas-patterns-generalize.md)); needs an independent replication |
+| **M2 · Better readers** | Tuned lenses and a feature dictionary make early and middle layers readable; the illegible band shrinks ([P-001](../problems/P-001-tuned-lenses.md), [P-002](../problems/P-002-sparse-dictionary.md), [P-009](../problems/P-009-verbalization-prompts.md)) | In progress: closed-form linear readouts in [EXP-005](../experiments/EXP-005-linear-readouts/README.md) |
 | **M3 · Dictionary** | The first versioned Neuralese Dictionary entries, validated by quantitative steering metrics ([P-011](../problems/P-011-neuralese-dictionary.md)) | Open |
 | **M4 · Conversation** | Two agents talking in vectors, with their messages transcribed and scored by the belief-matching benchmark ([P-003](../problems/P-003-belief-matching-benchmark.md), [P-005](../problems/P-005-latent-agent-messages.md)) | Open |
 | **M5 · Bridges** | Packets translated between models, and latent channels monitored with evidence-grade capture ([P-004](../problems/P-004-cross-model-packets.md), [P-012](../problems/P-012-latent-channel-monitoring.md)) | Open |

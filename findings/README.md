@@ -7,7 +7,7 @@ self-reported or cited.
 
 | ID | Finding | Level | Experiment |
 |---|---|---:|---|
-| [F-001](F-001-engine-matches-reference-runtimes.md) | A 300-line numpy engine reproduces SmolLM2-135M exactly, and Qwen2.5 and Qwen3 closely | 2 | [EXP-002](../experiments/EXP-002-engine-validation/README.md) |
+| [F-001](F-001-engine-matches-reference-runtimes.md) | A 300-line numpy engine reproduces SmolLM2-135M and SmolLM2-360M exactly, and Qwen2.5 and Qwen3 closely | 2 | [EXP-002](../experiments/EXP-002-engine-validation/README.md) |
 | [F-002](F-002-logit-lens-reads-late.md) | The logit lens is uninformative for the first three-quarters of SmolLM2-135M | 1 | [EXP-001](../experiments/EXP-001-smollm2-baseline/README.md) |
 | [F-003](F-003-projection-fails-after-layer-0.md) | Nearest-embedding decoding fails from the first layer on | 1 | [EXP-001](../experiments/EXP-001-smollm2-baseline/README.md) |
 | [F-004](F-004-position-zero-attention-sink.md) | The first token becomes a massive-activation sink, 170× larger than its neighbours | 1 | [EXP-001](../experiments/EXP-001-smollm2-baseline/README.md) |
@@ -17,6 +17,9 @@ self-reported or cited.
 | [F-008](F-008-runtime-backend-changes-transcripts.md) | Probability transcripts depend on the runtime backend, not just the model | 1 | [EXP-002](../experiments/EXP-002-engine-validation/README.md) |
 | [F-009](F-009-no-runtime-exposes-hidden-states.md) | No serving runtime we tested exposes hidden states; logprob access varies | 1 | [EXP-002](../experiments/EXP-002-engine-validation/README.md), docs |
 | [F-010](F-010-blas-threads.md) | Default BLAS threading makes small-model CPU research about 9× slower | 1 | [EXP-003](../experiments/EXP-003-cpu-threading/README.md) |
+| [F-011](F-011-atlas-patterns-generalize.md) | The neuralese atlas: the SmolLM2-135M patterns recur in four models from two families | 1 | [EXP-004](../experiments/EXP-004-atlas/README.md) |
+| [F-012](F-012-linear-shortcut-reads-early.md) | A linear shortcut reads the forming prediction far more faithfully than the logit lens | 1 | [EXP-005](../experiments/EXP-005-linear-readouts/README.md) |
+| [F-013](F-013-identity-linearly-decodable-in-illegible-band.md) | The illegible band is not empty: token identity stays linearly decodable there, but mostly for familiar tokens | 1 | [EXP-005](../experiments/EXP-005-linear-readouts/README.md) |
 
 ## Adding a finding
 

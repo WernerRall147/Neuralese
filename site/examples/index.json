@@ -1,0 +1,45 @@
+{
+  "about": "Every example is real output captured on 2026-12-12 on the reference laptop (AMD Ryzen AI 7 PRO 350, Windows, Python 3.11.9). The local-model examples come from SmolLM2-135M-Instruct at commit 12fd25f7 (weights fingerprint d70cff43...), validated in EXP-002, and were re-serialized without indentation to save space. Each entry lists the command that produced it; rerun it to replace the example.",
+  "examples": [
+    {
+      "file": "ollama-chat-grass.json",
+      "title": "Ask through an API",
+      "kind": "Probability transcript",
+      "description": "SmolLM2-135M, asked \"In one word, what color is grass?\" through Ollama's OpenAI-compatible chat endpoint. It does not answer in one word, and it is torn between alternatives at 29 of its 54 tokens.",
+      "source": "Ollama 0.40.22, CPU runner (smollm2:135m with PARAMETER num_gpu 0, tagged smollm2-cpu)",
+      "command": "neuralese-lab fetch \"In one word, what color is grass?\" --model smollm2-cpu --save ollama-chat-grass.json"
+    },
+    {
+      "file": "ollama-generate-paris.json",
+      "title": "Complete a sentence",
+      "kind": "Probability transcript",
+      "description": "A raw completion of \"The capital of France is\" from Ollama's native API. The first token is \" Paris\" with p = 0.47, ahead of \" the\" at 0.27.",
+      "source": "Ollama 0.40.22, CPU runner (tag smollm2-cpu)",
+      "command": "neuralese-lab fetch \"The capital of France is\" --style ollama-generate --model smollm2-cpu --max-tokens 24 --save ollama-generate-paris.json"
+    },
+    {
+      "file": "talk-france.json",
+      "title": "Talk, and watch the layers",
+      "kind": "Probability transcript + layer transcript",
+      "description": "A chat with SmolLM2-135M running in the lab's numpy engine on a laptop CPU. The reply comes with a layer transcript of the whole exchange: what every layer would predict next.",
+      "source": "neuralese-lab (numpy engine), SmolLM2-135M-Instruct @ 12fd25f7",
+      "command": "neuralese-lab talk \"What is the capital of France?\" --chat --lens --max-tokens 16 --revision 12fd25f77366fa6b3b4b768ec3050bf629380bac --json"
+    },
+    {
+      "file": "lens-eiffel.json",
+      "title": "Read every layer",
+      "kind": "Layer transcript",
+      "description": "The logit lens on \"The Eiffel Tower is located in the city of\": for each of the 31 residual states (the embeddings and 30 layers), what the model would predict next if it stopped there.",
+      "source": "neuralese-lab (numpy engine), SmolLM2-135M-Instruct @ 12fd25f7",
+      "command": "neuralese-lab lens \"The Eiffel Tower is located in the city of\" --revision 12fd25f77366fa6b3b4b768ec3050bf629380bac --json"
+    },
+    {
+      "file": "profile-eiffel.json",
+      "title": "Profile the residual stream",
+      "kind": "Layer profile",
+      "description": "Per-layer measurements on the sentence behind F-002 and F-004: agreement of the logit lens with the final layer, its KL divergence, and the massive first-token norm.",
+      "source": "neuralese-lab (numpy engine), SmolLM2-135M-Instruct @ 12fd25f7",
+      "command": "neuralese-lab profile \"The Eiffel Tower is located in the city of Paris, which is the capital of France.\" --revision 12fd25f77366fa6b3b4b768ec3050bf629380bac --json"
+    }
+  ]
+}

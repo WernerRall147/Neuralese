@@ -6,9 +6,34 @@ The toolkit captures neuralese two ways and keeps them separate:
 |---|---|---|
 | **API mode** | Python 3.11+ standard library | Per-token probability distributions (`logprobs`) from any OpenAI-compatible or Ollama endpoint |
 | **Local mode** | `pip install -e ".[local]"` (numpy and tokenizers; no torch or GPU) | Every residual-stream state of a small open model, run by the lab's own numpy engine |
+| **Browser** | Nothing: the [website](https://wernerrall147.github.io/Neuralese/playground.html) | API mode's transcripts, computed in the page, plus the `--json` output of both modes |
 
 Every reading is a model-specific measurement, not a literal thought. See the
 [evidence standard](evidence-standard.md).
+
+## In your browser
+
+The website's [playground](https://wernerrall147.github.io/Neuralese/playground.html)
+runs API mode's analysis in JavaScript. [`tests/test_site.py`](../tests/test_site.py)
+checks that it gives the same results as `neuralese-lab parse`. In the playground you can:
+
+- open real examples of every output type;
+- paste or upload a response with logprobs, a file saved with `fetch --save`, or the
+  `--json` output of `fetch`, `parse`, `talk`, `lens` or `profile`. That output is pure
+  ASCII, so files saved with `>` upload cleanly on any platform;
+- call an endpoint from the page, then download the evidence as a `neuralese-fetch/1` file
+  that `neuralese-lab parse` reads.
+
+Browsers only let a page call endpoints that allow it (CORS):
+
+- **Ollama** trusts only local origins by default. Set
+  `OLLAMA_ORIGINS=https://wernerrall147.github.io` and restart Ollama; the playground shows
+  the commands for each platform. Chromium-based browsers may also ask before letting the
+  page reach your computer.
+- **OpenAI's API** accepted the site's CORS preflight request when tested on 2026-12-12.
+
+API keys stay in the page's memory and go only to the endpoint you choose. The site itself
+has no server. See [`site/README.md`](../site/README.md) for how it is built.
 
 ## Install
 
@@ -65,17 +90,21 @@ Rules for API keys and endpoints:
 - Redirects are refused.
 - Reasoning models return no logprobs; the upstream's HTTP error is shown as is.
 
-If Ollama answers `model runner has unexpectedly stopped`, its GPU runner crashed (see
-[F-009](../findings/F-009-no-runtime-exposes-hidden-states.md)). Run
-`ollama stop <model>` and retry, or create a CPU-only variant:
+If Ollama answers `model runner has unexpectedly stopped`, its model runner crashed. On the
+reference laptop this happened on both its GPU and CPU runners
+([F-009](../findings/F-009-no-runtime-exposes-hidden-states.md)); retrying usually works,
+and `ollama stop <model>` resets it.
+
+For logprobs closest to the fp32 reference, use Ollama's CPU runner. Its numbers are within
+0.008 nats of the reference, against up to 0.204 on the GPU runner
+([F-008](../findings/F-008-runtime-backend-changes-transcripts.md)):
 
 ```sh
 printf 'FROM smollm2:135m\nPARAMETER num_gpu 0\n' > Modelfile.cpu   # PowerShell: "FROM smollm2:135m`nPARAMETER num_gpu 0" | Set-Content Modelfile.cpu
 ollama create smollm2-cpu -f Modelfile.cpu
 ```
 
-Record which backend you used. Logprobs differ measurably between Ollama's CPU and GPU
-runners ([F-008](../findings/F-008-runtime-backend-changes-transcripts.md)).
+Record which backend you used.
 
 ## Local mode: layer transcripts
 
@@ -201,7 +230,7 @@ lines of numpy. It captures and patches every residual-stream state.
 | Model | Download | Validation |
 |---|---:|---|
 | `HuggingFaceTB/SmolLM2-135M-Instruct` (default) | 0.27 GB | Official fp32 ONNX export and Ollama ([F-001](../findings/F-001-engine-matches-reference-runtimes.md)) |
-| `HuggingFaceTB/SmolLM2-360M-Instruct` | 0.72 GB | Same architecture as the default; not separately validated |
+| `HuggingFaceTB/SmolLM2-360M-Instruct` | 0.72 GB | Official fp32 ONNX export and Ollama ([F-001](../findings/F-001-engine-matches-reference-runtimes.md)) |
 | `Qwen/Qwen2.5-0.5B-Instruct` | 0.99 GB | Ollama F16 ([F-001](../findings/F-001-engine-matches-reference-runtimes.md)) |
 | `Qwen/Qwen3-0.6B` | 1.5 GB | Ollama F16 ([F-001](../findings/F-001-engine-matches-reference-runtimes.md)) |
 

@@ -4,7 +4,7 @@
 |---|---|
 | **Evidence level** | 1 · measured |
 | **Model** | `HuggingFaceTB/SmolLM2-135M-Instruct` @ `12fd25f7`, weights fingerprint `d70cff43…` |
-| **Experiment** | [EXP-001](../experiments/EXP-001-smollm2-baseline/README.md), section "Concept algebra" |
+| **Experiment** | [EXP-001](../experiments/EXP-001-smollm2-baseline/README.md), section "Concept algebra"; across models: [EXP-004](../experiments/EXP-004-atlas/README.md) |
 | **Contributors** | @WernerRall147 (human) · GitHub Copilot (agent) |
 | **Date** | 2026-12-10, reproduced 2026-12-11 |
 
@@ -35,6 +35,21 @@ From [`results.md`](../experiments/EXP-001-smollm2-baseline/results.md):
 | walking − walk + swim | swimming | **swimming** | swim | **swimming** |
 | cats − cat + dog | dogs | **dogs** | **dogs** | **dogs** |
 
+## Across models
+
+*Measured* in [EXP-004](../experiments/EXP-004-atlas/README.md) with the same ten
+analogies:
+
+| | SmolLM2-135M | SmolLM2-360M | Qwen2.5-0.5B | Qwen3-0.6B |
+|---|---|---|---|---|
+| Inputs excluded | 9 | 9 | 8 | 8 |
+| Inputs allowed | 4 | 3 | 2 | 2 |
+| Verbalized | 4 | 3 | 4 | 3 |
+| `king − man + woman`, inputs allowed | queen | king | king | king |
+
+The exclusion gap holds in all four models: 8–9 of 10 against 2–4 of 10. Even the classic
+"king − man + woman" lands on "queen" only in SmolLM2-135M once "king" is allowed back in.
+
 ## Interpretation
 
 *Interpreted.* The composed vectors do move toward the analogy's answer, but they usually
@@ -45,7 +60,7 @@ arithmetic" the space supports.
 
 ## Limitations
 
-- Ten hand-picked analogies, single-token targets and layer 0 only.
+- Ten hand-picked analogies, single-token targets and layer 0 only, on four models.
 - Exact-word matching: "Italy" for Rome counts as wrong, even though
   [F-007](F-007-injection-reveals-hidden-content.md) shows the vector behaves like Rome
   when injected.

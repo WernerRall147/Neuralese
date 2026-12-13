@@ -8,6 +8,8 @@ Findings cite experiments; experiments never depend on findings.
 | [EXP-001](EXP-001-smollm2-baseline/README.md) | What can training-free methods read from, and write into, SmolLM2-135M's residual stream? | Complete |
 | [EXP-002](EXP-002-engine-validation/README.md) | Does the numpy engine compute the published models exactly, and how much do runtimes differ? | Complete |
 | [EXP-003](EXP-003-cpu-threading/README.md) | How does BLAS threading affect laptop-CPU research speed? | Complete |
+| [EXP-004](EXP-004-atlas/README.md) | Which SmolLM2-135M findings hold in other sizes and families, at the same relative depth? | Complete |
+| [EXP-005](EXP-005-linear-readouts/README.md) | Is the illegible band empty, or only unreadable by training-free tools? | Complete |
 
 ## Running an experiment
 
@@ -15,6 +17,9 @@ Findings cite experiments; experiments never depend on findings.
 pip install -e ".[local]"
 python experiments/EXP-001-smollm2-baseline/run.py > my-results.md
 ```
+
+The same protocol runs on other `llama`, `qwen2` and `qwen3` checkpoints with
+`--model <repo> --revision <commit>`; EXP-004 does this for four models.
 
 Compare your output with the committed `results.md`, then report it as a replication: add
 a row to the experiment's **Replications** table, or open a **Replication** issue.

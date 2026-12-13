@@ -1,0 +1,201 @@
+"""EXP-004: compare the atlas models at the same relative depth.
+
+    python experiments/EXP-004-atlas/compare.py > experiments/EXP-004-atlas/results.md
+
+Reads the <slug>.json files written by run.py. The thresholds and keyword lists below were
+written after seeing EXP-001's SmolLM2-135M output and before the other models ran; they
+were not changed afterwards. One rule was amended after seeing the Qwen2.5 output: a final
+word cut short by the 10-token limit ("Colos" for "Colosseum") now counts; see mentions().
+"""
+
+import json
+import re
+import sys
+
+from run import HERE, MODELS
+
+VERBAL_LOST = 0.10   # a layer is illegible to verbalization below this word accuracy
+LENS_READABLE = 0.50  # ... and to the logit lens below this agreement with the final layer
+SINK_RATIO = 10.0     # position 0 is a sink when its norm is this many times the others'
+STEERING = {
+    "king - man + woman": [
+        ("female", "queen", {"queen", "queens", "she", "her", "hers", "herself", "princess",
+                             "woman", "women", "lady", "girl"}),
+    ],
+    "Paris - France + Italy": [
+        ("Rome", "rome", {"rome", "roman", "romans", "vatican", "colosseum", "coliseum", "pope",
+                          "sistine", "trevi", "pantheon", "tiber"}),
+        ("Italy", None, {"italy", "italian", "italians", "florence", "venice", "milan", "naples",
+                         "tuscany", "sicily", "pisa", "verona", "piazza"}),
+    ],
+}
+
+
+def first_word(text):
+    found = re.findall(r"[a-z]+", text.lower())
+    return found[0] if found else ""
+
+
+def mentions(text, keywords):
+    """A whole-word keyword, or a final word of 4+ letters cut short by the token limit."""
+    found = re.findall(r"[a-z]+", text.lower())
+    if set(found) & keywords:
+        return True
+    return bool(found) and len(found[-1]) >= 4 and any(k.startswith(found[-1]) for k in keywords)
+
+
+def steers(row, keywords):
+    """The injected continuation mentions a keyword and the placeholder baseline does not."""
+    return mentions(row["with_vector"], keywords) and not mentions(row["without_vector"], keywords)
+
+
+def rel(layer, layers):
+    return "–" if layer is None else f"{layer} ({layer / layers:.2f})"
+
+
+def span(found, layers):
+    if not found:
+        return "none"
+    return f"{min(found)}–{max(found)} ({min(found) / layers:.2f}–{max(found) / layers:.2f}), " \
+           f"{len(found)} grid layers"
+
+
+def last_before_drop(rows, key, threshold):
+    """Deepest layer reached before ``key`` first falls below ``threshold``."""
+    last = None
+    for row in rows:
+        if row[key] < threshold:
+            break
+        last = row["layer"]
+    return last
+
+
+def summarize(data):
+    layers = data["provenance"]["layers"]
+    profile, identity = data["profile"]["layers"], data["identity"]["layers"]
+    ratios = [(row["norm_position_0"] / row["norm_other_positions"], row["layer"])
+              for row in profile[1:]]
+    peak, peak_layer = max(ratios)
+    illegible = [row["layer"] for row in identity
+                 if row["verbalized"] < VERBAL_LOST and row["agrees_with_final"] < LENS_READABLE]
+    sweep = {}
+    for expression, targets in STEERING.items():
+        rows = [row for row in data["depth_sweep"] if row["expression"] == expression]
+        for label, expected, keywords in targets:
+            sweep[(expression, label)] = {
+                "steers": [row["layer"] for row in rows if steers(row, keywords)],
+                "verbal": [row["layer"] for row in rows
+                           if expected and first_word(row["verbalized"]) == expected],
+                "baseline_has_keyword": bool(rows) and mentions(rows[0]["without_vector"], keywords),
+            }
+    return {
+        "layers": layers,
+        "readable_profile": data["profile"]["summary"]["prediction_from_layer"],
+        "readable_sentences": next((row["layer"] for row in identity
+                                    if row["agrees_with_final"] >= LENS_READABLE), None),
+        "nearest_half": last_before_drop(identity, "nearest_embedding", 0.5),
+        "verbal_half": last_before_drop(identity, "verbalized", 0.5),
+        "illegible": illegible,
+        "sink_onset": next((layer for ratio, layer in ratios if ratio >= SINK_RATIO), None),
+        "sink_peak": (peak, peak_layer),
+        "analogies": data["analogies"]["correct"],
+        "sweep": sweep,
+    }
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    runs = {}
+    for slug in MODELS:
+        path = HERE / f"{slug}.json"
+        if path.exists():
+            runs[slug] = json.loads(path.read_text(encoding="utf-8"))
+    if not runs:
+        sys.exit("No <slug>.json files yet; run run.py first.")
+    names = {slug: data["provenance"]["model"].split("/")[-1] for slug, data in runs.items()}
+    stats = {slug: summarize(data) for slug, data in runs.items()}
+
+    print("# EXP-004 results: the neuralese atlas\n")
+    print("Generated by `compare.py` from the per-model JSON files. Depths are given as "
+          "`layer (layer / number of layers)`.\n")
+    print("| model | revision | weights fingerprint | architecture | generated (UTC) | BLAS threads |")
+    print("|---|---|---|---|---|---|")
+    for slug, data in runs.items():
+        p = data["provenance"]
+        print(f"| [{p['model']}](results-{slug}.md) | `{p['revision'][:8]}` | `{p['fingerprint'][:16]}…` | "
+              f"{p['model_type']}, {p['layers']} layers, d_model {p['d_model']} | {p['generated_utc']} | "
+              f"{p['openblas_threads']} |")
+
+    print("\n## Summary\n")
+    print("| | " + " | ".join(names[slug] for slug in runs) + " |")
+    print("|---|" + "---|" * len(runs))
+    rows = [
+        ("Logit lens agrees with final on ≥50% (profile sentence), from",
+         lambda s: rel(s["readable_profile"], s["layers"])),
+        ("… on the six identity sentences, from", lambda s: rel(s["readable_sentences"], s["layers"])),
+        ("Nearest embedding names ≥50% of words, through",
+         lambda s: rel(s["nearest_half"], s["layers"])),
+        ("Verbalization names ≥50% of words, through", lambda s: rel(s["verbal_half"], s["layers"])),
+        ("Illegible band: verbalization <10% and lens agreement <50%",
+         lambda s: span(s["illegible"], s["layers"])),
+        ("Position-0 norm ≥10× the others, from", lambda s: rel(s["sink_onset"], s["layers"])),
+        ("Peak position-0 norm ratio", lambda s: f"{s['sink_peak'][0]:.0f}× at layer {s['sink_peak'][1]}"),
+        ("Analogies (10): inputs excluded / allowed / verbalized",
+         lambda s: "{excluded} / {allowed} / {verbal}".format(**s["analogies"])),
+    ]
+    for label, value in rows:
+        print(f"| {label} | " + " | ".join(value(stats[slug]) for slug in runs) + " |")
+
+    print("\n## Readability by relative depth\n")
+    print("Each cell is `verbalized / lens agreement with final` on the six identity sentences, "
+          "at the measured layer closest to that relative depth.\n")
+    print("| relative depth | " + " | ".join(names[slug] for slug in runs) + " |")
+    print("|---:|" + "---|" * len(runs))
+    for tenth in range(11):
+        cells = []
+        for slug, data in runs.items():
+            n = data["provenance"]["layers"]
+            row = min(data["identity"]["layers"], key=lambda r: (abs(r["layer"] / n - tenth / 10), r["layer"]))
+            cells.append(f"L{row['layer']}: {row['verbalized']:.0%} / {row['agrees_with_final']:.0%}")
+        print(f"| {tenth / 10:.1f} | " + " | ".join(cells) + " |")
+
+    print("\n## Composed vectors across depth\n")
+    print("The depth sweep composes each expression at 10 evenly spaced layers, reads it back, and "
+          "injects it into a template. A cell shows the layer, then **V** if the verbalization's "
+          "first word is the expected answer and **S** if the injected continuation mentions a "
+          "keyword and the placeholder baseline does not (see Rules); `·` marks neither.\n")
+    for (expression, label), _ in stats[next(iter(runs))]["sweep"].items():
+        _, expected, keywords = next(t for t in STEERING[expression] if t[0] == label)
+        print(f"### `{expression}`: {label}\n")
+        print(f"Keywords: {', '.join(sorted(keywords))}."
+              + (f" Expected verbalization: \"{expected}\"." if expected else "") + "\n")
+        print("| step | " + " | ".join(names[slug] for slug in runs) + " |")
+        print("|---:|" + "---|" * len(runs))
+        for step in range(10):
+            cells = []
+            for slug, data in runs.items():
+                layer = round(step * data["provenance"]["layers"] / 10)
+                found = stats[slug]["sweep"][(expression, label)]
+                marks = ("V" if layer in found["verbal"] else "") + ("S" if layer in found["steers"] else "")
+                cells.append(f"L{layer}: {marks or '·'}")
+            print(f"| {step / 10:.1f} | " + " | ".join(cells) + " |")
+        notes = [names[slug] for slug in runs if stats[slug]["sweep"][(expression, label)]["baseline_has_keyword"]]
+        if notes:
+            print(f"\nThe placeholder baseline already contains a keyword for: {', '.join(notes)}; "
+                  "S cannot fire there.")
+        print()
+
+    print("## Rules\n")
+    print(f"- Illegible: verbalization names <{VERBAL_LOST:.0%} of words and the logit lens agrees "
+          f"with the final layer on <{LENS_READABLE:.0%} of positions, both on the six identity "
+          "sentences.")
+    print(f"- Sink: the position-0 residual norm is at least {SINK_RATIO:.0f}× the mean norm of the "
+          "other positions on the profile sentence.")
+    print("- Steering: a case-insensitive whole-word keyword match in the 10 injected tokens, with no "
+          "match in the placeholder baseline. A final word of at least four letters that begins a "
+          "keyword also matches, because the token limit can cut it short (added after seeing the "
+          "Qwen2.5 output). Greedy decoding; one template per expression.")
+
+
+if __name__ == "__main__":
+    main()

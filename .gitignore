@@ -5,6 +5,7 @@ venv/
 *.egg-info/
 build/
 dist/
+_site/
 
 # Model weights, caches and evidence databases never belong in the repository.
 .cache/

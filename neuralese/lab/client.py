@@ -132,9 +132,9 @@ def fetch(base_url, style, path, body, *, api_key=None, key_header="authorizatio
         detail = exc.read(2000).decode("utf-8", "replace").strip()
         hint = ""
         if "model runner has unexpectedly stopped" in detail:
-            hint = (" Hint: Ollama's model runner crashed (seen with some GPU drivers). "
-                    "Run `ollama stop <model>` and retry, or use a CPU-only variant "
-                    "(Modelfile: FROM <model> / PARAMETER num_gpu 0).")
+            hint = (" Hint: Ollama's model runner crashed. This has been seen on both its GPU "
+                    "and CPU runners; retrying usually works. If it persists, run "
+                    "`ollama stop <model>` and retry.")
         raise FetchError(f"{url} returned HTTP {exc.code}: {detail[:500]}{hint}") from None
     except (urllib.error.URLError, OSError) as exc:
         raise FetchError(f"Cannot reach {url}: {getattr(exc, 'reason', exc)}") from None

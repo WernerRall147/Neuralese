@@ -4,7 +4,7 @@
 |---|---|
 | **Evidence level** | 1 · measured |
 | **Model** | `HuggingFaceTB/SmolLM2-135M-Instruct` @ `12fd25f7`, weights fingerprint `d70cff43…` |
-| **Experiment** | [EXP-001](../experiments/EXP-001-smollm2-baseline/README.md), section "Token identity across depth" |
+| **Experiment** | [EXP-001](../experiments/EXP-001-smollm2-baseline/README.md), section "Token identity across depth"; across models: [EXP-004](../experiments/EXP-004-atlas/README.md); linear probes: [EXP-005](../experiments/EXP-005-linear-readouts/README.md) |
 | **Contributors** | @WernerRall147 (human) · GitHub Copilot (agent) |
 | **Date** | 2026-12-10, reproduced 2026-12-11 |
 
@@ -45,6 +45,22 @@ From [`results.md`](../experiments/EXP-001-smollm2-baseline/results.md):
 The 29% at layer 30 is the model's own top-1 next-token accuracy on these sentences: the
 ceiling for that column.
 
+## Across models
+
+*Measured* in [EXP-004](../experiments/EXP-004-atlas/README.md) with the same sentences
+and prompt. Relative depth in brackets.
+
+| | SmolLM2-135M | SmolLM2-360M | Qwen2.5-0.5B | Qwen3-0.6B |
+|---|---|---|---|---|
+| Word tokens | 52 | 52 | 53 | 53 |
+| Verbalized at layer 0 | 81% | 94% | 100% | 98% |
+| Verbalized ≥50%, through | 9 (0.30) | 15 (0.47) | 12 (0.50) | 12 (0.43) |
+| Illegible band (verbalized <10%, lens agreement <50%) | 18–24 (0.60–0.80) | 18–30 (0.56–0.94) | 16–22 (0.67–0.92) | 16–24 (0.57–0.86) |
+| Nearest embedding, best layer after 0 | 4% | 2% | 0% | 34% |
+
+Every model reads its own tokens long after projection fails, and every model has an
+illegible band starting at 0.56–0.67 of its depth.
+
 ## Interpretation
 
 *Interpreted.* The model reads its own neuralese far better than projection does. Token
@@ -82,7 +98,9 @@ present and usable by the model. It does not show how the model represents it.
 
 - Can other target prompts, multi-layer patching or a larger "reader" model shrink the
   illegible band? See [P-009](../problems/P-009-verbalization-prompts.md).
-- Where is the band in larger models and other families? See
+- Is the band empty, or only unreadable by training-free tools? See
+  [F-013](F-013-identity-linearly-decodable-in-illegible-band.md).
+- Where is the band in models above 1B parameters? See
   [P-008](../problems/P-008-neuralese-atlas.md).
 
 ## Replications

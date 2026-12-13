@@ -4,7 +4,7 @@
 |---|---|
 | **Evidence level** | 1 · measured |
 | **Model** | `HuggingFaceTB/SmolLM2-135M-Instruct` @ `12fd25f7`, weights fingerprint `d70cff43…` |
-| **Experiment** | [EXP-001](../experiments/EXP-001-smollm2-baseline/README.md), section "Layer profile" |
+| **Experiment** | [EXP-001](../experiments/EXP-001-smollm2-baseline/README.md), section "Layer profile"; across models: [EXP-004](../experiments/EXP-004-atlas/README.md) |
 | **Contributors** | @WernerRall147 (human) · GitHub Copilot (agent) |
 | **Date** | 2026-12-10, reproduced 2026-12-11 |
 
@@ -32,6 +32,24 @@ From [`results.md`](../experiments/EXP-001-smollm2-baseline/results.md):
 | 29 | 8,660 | 694 |
 | 30 | 4,824 | 678 |
 
+## Across models
+
+*Measured* in [EXP-004](../experiments/EXP-004-atlas/README.md) on the same sentence. In
+every model the first token is "The", and no beginning-of-sequence token is added.
+
+| | SmolLM2-135M | SmolLM2-360M | Qwen2.5-0.5B | Qwen3-0.6B |
+|---|---|---|---|---|
+| Ratio to other positions, layer before onset | 0.9× | 1.3× | 1.4× | 1.7× |
+| Sink forms at layer | 12 (0.40) | 4 (0.12) | 3 (0.12) | 3 (0.11) |
+| Norm at onset vs other positions | 24,272 vs 141 | 22,076 vs 112 | 711 vs 9 | 6,592 vs 12 |
+| Peak ratio | 172× (layer 12) | 197× (layer 4) | 151× (layer 4) | 536× (layer 3) |
+| Sink norm collapses at layer | 29 of 30 | 32 of 32 | 22 of 24 | 28 of 28 |
+
+In all four models the sink forms abruptly: in one layer, or in two for Qwen2.5 (80× at
+layer 3, then 151×). From then on its norm stays within 4% until the last one to three
+layers, matching the massive activations of Sun et al. Only the onset depth differs:
+0.11–0.12 of the depth in three models, 0.40 in SmolLM2-135M.
+
 ## Interpretation
 
 *Interpreted.* Position 0 serves as an attention sink carrying a few huge activations,
@@ -44,8 +62,8 @@ rather than ordinary content. For neuralese work this has three practical conseq
 
 ## Limitations
 
-- Measured on one sentence. Whether the sink always forms at layer 12, and on whatever the
-  first token is, has not been tested.
+- Measured on one sentence per model, so whether the sink forms on whatever the first
+  token is has not been tested.
 - Only norms were measured, not which dimensions carry the mass or the attention patterns.
 
 ## Related work
@@ -58,8 +76,10 @@ rather than ordinary content. For neuralese work this has three practical conseq
 ## Open questions
 
 - Which dimensions carry the massive activations, and do they match across prompts?
-- What does attention to position 0 look like at layer 12 and beyond?
+- What does attention to position 0 look like at the onset layer and beyond?
 - Does adding a beginning-of-sequence token move the sink?
+- Why does SmolLM2-135M form its sink at 0.40 of the depth when three other models form
+  theirs at 0.11–0.12?
 
 ## Replications
 

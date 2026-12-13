@@ -4,7 +4,7 @@
 |---|---|
 | **Evidence level** | 1 · measured |
 | **Model** | `HuggingFaceTB/SmolLM2-135M-Instruct` @ `12fd25f7`, weights fingerprint `d70cff43…` |
-| **Experiment** | [EXP-001](../experiments/EXP-001-smollm2-baseline/README.md), sections "Layer profile" and "Token identity across depth" |
+| **Experiment** | [EXP-001](../experiments/EXP-001-smollm2-baseline/README.md), sections "Layer profile" and "Token identity across depth"; across models: [EXP-004](../experiments/EXP-004-atlas/README.md) |
 | **Contributors** | @WernerRall147 (human) · GitHub Copilot (agent) |
 | **Date** | 2026-12-10, reproduced 2026-12-11 |
 
@@ -29,6 +29,23 @@ From [`results.md`](../experiments/EXP-001-smollm2-baseline/results.md):
 | 24 | 10,894 | 0.63 | 0% |
 | 30 | 15,278 | 0.54 | 0% |
 
+## Across models
+
+*Measured* in [EXP-004](../experiments/EXP-004-atlas/README.md) with the same protocol:
+
+| | SmolLM2-135M | SmolLM2-360M | Qwen2.5-0.5B | Qwen3-0.6B |
+|---|---|---|---|---|
+| Nearest embedding = token, layer 0 | 100% | 100% | 100% | 100% |
+| … best layer after 0 | 4% | 2% | 0% | 34% (layer 1) |
+| Anisotropy, layer 0 | 0.12 | 0.11 | 0.10 | 0.07 |
+| Anisotropy, layer 2 on | 0.54–0.72 | 0.59–0.76 | 0.26–0.72 | 0.35–0.79 |
+
+Projection fails at once in three models. In Qwen3-0.6B it decays over the first few
+layers instead: 34% at layer 1, 13% at layer 2, 6% at layer 4, and at most 2% from
+layer 6. In SmolLM2-135M, a linear probe still names 74–100% of held-out tokens through
+layer 23, mostly for token types it has seen in training: see
+[F-013](F-013-identity-linearly-decodable-in-illegible-band.md).
+
 ## Interpretation
 
 *Interpreted.* After the first block, all residual states point into a narrow cone, so
@@ -40,7 +57,7 @@ identity information is gone, only that this readout cannot see it.
 ## Limitations
 
 - Anisotropy and ranks come from one 19-token sentence; identity accuracy comes from 52
-  tokens in six sentences.
+  tokens in six sentences. Four models in [EXP-004](../experiments/EXP-004-atlas/README.md).
 - Plain cosine is used, without mean-centring or whitening. Both are known to reduce
   anisotropy effects and might partly rescue the readout.
 

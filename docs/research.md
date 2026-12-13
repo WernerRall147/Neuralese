@@ -1,9 +1,9 @@
 # Research background: what neuralese is, and how this project reads it
 
-Reviewed 2026-12-10. Citations were opened and checked during that review. Venues marked
-"per arXiv" come from the arXiv comment field only. Our own measurements are in
-[`findings/`](../findings/README.md), and the methods' claim boundaries are in the
-[evidence standard](evidence-standard.md).
+Reviewed 2026-12-10; references 51–54 added and checked 2026-12-11. Citations were opened
+and checked during that review. Venues marked "per arXiv" come from the arXiv comment field
+only. Our own measurements are in [`findings/`](../findings/README.md), and the methods'
+claim boundaries are in the [evidence standard](evidence-standard.md).
 
 ## 1. What "neuralese" means
 
@@ -102,7 +102,13 @@ it is a biased probe:
   through the unembedding works at all.
 
 In SmolLM2-135M the logit lens is uninformative until about layer 24 of 30
-([F-002](../findings/F-002-logit-lens-reads-late.md)).
+([F-002](../findings/F-002-logit-lens-reads-late.md)). It reads equally late, from 0.79–0.88
+of the depth, in three more models from two families
+([F-011](../findings/F-011-atlas-patterns-generalize.md)).
+
+Linear shortcuts [51], one affine map per layer fitted in closed form, close most of the
+gap in KL divergence. Yet the final decision still forms late, in the last third of the
+network ([F-012](../findings/F-012-linear-shortcut-reads-early.md)).
 
 ### 3.3 Layer profiles
 
@@ -136,9 +142,16 @@ Two published phenomena appear directly in SmolLM2:
 
 The model reads its own neuralese far better than projection does, until an "illegible
 band" in the last third of the network
-([F-005](../findings/F-005-self-verbalization-outlasts-projection.md)). Generative readouts
-can confabulate, or reflect the reader's knowledge rather than the target's internals
-[33, 34], so treat verbalizations as hypotheses.
+([F-005](../findings/F-005-self-verbalization-outlasts-projection.md)). The band appears in
+all four atlas models ([F-011](../findings/F-011-atlas-patterns-generalize.md)).
+
+The band is not empty. Linear probes [52], checked against a control task [53], still
+decode the current token there for familiar token types, though not for types the probe
+never saw ([F-013](../findings/F-013-identity-linearly-decodable-in-illegible-band.md)). That
+partly resembles the early "token erasure" reported for multi-token words [54].
+
+Generative readouts can confabulate, or reflect the reader's knowledge rather than the
+target's internals [33, 34], so treat verbalizations as hypotheses.
 
 ### 3.5 Writing neuralese: concept algebra and injection
 
@@ -251,3 +264,7 @@ What other runtimes expose, and how they behave on the reference laptop, is reco
 48. vLLM OpenAI-compatible server (logprobs, `max_logprobs` = 20, `--enable-prompt-embeds`). https://docs.vllm.ai/
 49. Foundry Local REST reference. https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-rest
 50. Lemonade Server OpenAI API documentation. https://github.com/lemonade-sdk/lemonade/blob/main/docs/api/openai.md ; AMD Ryzen AI LLM overview: https://ryzenai.docs.amd.com/en/latest/llm/overview.html
+51. A. Yom Din, T. Karidi, L. Choshen, M. Geva. *Jump to Conclusions: Short-Cutting Transformers With Linear Transformations.* LREC-COLING 2024. arXiv:2303.09435.
+52. G. Alain, Y. Bengio. *Understanding intermediate layers using linear classifier probes.* arXiv:1610.01644 (2016).
+53. J. Hewitt, P. Liang. *Designing and Interpreting Probes with Control Tasks.* arXiv:1909.03368 (2019).
+54. S. Feucht, D. Atkinson, B. Wallace, D. Bau. *Token Erasure as a Footprint of Implicit Vocabulary Items in LLMs.* arXiv:2406.20086 (2024).

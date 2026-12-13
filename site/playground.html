@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https: http:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Paste and see · Neuralese</title>
+  <meta name="description" content="See the per-token probabilities behind any language model's reply, or the layer-by-layer transcript of a small open model, right in your browser.">
+  <link rel="canonical" href="https://wernerrall147.github.io/Neuralese/playground.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Paste and see · Neuralese">
+  <meta property="og:description" content="Paste an API response with logprobs, or call a model from your browser, and see where it was torn between words.">
+  <meta property="og:url" content="https://wernerrall147.github.io/Neuralese/playground.html">
+  <meta property="og:image" content="https://wernerrall147.github.io/Neuralese/assets/screenshots/neuralese-lab-fetch.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/neuralese.js" defer></script>
+  <script src="assets/js/views.js" defer></script>
+  <script src="assets/js/playground.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="./"><img src="assets/favicon.svg" alt="" width="28" height="28">Neuralese</a>
+    <nav aria-label="Main">
+      <a href="./#findings">Findings</a>
+      <a href="./#atlas">Atlas</a>
+      <a href="playground.html" aria-current="page">Paste &amp; see</a>
+      <a href="./#join">Contribute</a>
+      <a href="https://github.com/WernerRall147/Neuralese">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="content">
+    <section class="hero">
+      <p class="tag">Playground · runs entirely in your browser</p>
+      <h1>Paste and <span>see</span></h1>
+      <p class="lead">Every reply a language model writes is a path through choices. APIs that return
+        <strong>logprobs</strong> show the alternatives at every step: where the model was sure, and where it was
+        torn. Small open models run by the toolkit show far more, what every layer would say. Load an example,
+        paste a response, or call a model straight from this page.</p>
+      <p class="note">This page has no server. Your text stays in this tab, and an API key, if you enter one, goes
+        only to the endpoint you choose. It is never stored, logged or shown in the commands below.</p>
+    </section>
+
+    <section class="workbench" aria-label="Input">
+      <div class="tabs" role="tablist" aria-label="Ways to start">
+        <button type="button" role="tab" id="tab-examples" aria-selected="true" aria-controls="panel-examples">Examples</button>
+        <button type="button" role="tab" id="tab-paste" aria-selected="false" aria-controls="panel-paste">Paste or upload</button>
+        <button type="button" role="tab" id="tab-api" aria-selected="false" aria-controls="panel-api">Call an API</button>
+      </div>
+
+      <div class="card panel" id="panel-examples" role="tabpanel" aria-labelledby="tab-examples">
+        <h2>Start with a real example</h2>
+        <p class="muted">Each one is unedited output from the toolkit, with the command that produced it.</p>
+        <div id="examples" class="examples"><p class="note">Loading examples…</p></div>
+      </div>
+
+      <div class="card panel" id="panel-paste" role="tabpanel" aria-labelledby="tab-paste" hidden>
+        <h2>Paste or upload JSON</h2>
+        <p class="muted">Accepted: a chat or completions response from any OpenAI-compatible API with
+          <code>logprobs</code>, an Ollama response with <code>logprobs</code>, a file saved by
+          <code>neuralese-lab fetch --save</code>, or the <code>--json</code> output of
+          <code>neuralese-lab fetch</code>, <code>parse</code>, <code>talk</code>, <code>lens</code> or <code>profile</code>.</p>
+        <label for="paste">JSON</label>
+        <textarea id="paste" spellcheck="false" autocomplete="off" placeholder='{"choices": [{"logprobs": {"content": [...]}}]}'></textarea>
+        <div class="row">
+          <button type="button" id="analyze">See it</button>
+          <button type="button" class="secondary" id="upload">Upload a .json file</button>
+          <input id="file" type="file" accept=".json,application/json" hidden>
+          <button type="button" class="secondary" id="clear-input">Clear</button>
+        </div>
+      </div>
+
+      <div class="card panel" id="panel-api" role="tabpanel" aria-labelledby="tab-api" hidden>
+        <h2>Call a model from your browser</h2>
+        <p class="muted">The page sends one request, asking for the top alternatives at every token, and shows the
+          result. It works with endpoints that accept requests from web pages (CORS): Ollama once you allow this
+          page's origin, and OpenAI's API, which accepted this site's preflight request when we tested it on
+          2026-12-12. Reasoning models return no logprobs.</p>
+        <div class="form-grid">
+          <div>
+            <label for="preset">Endpoint</label>
+            <select id="preset">
+              <option value="ollama-chat">Ollama on this computer (OpenAI-compatible)</option>
+              <option value="ollama-native">Ollama on this computer (native API)</option>
+              <option value="openai">OpenAI</option>
+              <option value="azure">Azure OpenAI</option>
+              <option value="custom">Other endpoint</option>
+            </select>
+          </div>
+          <div>
+            <label for="style">Request style</label>
+            <select id="style">
+              <option value="openai-chat">openai-chat (any OpenAI-compatible server)</option>
+              <option value="ollama-generate">ollama-generate (raw prompt)</option>
+            </select>
+          </div>
+          <div>
+            <label for="base">Base URL</label>
+            <input id="base" spellcheck="false" autocomplete="off" value="http://127.0.0.1:11434/v1">
+          </div>
+          <div>
+            <label for="model">Model</label>
+            <input id="model" spellcheck="false" autocomplete="off" value="smollm2:135m">
+          </div>
+          <div class="wide">
+            <label for="prompt">Prompt</label>
+            <textarea id="prompt">In one word, what color is grass?</textarea>
+          </div>
+          <div class="wide">
+            <label for="system">System message (optional; openai-chat only)</label>
+            <input id="system" autocomplete="off">
+          </div>
+          <div>
+            <label for="top">Alternatives per token (0–20)</label>
+            <input id="top" type="number" min="0" max="20" step="1" value="5">
+          </div>
+          <div>
+            <label for="max">Maximum tokens</label>
+            <input id="max" type="number" min="1" max="4096" step="1" value="64">
+          </div>
+          <div>
+            <label for="temperature">Temperature</label>
+            <input id="temperature" type="number" min="0" max="2" step="0.1" value="0">
+          </div>
+          <div>
+            <label for="seed">Seed (optional)</label>
+            <input id="seed" type="number" min="0" step="1">
+          </div>
+          <div>
+            <label for="key">API key (optional)</label>
+            <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Not needed for Ollama">
+          </div>
+          <div>
+            <label for="key-header">Send the key as</label>
+            <select id="key-header">
+              <option value="authorization">Authorization: Bearer</option>
+              <option value="api-key">api-key (Azure OpenAI)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" id="fetch-go">Ask the model</button>
+          <button type="button" class="secondary" id="clear-key">Forget the key</button>
+        </div>
+        <p id="lna-note" class="callout" hidden>This browser is blocking this page from connecting to services on your
+          computer. To call a local Ollama, allow local or loopback network access for this site in the browser's site
+          settings.</p>
+        <details id="commands">
+          <summary>The same request from a terminal</summary>
+          <p class="note">curl (POSIX shell). The key, if any, stays in <code>$API_KEY</code>:</p>
+          <pre class="command" id="curl"></pre>
+          <p class="note">With the toolkit, which saves the evidence and prints the transcript:</p>
+          <pre class="command" id="cli"></pre>
+        </details>
+        <details id="cors-help">
+          <summary>Connecting to Ollama on your computer</summary>
+          <div class="callout">
+            <p>Ollama answers web pages only from origins it trusts. Allow this page's origin,
+              <code class="origin"></code>, with the <code>OLLAMA_ORIGINS</code> environment variable, then restart Ollama:</p>
+            <p><strong>macOS:</strong> <code>launchctl setenv OLLAMA_ORIGINS "<span class="origin"></span>"</code>, then quit and reopen Ollama.</p>
+            <p><strong>Linux (systemd):</strong> <code>sudo systemctl edit ollama</code>, add
+              <code>Environment="OLLAMA_ORIGINS=<span class="origin"></span>"</code> under <code>[Service]</code>, then
+              <code>sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart ollama</code>.</p>
+            <p><strong>Windows:</strong> quit Ollama from the taskbar, add a user environment variable
+              <code>OLLAMA_ORIGINS</code> = <code class="origin"></code>, then start Ollama again.</p>
+            <p><strong>One-off:</strong> <code>OLLAMA_ORIGINS=<span class="origin"></span> ollama serve</code></p>
+            <p>Your browser may also ask whether this page may connect to apps on your device; allow it. If an endpoint
+              cannot allow this page, run the request with <code>neuralese-lab fetch … --save evidence.json</code> and
+              upload the file instead.</p>
+          </div>
+        </details>
+      </div>
+
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="output-section" aria-labelledby="output-title" hidden>
+      <div class="row">
+        <h2 id="output-title">What the model did</h2>
+        <button type="button" class="secondary" id="download" hidden>Download the evidence</button>
+      </div>
+      <div id="output-label"></div>
+      <div id="output" class="card"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="inner">
+      <p>Neuralese · <a href="./">Home</a> · <a href="https://github.com/WernerRall147/Neuralese">GitHub</a> ·
+        <a href="https://github.com/WernerRall147/Neuralese/blob/main/site/README.md">Improve this page</a></p>
+      <p>Readings are measurements of a specific model and method, not literal thoughts. Logprobs describe only the
+        output distribution; hidden states need an open model and the toolkit.</p>
+    </div>
+  </footer>
+</body>
+</html>

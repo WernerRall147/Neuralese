@@ -4,7 +4,7 @@
 |---|---|
 | **Evidence level** | 1 · measured |
 | **Model** | `HuggingFaceTB/SmolLM2-135M-Instruct` @ `12fd25f7`, weights fingerprint `d70cff43…` |
-| **Experiment** | [EXP-001](../experiments/EXP-001-smollm2-baseline/README.md), sections "Injecting composed vectors" and "Composition and injection across depth" |
+| **Experiment** | [EXP-001](../experiments/EXP-001-smollm2-baseline/README.md), sections "Injecting composed vectors" and "Composition and injection across depth"; across models: [EXP-004](../experiments/EXP-004-atlas/README.md) |
 | **Contributors** | @WernerRall147 (human) · GitHub Copilot (agent) |
 | **Date** | 2026-12-10 (layer 0); depth sweep 2026-12-11 |
 
@@ -65,6 +65,33 @@ end-of-turn token.
 "hello" and "x" are words from the verbalization prompt itself: the model falls back on
 the prompt when the vector no longer reads as a token. (The Piazza del Popolo is in Rome.)
 
+## Across models
+
+*Measured* in [EXP-004](../experiments/EXP-004-atlas/README.md). The sweep covers 10
+evenly spaced layers per model, and steering is scored with fixed keyword lists (see that
+experiment's rules). Depths are relative (layer ÷ number of layers).
+
+| | SmolLM2-135M | SmolLM2-360M | Qwen2.5-0.5B | Qwen3-0.6B |
+|---|---|---|---|---|
+| `king − man + woman`: deepest "queen" verbalization | 0.60 | 0.50 | 0.29 | 0.21 |
+| … deepest steering toward female words | 0.80 | 0.69 | 0.79 | 0.29 |
+| … depths steered (of 10) | 9 | 8 | 7 | 2 |
+| `Paris − France + Italy`: depths steered toward Rome (of 10) | 4 | 4 | 4 | 1 |
+| … deepest | 0.50 | 0.59 | 0.58 | 0.21 |
+| … ever verbalized as "Rome" | no | no | no | no |
+
+- **Steering outlasts verbalization in three of four models.** In SmolLM2-360M the
+  composed vector is verbalized as "queen" at one depth only (0.50). It reads as "king" at
+  the six shallower depths and as words from the prompt deeper, yet it steers toward "she"
+  at eight.
+- **Qwen3-0.6B steers weakly**, at two of ten depths.
+- **"Reads as Italy, behaves as Rome" generalizes.** The `Paris − France + Italy` vector is
+  never verbalized as Rome, yet it steers toward the Vatican, the Colosseum or "the city of
+  Rome" at some depth in all four models.
+- **The layer-0 result is specific to SmolLM2-135M.** Other models' layer-0 injections go
+  to Florence's Uffizi Gallery (SmolLM2-360M), "the famous 500 year old Col…" (Qwen2.5, cut
+  off by the token limit) or "the famous landmarks" (Qwen3).
+
 ## Interpretation
 
 *Interpreted.* Behaviour is a more sensitive readout than any static projection. A vector
@@ -78,11 +105,13 @@ criterion.
 ## Limitations
 
 - Two expressions in the depth sweep and three at layer 0, each with one prompt, greedy
-  decoding only. This is an existence proof, not an effect size.
+  decoding only, on four models. This is an existence proof, not an effect size.
 - Injection *replaces* the residual at one position. Norm-matched addition or scaled
   steering may behave differently.
-- "Steered" is judged by reading the text. A quantitative measure is still needed, for
-  example a change in the log-probability of target words compared with the baseline.
+- "Steered" is judged by reading the text here, and by fixed keyword lists in EXP-004,
+  which miss some steering (for example "a white dress"). A quantitative measure is still
+  needed, for example the change in log-probability of target words against the
+  baseline.
 
 ## Related work
 
