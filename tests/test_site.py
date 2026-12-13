@@ -138,7 +138,7 @@ class BuildTests(unittest.TestCase):
 
     def test_pages_are_self_contained_and_local_links_resolve(self):
         pages = sorted(self.out.glob("*.html"))
-        self.assertEqual([page.name for page in pages], ["index.html", "playground.html"])
+        self.assertEqual([page.name for page in pages], ["dictionary.html", "index.html", "playground.html"])
         for page in pages:
             parser = Links()
             parser.feed(page.read_text(encoding="utf-8"))
@@ -158,7 +158,8 @@ class BuildTests(unittest.TestCase):
 
     def test_scripts_find_their_data(self):
         data = self.site["data"]
-        for path in [*data["atlas"], *data["linear_readouts"], "data/site.json", "examples/index.json"]:
+        self.assertEqual(sorted(data), ["atlas", "dictionary", "dictionary_experiment", "linear_readouts"])
+        for path in [*(p for paths in data.values() for p in paths), "data/site.json", "examples/index.json"]:
             self.assertTrue((self.out / path).is_file(), path)
         self.assertEqual(len(data["atlas"]), len(list((ROOT / "experiments" / "EXP-004-atlas").glob("*.json"))))
         index = json.loads((self.out / "examples" / "index.json").read_text(encoding="utf-8"))

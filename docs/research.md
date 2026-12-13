@@ -153,6 +153,14 @@ partly resembles the early "token erasure" reported for multi-token words [54].
 Generative readouts can confabulate, or reflect the reader's knowledge rather than the
 target's internals [33, 34], so treat verbalizations as hypotheses.
 
+A fourth reader uses the model without asking it anything: **behavioural decoding**
+(`neuralese.lab.behaviour`). The vector replaces a placeholder in 20 sentences, and the
+reading is the written word whose next-token distributions are closest to the vector's
+(lowest mean KL). It is a single-model, next-token version of the belief-matching idea
+behind "translating neuralese" [1]. It names context-averaged word vectors through layer 16
+of SmolLM2-135M, and a little deeper than verbalization, but it also fails in the band
+([F-015](../findings/F-015-word-vectors-stop-working-in-the-band.md)).
+
 ### 3.5 Writing neuralese: concept algebra and injection
 
 `neuralese-lab compose` parses expressions such as `king - man + woman` without evaluating
@@ -170,6 +178,12 @@ prompt's `{}` position, and the continuation is compared with a placeholder-only
 - **Injection** reveals content that every static readout misses, at depths where the
   vector no longer resembles any token
   ([F-007](../findings/F-007-injection-reveals-hidden-content.md)).
+- **A dictionary of words.** Averaging a word's residual state over 8 carrier contexts gives
+  a better vector than "The word …" alone. Such vectors make the model behave like the word
+  in new sentences through layer 16 of SmolLM2-135M, against random vectors of the same
+  norm. The first 90 entries are the Neuralese Dictionary
+  ([F-014](../findings/F-014-dictionary-words-steer-like-the-word.md),
+  [`dictionary/`](../dictionary/README.md)).
 
 **Why the lab measures behaviour instead of asking the model what it "noticed".**
 

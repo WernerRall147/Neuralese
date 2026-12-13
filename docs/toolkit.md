@@ -142,6 +142,7 @@ local directory.
 | Text → neuralese | `encode "text" --layer 4` | Captures the residual vectors one layer writes for the text, as a portable packet (`NL1:…` string or JSON) |
 | Neuralese → text | `decode NL1:…` | Three readings per vector: nearest input embedding, logit lens, and a Patchscopes-style verbalization in which the model says what the vector is |
 | Speak it directly | `compose "Paris - France + Italy" --into "I flew to {} and visited"` | Builds a vector by concept algebra and injects it into a prompt, compared with a placeholder-only baseline |
+| Use a dictionary word | `dictionary say king --layer 8 --into "Everyone bowed when the {} entered and"` | Injects a tested word from the [Neuralese Dictionary](../dictionary/README.md), next to what the placeholder alone and the written word produce |
 
 ```text
 $ neuralese-lab compose "king - man + woman" --into "The {} wore a golden crown and"
@@ -162,6 +163,30 @@ Decoding refuses vectors from different weights unless you pass `--allow-mismatc
 compact form is about 1.5 kB per token for SmolLM2. Expressions accept coefficients and
 quoted phrases, for example `0.5*"new york" - city`, and are parsed, never evaluated as code.
 
+### The Neuralese Dictionary
+
+[`dictionary/`](../dictionary/README.md) holds neuralese words that have been tested. Each
+entry is a word's vector at one layer, averaged over 8 contexts, with its evidence:
+- target words that rise against random vectors of the same norm;
+- specificity among all entries;
+- fidelity to the written word;
+- the word it behaves like, among 100 candidates.
+
+```sh
+neuralese-lab dictionary list --layer 8              # stdlib: browse entries and evidence
+neuralese-lab dictionary show ocean --layer 8        # stdlib: one entry, with its NL1: packet
+neuralese-lab dictionary say king --layer 8 --into "Everyone bowed when the {} entered and"
+neuralese-lab dictionary add volcano --layer 8 --targets lava,erupt,ash,eruption,crater \
+    --gloss "a mountain that erupts" --contributor your-name --kind human
+neuralese-lab dictionary verify ocean                # rebuild entries and check they reproduce
+```
+
+`say` puts the vector in place of the placeholder " x" in your sentence (the slot must
+follow a space). It shows three continuations: with the vector, with the placeholder alone,
+and with the word written there. `add` and `verify` take a few minutes. Their decoding step
+compares the vector's behaviour with 100 written words, about 0.4 GB of next-token
+distributions.
+
 ## Commands
 
 | Command | Needs | Purpose |
@@ -173,6 +198,8 @@ quoted phrases, for example `0.5*"new york" - city`, and are parsed, never evalu
 | `talk PROMPT` | local | Generate locally and show the reply's probability transcript (`--lens` adds the layer transcript) |
 | `encode` / `decode` | local | Write and read neuralese packets |
 | `compose EXPR` | local | Concept algebra, with optional `--into` injection |
+| `dictionary list` / `show` | stdlib | Browse the [Neuralese Dictionary](../dictionary/README.md) and its evidence |
+| `dictionary say` / `add` / `verify` | local | Speak an entry in a sentence, add and test a new word, or check that entries reproduce |
 | `verify` | local and Ollama | Cross-check the engine against Ollama serving the same weights |
 | `models` | stdlib | Recommended small models and the local cache |
 | `serve` | stdlib (+ local) | Loopback HTTP API and web UI; `--no-local` for API mode only |
@@ -259,5 +286,8 @@ Other useful functions:
 
 - `lens.layer_transcript`, `lens.layer_profile`;
 - `communicate.verbalize`, `communicate.encode`, `communicate.decode`, `communicate.inject`;
+- `behaviour.Templates`, `behaviour.evaluate`, `behaviour.Vocabulary`: inject vectors into
+  sentences and measure lift, fidelity and behavioural decoding;
+- `dictionary.load`, `dictionary.find`, `dictionary.vector`, `dictionary.build_entry`;
 - `transcript.normalize`, `transcript.analyze`;
 - `client.build_request`, `client.fetch`.

@@ -26,6 +26,7 @@ checked by the tests workflow, which also builds the site.
 |---|---|
 | `index.html`, `assets/js/home.js` | Home page: screenshots, a live example, findings, the atlas and EXP-005 charts, open problems |
 | `playground.html`, `assets/js/playground.js` | Paste and see: examples, paste or upload JSON, or call an API from the browser |
+| `dictionary.html`, `assets/js/dictionary.js` | The Neuralese Dictionary: every entry with its evidence and packet, searchable, and EXP-006's depth charts |
 | `assets/js/neuralese.js` | The core, with no DOM: a strict JSON parser, transcript analysis and request building, ported from the Python package |
 | `assets/js/views.js` | Rendering: token streams, layer heatmaps, layer profiles and SVG charts |
 | `assets/css/site.css` | Styles, with the same palette as the lab's web UI |
@@ -38,8 +39,11 @@ Data flows in one direction:
   `problems/README.md`, with each problem's status read from its header table. Add a row
   there and the site shows it.
 - **Charts** read the raw JSON of [EXP-004](../experiments/EXP-004-atlas/README.md) (every
-  `*.json` in its folder, so a new atlas model appears automatically) and
-  [EXP-005](../experiments/EXP-005-linear-readouts/README.md).
+  `*.json` in its folder, so a new atlas model appears automatically),
+  [EXP-005](../experiments/EXP-005-linear-readouts/README.md) and
+  [EXP-006](../experiments/EXP-006-dictionary/README.md).
+- **Dictionary entries** come from every `dictionary/*.json` file. A new word added with
+  `neuralese-lab dictionary add` appears on the next build.
 - **Links** to files point at the exact commit the site was built from.
 
 ## Rules

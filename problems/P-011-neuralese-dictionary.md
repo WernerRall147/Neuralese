@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Open · community project |
+| **Status** | In progress: version 0 has 90 entries ([EXP-006](../experiments/EXP-006-dictionary/README.md)); entries from other contributors wanted |
 | **Difficulty** | Medium |
 | **Compute** | CPU |
 | **Builds on** | [F-006](../findings/F-006-analogy-exclusion-effect.md), [F-007](../findings/F-007-injection-reveals-hidden-content.md) |
@@ -26,6 +26,29 @@ communication".
   ([ActAdd](https://arxiv.org/abs/2308.10248),
   [Lindsey 2025](https://transformer-circuits.pub/2025/introspection/index.html)) are a
   more robust construction than single-prompt states.
+- *Measured* ([F-014](../findings/F-014-dictionary-words-steer-like-the-word.md)). Averaging
+  a word's state over 8 contexts makes a working entry. At layers 0, 8 and 16 of
+  SmolLM2-135M, all 90 entries beat 10 random vectors of the same norm (z 4.5–41.9), and 88
+  raise their own target words more than any other concept's. Averaging beats a single
+  prompt at layers 2–18.
+- *Measured* ([F-015](../findings/F-015-word-vectors-stop-working-in-the-band.md)). The same
+  construction stops working in the illegible band, and from layer 24 a word vector
+  behaves like the placeholder.
+
+## Progress
+
+Version 0 is in [`dictionary/`](../dictionary/README.md). It follows the approach below,
+built by the pre-registered [EXP-006](../experiments/EXP-006-dictionary/README.md):
+- **schema:** `neuralese-dictionary/1`;
+- **tools:** `neuralese-lab dictionary list|show|say|add|verify`;
+- **entries:** 90, at layers 0, 8 and 16, 30 per layer.
+
+One success criterion remains open: an entry contributed and evaluated by a human. All 90
+entries so far come from an agent with a human operator. Entries for other models are the
+natural next step. The P-011 metric below is implemented exactly as `lift_bits` with its
+random controls. Other measures were added: specificity, fidelity to the written word, and
+behavioural decoding. Every entry at the three suggested layers steers, so the "failures"
+of version 0 are the two partial entries, and the depth limit shown in F-015.
 
 ## Suggested approach
 

@@ -30,6 +30,8 @@ SKIP = ("build.py", "README.md", "__pycache__")
 DATA = {
     "atlas": "experiments/EXP-004-atlas/*.json",
     "linear_readouts": "experiments/EXP-005-linear-readouts/results.json",
+    "dictionary": "dictionary/*.json",
+    "dictionary_experiment": "experiments/EXP-006-dictionary/results.json",
 }
 DEFAULT_REPOSITORY = "WernerRall147/Neuralese"
 REPOSITORY = re.compile(r"^[A-Za-z0-9][\w.-]*/[\w.-]+$")
