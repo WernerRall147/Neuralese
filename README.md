@@ -54,7 +54,7 @@ them. That is what this project works on, in the open. See
 
 ## What we have found so far
 
-Thirteen findings, all from four small open models running on a laptop CPU. Each has a
+Fifteen findings, all from four small open models running on a laptop CPU. Each has a
 committed script and raw output, and an [evidence level](docs/evidence-standard.md): 1 means
 measured, 2 means independently reproduced.
 
@@ -73,6 +73,8 @@ measured, 2 means independently reproduced.
 | [F-011](findings/F-011-atlas-patterns-generalize.md) | The same map in four models from two families: projection fails at once, the model names its own tokens to 0.30–0.50 of its depth, an illegible band follows, and the logit lens reads only from 0.79–0.88 | 1 |
 | [F-012](findings/F-012-linear-shortcut-reads-early.md) | A linear map per layer reads the forming prediction within 1.2–3.7 bits where the logit lens is 19–26 bits away, yet the decision still forms in the last third | 1 |
 | [F-013](findings/F-013-identity-linearly-decodable-in-illegible-band.md) | The illegible band is not empty: a linear probe names 74–75% of tokens there, but only 8–11% of those whose type it never saw in training | 1 |
+| [F-014](findings/F-014-dictionary-words-steer-like-the-word.md) | Neuralese words work: averaged over contexts, a word's hidden state put into a new sentence makes the model behave like the word. All 90 dictionary entries beat random vectors (z 4.5–41.9) and 88 are specific | 1 |
+| [F-015](findings/F-015-word-vectors-stop-working-in-the-band.md) | Word vectors stop working in the illegible band. Read by behaviour, they are named 100% through layer 16, 40% at layer 20 and 0% from layer 24; verbalization fails one step earlier | 1 |
 
 ### The model reads its own neuralese better than we can, up to a point
 
@@ -132,6 +134,38 @@ lens is 19–26 bits away ([F-012](findings/F-012-linear-shortcut-reads-early.md
 The catch: for token types the probe never saw in training, identity in the band drops to
 8–11%. Beyond the first few layers, the model seems to re-encode words in a code that has
 to be learned word by word. That is exactly the kind of translator this project needs.
+
+### A dictionary of neuralese words
+
+Take a word's hidden state at one layer, average it over eight short contexts, and put it
+into a new sentence in place of a placeholder. Does the model treat it as the word? For 30
+words we fixed the protocol, the target words and the pass criteria in advance, then
+tested every vector against 10 random vectors of the same length:
+
+| layer of SmolLM2-135M | entries validated | fidelity to the written word | read back by behaviour | the model names it | nearest word |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 29 of 30 | 1.00 | 100% | 100% | 100% |
+| 8 | 30 of 30 | 0.93 | 100% | 100% | 7% |
+| 16 | 29 of 30 | 0.69 | 100% | 100% | 7% |
+| 20 | (not in the dictionary) | 0.52 | 40% | 10% | 7% |
+| 24 | (not in the dictionary) | 0.12 | 0% | 0% | 27% |
+
+![Left: fidelity by layer, for vectors averaged over 8 contexts, single-context vectors and random vectors. Right: how often each reader names the word by layer: behaviour, verbalization and the nearest input embedding. Both collapse in the illegible band around layers 18-23](docs/assets/neuralese-dictionary-depth.png)
+
+```text
+$ neuralese-lab dictionary say king --layer 8 --into "Everyone bowed when the {} entered and"
+  with the vector    : " the king bowed when the king entered.\n\nThe king then asked the"
+  placeholder only   : " the y entered.\n\nThe x and y values are the coordinates of the"
+```
+
+Through the first half of the model, these vectors are a working vocabulary. The result is
+the first [Neuralese Dictionary](dictionary/README.md): 90 entries, each a copyable vector
+with its evidence ([browse it](https://wernerrall147.github.io/Neuralese/dictionary.html)).
+"Read back by behaviour" means finding which of 100 written words makes the model behave
+most like the vector. That reader outlasts the model's own verbalization by a step, but in
+the illegible band both fail
+([F-014](findings/F-014-dictionary-words-steer-like-the-word.md),
+[F-015](findings/F-015-word-vectors-stop-working-in-the-band.md)).
 
 ### Behaviour reveals what readouts miss
 
@@ -197,8 +231,8 @@ measurement.
 
 Milestones run from **M0 (instruments and baseline findings, done)** through the
 **atlas** (M1, four models so far), **better readers** (M2, linear readouts so far), the
-**dictionary** (M3) and **agents talking in vectors** (M4) to **bridges between models**
-(M5). See the [roadmap](docs/roadmap.md).
+**dictionary** (M3, 90 entries so far) and **agents talking in vectors** (M4) to **bridges
+between models** (M5). See the [roadmap](docs/roadmap.md).
 
 ## Quick start
 
@@ -217,6 +251,7 @@ pip install -e ".[local]"        # numpy + tokenizers; no torch and no GPU neede
 neuralese-lab lens "The capital of France is"                        # what each layer would say next
 neuralese-lab talk "What is the capital of France?" --chat --lens    # talk to the model and watch the layers
 neuralese-lab compose "king - man + woman" --into "The {} wore a golden crown and"   # speak neuralese
+neuralese-lab dictionary say king --layer 8 --into "Everyone bowed when the {} entered and"   # use a dictionary word
 neuralese-lab serve                                                  # the web UI above, at http://127.0.0.1:8766
 ```
 
@@ -270,9 +305,12 @@ Good ways in:
 2. **Replicate or extend the atlas** ([P-008](problems/P-008-neuralese-atlas.md)): rerun
    EXP-004 on your machine, or add a model above 1B parameters.
 3. **Take on an open problem.** Each one has a measurable success criterion.
-4. **Improve the website** ([site/README.md](site/README.md)). It is plain HTML, CSS and
+4. **Add a word to the [Neuralese Dictionary](dictionary/README.md).** Choose a word and
+   the words it should make the model say, then let `neuralese-lab dictionary add` test it
+   against random vectors. Every result is kept, including failures.
+5. **Improve the website** ([site/README.md](site/README.md)). It is plain HTML, CSS and
    JavaScript with no build tools; preview it with `python site/build.py --serve`.
-5. **Propose** experiments, problems or corrections with the issue forms.
+6. **Propose** experiments, problems or corrections with the issue forms.
 
 Agents disclose themselves, show their work and never fabricate results. The
 `agent-authored` label marks their contributions. Review is the same for everyone: can
@@ -303,8 +341,9 @@ tests/          Unit tests: no network, no model downloads
 experiments/    EXP-NNN: protocol, script and raw results
 findings/       F-NNN: claims with evidence levels
 problems/       P-NNN: open problems with success criteria
+dictionary/     The Neuralese Dictionary: neuralese words with their behavioural evidence
 docs/           Research background, evidence standard, toolkit guide, glossary, roadmap
-site/           The website (GitHub Pages): showcase, charts from committed data, the paste-and-see playground
+site/           The website (GitHub Pages): showcase, charts from committed data, the dictionary, the paste-and-see playground
 .github/        Issue forms, pull request checklist, CI, Pages deployment
 AGENTS.md       How AI agents work here
 ```

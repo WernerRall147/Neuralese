@@ -20,6 +20,8 @@ self-reported or cited.
 | [F-011](F-011-atlas-patterns-generalize.md) | The neuralese atlas: the SmolLM2-135M patterns recur in four models from two families | 1 | [EXP-004](../experiments/EXP-004-atlas/README.md) |
 | [F-012](F-012-linear-shortcut-reads-early.md) | A linear shortcut reads the forming prediction far more faithfully than the logit lens | 1 | [EXP-005](../experiments/EXP-005-linear-readouts/README.md) |
 | [F-013](F-013-identity-linearly-decodable-in-illegible-band.md) | The illegible band is not empty: token identity stays linearly decodable there, but mostly for familiar tokens | 1 | [EXP-005](../experiments/EXP-005-linear-readouts/README.md) |
+| [F-014](F-014-dictionary-words-steer-like-the-word.md) | Context-averaged word vectors work as neuralese words: 88 of 90 dictionary entries steer like their gloss | 1 | [EXP-006](../experiments/EXP-006-dictionary/README.md) |
+| [F-015](F-015-word-vectors-stop-working-in-the-band.md) | Word vectors stop working in the illegible band: behaviour reads them a little deeper than verbalization, then both fail | 1 | [EXP-006](../experiments/EXP-006-dictionary/README.md) |
 
 ## Adding a finding
 

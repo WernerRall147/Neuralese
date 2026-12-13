@@ -1,8 +1,8 @@
 """Command line for Neuralese Lab: ``python -m neuralese.lab <command>``.
 
-API commands (fetch, parse) use only the standard library. Local-model commands
-(lens, profile, talk, encode, decode, compose, verify, serve with a model) need
-numpy and tokenizers: ``pip install -e ".[local]"``.
+API commands (fetch, parse) and ``dictionary list``/``show`` use only the standard library.
+Local-model commands (lens, profile, talk, encode, decode, compose, verify, ``dictionary
+add``/``verify``, serve with a model) need numpy and tokenizers: ``pip install -e ".[local]"``.
 """
 
 import argparse
@@ -161,6 +161,64 @@ def cmd_compose(args):
     _emit(result, communicate.render_compose, args.json)
 
 
+def cmd_dictionary(args):
+    from . import dictionary
+    path = Path(args.file)
+    if not path.is_file():
+        raise ValueError(f"No dictionary at {path}: run from the repository root or pass --file")
+    document = dictionary.load(path)
+    if args.action == "list":
+        entries = dictionary.find(document, layer=args.layer, status=args.status)
+        _emit({**document, "entries": entries}, lambda d: dictionary.render_list(document, entries), args.json)
+        return
+    if args.action == "show":
+        entries = dictionary.find(document, word=args.word, layer=args.layer)
+        if not entries:
+            known = sorted({entry["word"] for entry in document["entries"]})
+            raise ValueError(f"{args.word!r} is not in the dictionary" + (f" at layer {args.layer}" if
+                             args.layer is not None else "") + ". Words: " + ", ".join(known))
+        _emit(entries, lambda found: "\n\n".join(
+            dictionary.render_entry(document, entry, not args.no_packet) for entry in found), args.json)
+        return
+    model = document["model"]
+    engine = load_engine(model["model"], model["revision"] or "main", args.offline)
+    if args.action == "say":
+        entries = dictionary.find(document, word=args.word, layer=args.layer)
+        if not entries:
+            raise ValueError(f"{args.word!r} is not in the dictionary"
+                             + (f" at layer {args.layer}" if args.layer is not None else ""))
+        if len(entries) > 1:
+            layers = ", ".join(str(entry["layer"]) for entry in entries)
+            raise ValueError(f"{args.word!r} has entries at layers {layers}; choose one with --layer")
+        result = dictionary.say(engine, document, entries[0], args.into, args.max_tokens)
+        _emit(result, dictionary.render_say, args.json)
+        return
+    if args.action == "add":
+        targets = [target.strip() for target in args.targets.split(",") if target.strip()]
+        contributor = {"name": args.contributor, "kind": args.kind}
+        contributor.update({key: value for key, value in (("operator", args.operator),
+                                                          ("source", args.source)) if value})
+        print(f"Building {args.word!r} at layer {args.layer}: measuring decoding references for "
+              f"{len(document['protocol']['vocabulary']) + 1} words, then the evidence. This takes "
+              "a few minutes on a laptop CPU.", file=sys.stderr)
+        entry = dictionary.build_entry(engine, document, args.word, args.layer, gloss=args.gloss,
+                                       targets=targets, contributor=contributor)
+        dictionary.save(dictionary.add(document, entry), path)
+        print(f"Saved {entry['word']!r} at layer {entry['layer']} ({entry['status']}) to {path}",
+              file=sys.stderr)
+        _emit(entry, lambda e: dictionary.render_entry(document, e), args.json)
+        return
+    entries = dictionary.find(document, word=args.word, layer=args.layer)
+    if not entries:
+        raise ValueError("No entries match")
+    print(f"Verifying {len(entries)} entries: measuring decoding references first.", file=sys.stderr)
+    prepared = dictionary.prepare(engine, document, [entry["word"] for entry in entries])
+    results = [dictionary.verify_entry(engine, document, entry, prepared) for entry in entries]
+    _emit(results, dictionary.render_verify, args.json)
+    if not all(result["agrees"] for result in results):
+        raise ValueError("Some entries did not reproduce")
+
+
 def cmd_verify(args):
     from . import verify
     result = verify.against_ollama(_engine(args), args.ollama_model, args.ollama_url)
@@ -280,6 +338,42 @@ def build_parser():
     compose.add_argument("--max-tokens", type=int, default=16)
     compose.add_argument("--no-verbalize", action="store_true")
     compose.set_defaults(handler=cmd_compose)
+
+    words = commands.add_parser(
+        "dictionary", help="The Neuralese Dictionary: look up, add and verify neuralese words")
+    actions = words.add_subparsers(dest="action", required=True)
+    listing = actions.add_parser("list", help="List entries with their evidence")
+    listing.add_argument("--layer", type=int)
+    listing.add_argument("--status", choices=("validated", "partial", "failed"))
+    show = actions.add_parser("show", help="Show one word's entries, evidence and packets")
+    show.add_argument("word")
+    show.add_argument("--layer", type=int)
+    show.add_argument("--no-packet", action="store_true", help="Leave out the NL1: packet")
+    say = actions.add_parser("say", help="Speak a word: inject its vector into your sentence (local model)")
+    say.add_argument("word")
+    say.add_argument("--into", required=True, help='A sentence with a " {}" slot, e.g. "I swam in the {} and"')
+    say.add_argument("--layer", type=int)
+    say.add_argument("--max-tokens", type=int, default=16)
+    add = actions.add_parser("add", help="Build a new entry and measure its evidence (local model)")
+    add.add_argument("word", help="A word that is a single token for the model")
+    add.add_argument("--layer", type=int, required=True)
+    add.add_argument("--targets", required=True,
+                     help="Comma-separated words the meaning predicts, written before you see results")
+    add.add_argument("--gloss", required=True, help="What the word means, in a few words")
+    add.add_argument("--contributor", required=True, help="Your name or handle")
+    add.add_argument("--kind", choices=("human", "agent"), required=True)
+    add.add_argument("--operator", help="For agents: the person operating the agent")
+    add.add_argument("--source", help="Where the entry comes from, e.g. an issue or experiment")
+    check = actions.add_parser("verify", help="Rebuild entries and check that their evidence reproduces")
+    check.add_argument("word", nargs="?")
+    check.add_argument("--layer", type=int)
+    for action in (listing, show, say, add, check):
+        action.add_argument("--file", default=str(Path("dictionary") / "smollm2-135m.json"),
+                            help="Dictionary file (default: %(default)s)")
+        action.add_argument("--json", action="store_true")
+    for action in (say, add, check):
+        action.add_argument("--offline", action="store_true", help="Use only the local model cache")
+    words.set_defaults(handler=cmd_dictionary)
 
     models = commands.add_parser("models", help="List recommended and cached local models")
     models.set_defaults(handler=cmd_models)

@@ -10,6 +10,7 @@ Findings cite experiments; experiments never depend on findings.
 | [EXP-003](EXP-003-cpu-threading/README.md) | How does BLAS threading affect laptop-CPU research speed? | Complete |
 | [EXP-004](EXP-004-atlas/README.md) | Which SmolLM2-135M findings hold in other sizes and families, at the same relative depth? | Complete |
 | [EXP-005](EXP-005-linear-readouts/README.md) | Is the illegible band empty, or only unreadable by training-free tools? | Complete |
+| [EXP-006](EXP-006-dictionary/README.md) | Can single words be written as vectors the model treats as the word, and how deep does that work? Builds the Neuralese Dictionary | Complete, pre-registered |
 
 ## Running an experiment
 

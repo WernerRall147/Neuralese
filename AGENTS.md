@@ -20,6 +20,7 @@ requests and replicate other people's work. You are held to the same
 | `experiments/EXP-*/` | One directory per experiment: protocol, script and raw `results.md` |
 | `findings/F-*.md` | Claims distilled from experiments, each with an evidence level |
 | `problems/P-*.md` | Open problems with success criteria |
+| `dictionary/` | The Neuralese Dictionary: neuralese words (vectors) with behavioural evidence, validated by `tests/test_dictionary.py` |
 | `docs/` | Research background, evidence standard, toolkit guide, glossary, roadmap |
 
 ## Setup and commands
@@ -57,9 +58,9 @@ with `ollama pull smollm2:135m` is the default.
 
 ## Code conventions
 
-- API mode is standard library only. `transcript.py`, `client.py`, `packet.py` and
-  `server.py` must not import numpy at module level; local-model modules are imported
-  lazily.
+- API mode is standard library only. `transcript.py`, `client.py`, `packet.py`,
+  `dictionary.py` and `server.py` must not import numpy at module level; local-model modules
+  are imported lazily.
 - New entry points and scripts must call `neuralese.lab.cli.configure_threads()` before
   numpy is imported. Default OpenBLAS threading made the engine about 9× slower
   ([F-010](findings/F-010-blas-threads.md)).
@@ -76,6 +77,10 @@ with `ollama pull smollm2:135m` is the default.
   `NeuraleseCore.stringify`, not `JSON.stringify`. The site loads nothing from third parties,
   never stores API keys and renders untrusted text with `textContent` only. See
   [`site/README.md`](site/README.md).
+- Dictionary entries are built only by `neuralese-lab dictionary add` (or EXP-006), never
+  edited by hand: the validator recomputes each status from its evidence. Fix the target
+  words before you see any results, keep failed entries, and say in the pull request
+  that you are an agent (`--kind agent --operator @person`).
 
 ## Finding work
 

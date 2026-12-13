@@ -73,6 +73,28 @@ code.
 with a chosen vector, then comparing the model's continuation with a placeholder-only
 baseline.
 
+**Neuralese Dictionary / entry.** A versioned list of neuralese words
+([`dictionary/`](../dictionary/README.md)). An entry is one headword's vector at one layer
+of one model, with a gloss, target words and behavioural evidence. Its status is
+*validated*, *partial* or *failed* ([F-014](../findings/F-014-dictionary-words-steer-like-the-word.md)).
+
+**Carrier context / context mean.** A carrier is a short left context, such as "I saw the",
+that a word is appended to. The dictionary's vector for a word is its residual state
+averaged over 8 carriers, which keeps the word and dilutes each context.
+
+**Lift.** How much a vector raises the probability of its target words, against the
+placeholder, in bits. +1 bit means twice as likely. It is compared with random vectors of
+the same norm.
+
+**Fidelity.** How close a vector's behaviour comes to the written word's: 1 −
+KL(written ‖ vector) / KL(written ‖ placeholder). 1 means identical; 0 means no better than
+the placeholder.
+
+**Behavioural decoding.** Reading a vector by what it does: the candidate word whose written
+form gives the next-token distributions closest to the vector's (lowest mean KL). It is a
+single-model, next-token version of belief matching
+([F-015](../findings/F-015-word-vectors-stop-working-in-the-band.md)).
+
 **Attention sink / massive activations.** A position, often the first, that collects
 attention and carries a few extremely large activations
 ([F-004](../findings/F-004-position-zero-attention-sink.md)).

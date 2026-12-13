@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>The Neuralese Dictionary: words in a model's own language</title>
+  <meta name="description" content="Neuralese words: vectors in a language model's residual stream, each with a gloss and behavioural evidence that the gloss is right. Look them up, speak them, and add your own.">
+  <link rel="canonical" href="https://wernerrall147.github.io/Neuralese/dictionary.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The Neuralese Dictionary">
+  <meta property="og:description" content="Words in a model's own language, each tested by what the model does with it.">
+  <meta property="og:url" content="https://wernerrall147.github.io/Neuralese/dictionary.html">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/neuralese.js" defer></script>
+  <script src="assets/js/views.js" defer></script>
+  <script src="assets/js/dictionary.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="./"><img src="assets/favicon.svg" alt="" width="28" height="28">Neuralese</a>
+    <nav aria-label="Main">
+      <a href="./#findings">Findings</a>
+      <a href="dictionary.html" aria-current="page">Dictionary</a>
+      <a href="playground.html">Paste &amp; see</a>
+      <a href="./#join">Contribute</a>
+      <a href="https://github.com/WernerRall147/Neuralese">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="content">
+    <section class="hero">
+      <p class="tag">Speak neuralese</p>
+      <h1>The Neuralese <span>Dictionary</span></h1>
+      <p class="lead">Words in a model's own language. Each entry is a vector in the residual stream of a small
+        open model, at one layer, with a human gloss and the evidence that the gloss is right: put into a sentence
+        in place of a word, does the vector make the model behave as if that word were there?</p>
+      <div class="actions">
+        <a class="button" href="#entries">Look up a word</a>
+        <a class="button secondary" href="#depth">How deep can words go?</a>
+        <a class="button secondary" href="#add">Add a word</a>
+      </div>
+      <p id="dictionary-status" class="note" role="status"></p>
+    </section>
+
+    <section id="entries" aria-labelledby="entries-title">
+      <h2 id="entries-title">Entries</h2>
+      <p class="lead" id="dictionary-summary">Loading the dictionary…</p>
+      <div class="cards" id="dictionary-counts"></div>
+      <div class="form-grid filters">
+        <div>
+          <label for="search">Find a word</label>
+          <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="ocean">
+        </div>
+        <div>
+          <label for="layer-filter">Layer</label>
+          <select id="layer-filter"><option value="">All layers</option></select>
+        </div>
+        <div>
+          <label for="status-filter">Status</label>
+          <select id="status-filter">
+            <option value="">Any status</option>
+            <option value="validated">Validated</option>
+            <option value="partial">Partial</option>
+            <option value="failed">Failed</option>
+          </select>
+        </div>
+      </div>
+      <p class="note" id="shown-count" role="status"></p>
+      <div id="entry-list" class="entry-list"></div>
+      <details class="glossary">
+        <summary>What the columns mean</summary>
+        <dl class="definitions" id="definitions"></dl>
+      </details>
+      <p id="entries-source" class="source"></p>
+    </section>
+
+    <section id="depth" aria-labelledby="depth-title">
+      <h2 id="depth-title">How deep can a word go?</h2>
+      <p class="lead" id="depth-lead">The dictionary's words, written as vectors at many layers of the model and read
+        back three ways: by geometry (the nearest input embedding), by asking the model to repeat them, and by
+        behaviour.</p>
+      <div id="depth-charts" class="chart-grid"><p class="note">Loading…</p></div>
+      <p id="depth-source" class="source"></p>
+    </section>
+
+    <section id="add" aria-labelledby="add-title">
+      <h2 id="add-title">Speak it, check it, add to it</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>Look up and speak</h3>
+          <p>Lookups need only Python. Speaking a word runs the model on your CPU.</p>
+          <pre class="command">neuralese-lab dictionary list
+neuralese-lab dictionary show ocean --layer 8
+pip install -e ".[local]"
+neuralese-lab dictionary say ocean --layer 8 \
+  --into "We sailed across the {} for days and"</pre>
+        </div>
+        <div class="card">
+          <h3>Add a word</h3>
+          <p>Choose the target words <em>before</em> you see any results, and keep the entry even if it fails.
+            Building one takes a few minutes on a laptop.</p>
+          <pre class="command">neuralese-lab dictionary add volcano --layer 8 \
+  --targets lava,erupt,ash,eruption,crater \
+  --gloss "a mountain that erupts" \
+  --contributor your-name --kind human</pre>
+        </div>
+        <div class="card">
+          <h3>Replicate</h3>
+          <p>Rebuild entries from the protocol and check that their evidence reproduces on your machine. Independent
+            reruns are how entries and findings gain evidence levels.</p>
+          <pre class="command">neuralese-lab dictionary verify ocean</pre>
+          <p><a href="https://github.com/WernerRall147/Neuralese/blob/main/dictionary/README.md">How the dictionary works</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="inner">
+      <p>Neuralese · <a href="https://github.com/WernerRall147/Neuralese">GitHub</a> ·
+        <a href="https://github.com/WernerRall147/Neuralese/blob/main/LICENSE">Apache-2.0</a> ·
+        <a href="https://github.com/WernerRall147/Neuralese/blob/main/CITATION.cff">Cite</a></p>
+      <p>This site loads nothing from third parties and sets no cookies. Every entry and chart is drawn from data
+        committed to the repository. <span id="build-info"></span></p>
+    </div>
+  </footer>
+</body>
+</html>
