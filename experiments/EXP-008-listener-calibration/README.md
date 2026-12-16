@@ -114,6 +114,15 @@ check of those swaps. It uses a direct uncached forward pass on the whole render
 prompt and stores the new probabilities, trace IDs and confusion matrix under
 `exp007_swaps`. Do not count this as a new validation set.
 
+**Exploratory full-vocabulary check.** After an interactive comparison, also
+recompute every validation English trial for the original and selected prompts
+without a prefix cache. Save the unrestricted top token ID and decoded token,
+the target token ID, and the choice among the three labels. Score only an exact
+next-token ID match (including the leading space). This is stricter than choosing
+among the three labels and does not grade a full generated answer. It is not a
+selection criterion. `different_from_cached` counts changes in the three-way
+choice relative to the cached primary run.
+
 ```sh
 python experiments/EXP-008-listener-calibration/order_probe.py --offline --results ../exp008-replication/results.json --output-dir ../exp008-replication
 ```

@@ -66,6 +66,27 @@ def original_swaps(engine, previous):
             "swapped_matrix": matrix(rows, "text")}
 
 
+def full_vocabulary(engine, template, tokens, original):
+    """Check whether the forced-choice answer also wins against every other token."""
+    trials = []
+    for row in original:
+        cards, slot = row["cards"], row["target"]
+        prompt = template.format(cards=", ".join(cards)).format(cards[slot])
+        logits = engine.forward(engine.encode(prompt)).logits
+        ids = [tokens[word] for word in cards]
+        top = int(logits.argmax())
+        trials.append({"cards": cards, "target": slot, "target_id": ids[slot], "top_id": top,
+                       "top_token": engine.token_text(top), "restricted": int(logits[ids].argmax())})
+    return {
+        "trials": trials,
+        "scores": {"trials": len(trials),
+                   "correct": sum(row["target_id"] == row["top_id"] for row in trials),
+                   "restricted_correct": sum(row["target"] == row["restricted"] for row in trials),
+                   "different_from_cached": sum(row["restricted"] != study.choice(source, "text")
+                                                for row, source in zip(trials, original, strict=True))},
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, default=HERE / "results.json")
@@ -94,10 +115,12 @@ def main():
         result["models"][slug] = {}
         for name in ("original", selected):
             original = source["validation"][slug][name]
+            unrestricted = full_vocabulary(engine, protocol["listeners"][name], tokens, original)
+            print(slug, name, "Full vocabulary:", unrestricted["scores"], flush=True)
             schedule = [(cards[::-1], targets) for cards, targets in study.rotations(labels)]
             rows = study.measure(engine, protocol["listeners"][name], placeholder, tokens, schedule)
             scores = {channel: swap_scores(original, rows, channel) for channel in ("text", "blank")}
-            result["models"][slug][name] = {"reversed": rows, "scores": scores}
+            result["models"][slug][name] = {"reversed": rows, "scores": scores, "full_vocabulary": unrestricted}
             print(slug, name, scores, flush=True)
         del engine
     provenance["seconds_including_loads"] = round(time.monotonic() - started, 3)

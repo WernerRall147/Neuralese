@@ -1,5 +1,6 @@
 """Tests for EXP-008 using local fixtures only."""
 
+import hashlib
 import importlib.util
 import itertools
 import json
@@ -79,6 +80,35 @@ class CalibrationTests(unittest.TestCase):
         self.assertEqual([slot["both_target"] for slot in counts], [0, 0, 1])
         with self.assertRaises(ValueError):
             probe.swap_scores(before, before, "text")
+
+    def test_original_swap_uses_original_word_and_trace(self):
+        engine = word_engine()
+        labels = ["sea", "fire", "sun"]
+        source = {"labels": labels, "listener": "the {cards}. the {{}} is"}
+        original = [{"trace_id": str(slot), "cards": labels, "target": slot,
+                     "channels": {"text": {"p": [0.1, 0.2, 0.7]}}} for slot in range(3)]
+        result = probe.original_swaps(engine, {"trials": original, "provenance": {"protocol": source}})
+        for slot, row in enumerate(result["trials"]):
+            self.assertEqual(row["trace_id"], str(slot))
+            self.assertEqual(row["cards"][slot], labels[slot])
+            self.assertNotEqual(row["cards"], labels)
+            self.assertAlmostEqual(sum(row["channels"]["text"]["p"]), 1)
+
+    def test_correct_forced_choice_is_not_a_free_token_hit(self):
+        from unittest.mock import patch
+
+        engine = word_engine()
+        labels = ["sea", "fire", "sun"]
+        ids = {word: study.behaviour.single_token(engine, word) for word in labels}
+        row = {"cards": labels, "target": 1, "channels": {"text": {"p": [0.1, 0.7, 0.2]}}}
+        logits = study.np.zeros(engine.output_size)
+        logits[ids["fire"]] = 1
+        logits[0] = 2
+        with patch.object(engine, "forward") as forward:
+            forward.return_value.logits = logits
+            result = probe.full_vocabulary(engine, "the {{}} is", ids, [row])
+        self.assertEqual(result["scores"], {"trials": 1, "correct": 0, "restricted_correct": 1,
+                                            "different_from_cached": 0})
 
     def test_validation_can_fail_the_gate_but_cannot_choose_another_prompt(self):
         def trials(correct):
@@ -218,3 +248,35 @@ class EndToEndTests(EvidenceChecks, unittest.TestCase):
         self.check_pairs(data, schedule)
         self.assertEqual(study.summarize(json.loads(json.dumps(data, allow_nan=False))), data["summary"])
         self.assertIn("Joint calibration and validation gates", study.report(data))
+
+
+class RecordedCalibrationTests(EvidenceChecks, unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = json.loads((HERE / "results.json").read_bytes())
+        cls.original = json.loads((HERE.parent / "EXP-007-hidden-card" / "results.json").read_bytes())
+
+    def test_recorded_english_and_pins(self):
+        provenance = self.data["provenance"]
+        self.assertEqual(provenance["protocol"], PROTOCOL)
+        self.assertEqual(provenance["sender_protocol"], self.original["provenance"]["protocol"])
+        self.assertEqual(set(self.data["replay"]), set(PROTOCOL["models"]))
+        for slug, pin in PROTOCOL["models"].items():
+            self.assertEqual({key: provenance["engines"][slug][key] for key in pin}, pin)
+        for split in ("calibration", "validation"):
+            self.check_english(self.data, split, PROTOCOL)
+
+    def test_recorded_replay_and_reference_schedule(self):
+        schedule = [{key: row[key] for key in ("trace_id", "cards", "target")} for row in self.original["trials"]]
+        digest = hashlib.sha256(json.dumps(schedule, sort_keys=True).encode()).hexdigest()
+        self.assertEqual(self.data["provenance"]["schedule_sha256"], digest)
+        self.check_pairs(self.data, schedule)
+        for slug in PROTOCOL["models"]:
+            scores = self.data["summary"]["replay"][slug]["listeners"]
+            for result in scores.values():
+                self.assertEqual(result["channels"]["blank"]["correct"], result["scenes"])
+
+    @unittest.skipUnless(HAS_NUMPY, "numpy is not installed")
+    def test_report_and_prompt_selection_are_reproducible(self):
+        self.assertEqual(study.summarize(self.data), self.data["summary"])
+        self.assertEqual(study.report(self.data), (HERE / "results.md").read_text(encoding="utf-8"))
