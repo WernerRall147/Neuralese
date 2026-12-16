@@ -60,3 +60,57 @@ not the target or the listener choices. Measure recovery and KL in bits from the
 packet-induced distribution to each English substitution, including oracle and
 uniform baselines. Correct copying is not proof of understanding. Trials share
 labels, vectors and scenes; do not treat them as independent observations.
+
+## Reproduce
+
+From a Git checkout with Python 3.11 or later:
+
+```sh
+python -m pip install -e ".[local]"
+python experiments/EXP-008-listener-calibration/run.py --output-dir ../exp008-replication
+```
+
+The first run caches the two pinned open models. Append `--offline` if both are
+already cached. The runner checks the model name, revision and weight fingerprint
+and refuses labels that split into multiple tokens. It loads one model at a time
+on CPU. Use a separate output directory for a replication. With no output directory
+the runner prints only the report. No training, sampling or model API is involved.
+
+## Reading the trial data
+
+- `calibration` and `validation` contain English and blank trials grouped by
+   checkpoint and prompt. `summary.selected` is chosen only from calibration.
+- `replay` stores the exact wire messages once per checkpoint and the two sets
+   of responses. Pair rows by `trace_id`, including the original EXP-007 run.
+   The answer key and trace IDs never go into the listener prompt.
+- `target`, `reads` and the positions of `p` and `kl_bits` use zero-based card
+   order. `mass` is the sum of the three label probabilities before normalization;
+   `mass * p[target]` recovers the full-vocabulary probability for that token.
+   A high forced-choice score can coexist with very little probability on the cards.
+- In the paired replay, `order_changes` is null: each scene has only its original
+   order. Only the two English splits test rotations. The `dictionary` readout key
+   is retained for compatibility with EXP-007 and denotes the study prototypes here.
+- `provenance` records both protocols, the toolkit and source experiment commits,
+   model details, a digest of the ordered scene schedule and runtime information.
+
+## Exploratory order probe
+
+After fixing the main protocol, inspecting the EXP-007 English confusion matrix
+suggested an adjacent-card pattern. This additional test does **not** enter the
+selection rule or the validation gate. It reuses the validation labels and is
+not an independent confirmation.
+
+For each checkpoint, run the three missing permutations of each validation
+triple with the original listener and the selected listener. Pair each earlier
+trial with the unique new order that keeps the target and its slot unchanged
+but swaps the two distractors. For English and blank, count pairs where the
+listener picked the target both times (`both_target`), followed the immediately
+next slot both times (`both_next`) or changed the chosen word (`changed_word`).
+There is no next slot after the final card. Never wrap to the first card.
+
+```sh
+python experiments/EXP-008-listener-calibration/order_probe.py --offline --results ../exp008-replication/results.json --output-dir ../exp008-replication
+```
+
+The probe saves the reversed trials and scores in `order.json` and records the
+SHA-256 of its exact input file. That digest can differ with line endings.

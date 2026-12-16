@@ -1,8 +1,11 @@
 """Tests for EXP-008 using local fixtures only."""
 
 import importlib.util
+import itertools
 import json
+import math
 import unittest
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "EXP-008-listener-calibration"
@@ -12,6 +15,9 @@ if HAS_NUMPY:
     spec = importlib.util.spec_from_file_location("calibration", HERE / "run.py")
     study = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(study)
+    probe_spec = importlib.util.spec_from_file_location("order_probe", HERE / "order_probe.py")
+    probe = importlib.util.module_from_spec(probe_spec)
+    probe_spec.loader.exec_module(probe)
     try:
         from tests.test_dictionary import word_engine
     except ImportError:
@@ -59,6 +65,43 @@ class CalibrationTests(unittest.TestCase):
         self.assertEqual(study.diagnose(rows)["by_position"], [3, 0, 0])
         self.assertEqual(study.diagnose(rows, "blank")["order_changes"], 0)
 
+    def test_swap_pairs_hold_target_and_position_fixed(self):
+        def row(cards, slot, answer):
+            return {"cards": list(cards), "target": slot, "channels": {
+                "text": {"p": [int(index == answer) for index in range(3)]},
+            }}
+
+        before = [row("abc", 0, 1), row("abc", 1, 2), row("abc", 2, 2)]
+        after = [row("bac", 2, 2), row("cba", 1, 0), row("acb", 0, 1)]
+        counts = probe.swap_scores(before, after, "text")
+        self.assertEqual([slot["both_next"] for slot in counts], [1, 0, None])
+        self.assertEqual([slot["changed_word"] for slot in counts], [1, 0, 0])
+        self.assertEqual([slot["both_target"] for slot in counts], [0, 0, 1])
+        with self.assertRaises(ValueError):
+            probe.swap_scores(before, before, "text")
+
+    def test_validation_can_fail_the_gate_but_cannot_choose_another_prompt(self):
+        def trials(correct):
+            rows = []
+            for target in range(3):
+                answer = target if correct else (target + 1) % 3
+                probabilities = [0.8 if index == answer else 0.1 for index in range(3)]
+                rows.append({"cards": ["sea", "fire", "sun"], "target": target, "channels": {
+                    "text": {"p": probabilities, "mass": 0.1}, "blank": {"p": [1 / 3] * 3, "mass": 0.1},
+                }})
+            return rows
+
+        calibration = {slug: {name: trials(name == "instruction") for name in PROTOCOL["listeners"]}
+                       for slug in PROTOCOL["models"]}
+        validation = {slug: {name: trials(name == "same") for name in PROTOCOL["listeners"]}
+                      for slug in PROTOCOL["models"]}
+        scores = study.summarize({"provenance": {"protocol": PROTOCOL}, "calibration": calibration,
+                                  "validation": validation, "replay": {}})
+        self.assertEqual(scores["selected"], "instruction")
+        self.assertFalse(scores["passed"])
+        for gate in scores["gates"].values():
+            self.assertEqual(gate, {"calibration": True, "validation": False})
+
     def test_real_tiny_listener_and_restricted_probabilities(self):
         engine = word_engine()
         labels = ["sea", "fire", "sun"]
@@ -92,3 +135,86 @@ class CalibrationTests(unittest.TestCase):
             self.assertEqual(delta["gained"] - delta["lost"], changed_hits - original_hits)
         with self.assertRaises(ValueError):
             study.paired_changes(old, list(reversed(new)), "residual")
+
+
+class EvidenceChecks:
+    def check_english(self, data, split, protocol):
+        expected = Counter()
+        for triple in itertools.combinations(protocol[split], 3):
+            for order in (triple, (*triple[1:], triple[0]), (triple[2], *triple[:2])):
+                expected.update((order, position) for position in range(3))
+        for slug in protocol["models"]:
+            prompts = data[split][slug]
+            self.assertEqual(set(prompts), set(protocol["listeners"]))
+            for name, rows in prompts.items():
+                self.assertEqual(Counter((tuple(row["cards"]), row["target"]) for row in rows), expected)
+                correct = [0, 0, 0]
+                for row in rows:
+                    for values in row["channels"].values():
+                        self.assertTrue(0 < values["mass"] <= 1)
+                        self.assertAlmostEqual(sum(values["p"]), 1)
+                    scores = row["channels"]["text"]["p"]
+                    correct[row["target"]] += scores.index(max(scores)) == row["target"]
+                aggregate = data["summary"][split][slug][name]
+                self.assertEqual(aggregate["correct"], sum(correct))
+                self.assertEqual(aggregate["by_position"], correct)
+
+    def check_pairs(self, data, schedule):
+        from neuralese.lab import packet
+
+        selected = data["summary"]["selected"]
+        for slug, model in data["replay"].items():
+            listeners = model["listeners"]
+            for messages in model["messages"].values():
+                for channel in ("residual", "expected", "random"):
+                    parsed = packet.load(messages[channel])
+                    self.assertEqual(parsed["fingerprint"], data["provenance"]["engines"][slug]["fingerprint"])
+                    self.assertNotIn("note", parsed)
+            for name in ("original", selected):
+                rows = listeners[name]
+                self.assertEqual([{key: row[key] for key in ("trace_id", "cards", "target")} for row in rows], schedule)
+                for offset in range(0, len(rows), 3):
+                    group = rows[offset:offset + 3]
+                    written = {row["target"]: row["channels"]["text"]["p"] for row in group}
+                    for row in group:
+                        for key in ("residual", "expected", "random"):
+                            channel = row["channels"][key]
+                            for position, english in written.items():
+                                expected = sum(left * math.log2(left / right) for left, right in zip(channel["p"], english))
+                                self.assertAlmostEqual(expected, channel["kl_bits"][position], places=9)
+            for key in ("text", "blank", "residual", "expected", "random"):
+                outcomes = []
+                for before, after in zip(listeners["original"], listeners[selected], strict=True):
+                    old, new = before["channels"][key], after["channels"][key]
+                    self.assertEqual(old.get("reads"), new.get("reads"))
+                    outcomes.append(tuple(row["p"].index(max(row["p"])) == before["target"] for row in (old, new)))
+                counts = Counter(outcomes)
+                self.assertEqual(data["summary"]["replay"][slug]["paired"][key], {
+                    "gained": counts[False, True], "lost": counts[True, False],
+                })
+
+
+@unittest.skipUnless(HAS_NUMPY, "numpy is not installed")
+class EndToEndTests(EvidenceChecks, unittest.TestCase):
+    def test_runner_and_report_on_tiny_models(self):
+        from unittest.mock import patch
+
+        pin = {"model": "tiny", "revision": None, "fingerprint": "0" * 64}
+        protocol = {**PROTOCOL, "models": {"first": pin, "second": pin},
+                    "reference_contexts": ["the word", "she said the"],
+                    "calibration": ["sun", "sea", "fire"], "validation": ["wet", "hot", "water"],
+                    "listeners": {"original": "the {{}} is", "same": "she said the {{}} was",
+                                  "instruction": "the word {{}} and the", "examples": "she said {{}} is",
+                                  "no_list": "the {{}} and"}}
+        original = {"labels": ["blue", "cold", "big"], "speaker_prefix": "she said",
+                    "speaker_suffix": ". the word is", "placeholder": " x", "layer": 1, "seed": 7,
+                    "dtype": "float16", "listener": protocol["listeners"]["original"]}
+        schedule = [{"cards": original["labels"], "target": target, "trace_id": str(target)} for target in (2, 1, 0)]
+        with patch.object(study, "load_engine", side_effect=lambda *args, **kwargs: word_engine()), \
+                patch.object(study, "version", return_value="fixture"):
+            data = study.run(protocol, original, schedule, True)
+        self.check_english(data, "calibration", protocol)
+        self.check_english(data, "validation", protocol)
+        self.check_pairs(data, schedule)
+        self.assertEqual(study.summarize(json.loads(json.dumps(data, allow_nan=False))), data["summary"])
+        self.assertIn("Joint calibration and validation gates", study.report(data))
