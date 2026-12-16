@@ -15,6 +15,7 @@ import tempfile
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import urlsplit
 
 from neuralese.analysis import InvalidMessage, parse_json
@@ -172,6 +173,24 @@ class BuildTests(unittest.TestCase):
             self.assertTrue((self.out / "examples" / name).is_file(), name)
         for image in ("neuralese-lab-talk.png", "neuralese-lab-communicate.png", "neuralese-lab-fetch.png"):
             self.assertTrue((self.out / "assets" / "screenshots" / image).is_file(), image)
+
+    def test_listener_comparison_excludes_raw_trials_and_packets(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "test.json"
+            protocol = {"models": {"test": {"model": "fixture"}}}
+            scores = {"selected": "instruction", "passed": False}
+            source.write_text(json.dumps({"provenance": {"protocol": protocol}, "summary": scores,
+                                          "replay": {"test": {"messages": ["synthetic"]}}}), encoding="utf-8")
+            with patch.object(self.build, "CALIBRATION", source):
+                site = self.build.build(Path(directory) / "preview")
+            self.assertEqual(site["listener_calibration"], {"summary": scores, "protocol": protocol})
+            probe = {"test": {"original": {"scores": {"text": []}, "reversed": ["fixture"],
+                                            "full_vocabulary": {"scores": {"correct": 0}, "trials": ["fixture"]}}}}
+            source.with_name("order.json").write_text(json.dumps({"models": probe}), encoding="utf-8")
+            with patch.object(self.build, "CALIBRATION", source):
+                site = self.build.build(Path(directory) / "preview")
+            self.assertEqual(site["listener_calibration"]["order"]["test"]["original"],
+                             {"text": [], "vocabulary": {"correct": 0}})
 
     def test_findings_and_problems_come_from_their_indexes(self):
         def rows(path, prefix):

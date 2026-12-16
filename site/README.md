@@ -48,6 +48,10 @@ Data flows in one direction:
   trial probabilities and messages. The message download wraps the unchanged text or
   `NL1:` packet in a trace-labelled JSON envelope without the answer key. The blank
   control has nothing to download. No model runs in the browser.
+- **Listener comparison** (`#listener-calibration`) uses only the prompt protocol and
+  summary extracted from the [EXP-008](../experiments/EXP-008-listener-calibration/README.md)
+  run by `build.py`. The page keeps calibration and validation separate, with links to
+  the full report and raw trials. Those trial arrays are not in the home page manifest.
 - **Links** to files point at the exact commit the site was built from.
 
 ## Rules

@@ -142,8 +142,18 @@ table.data th, table.data td { padding: 3px 8px; border-bottom: 1px solid #26324
 #card-scores td:first-child { white-space: normal; }
 #card-reader-totals .findings :is(td, th) { white-space: normal; overflow-wrap: anywhere; }
 #card-reader-totals .findings { table-layout: fixed; }
+#listener-calibration :is(.tag, th, dt) { letter-spacing: 0; }
+#listener-calibration .findings td:first-child { white-space: normal; font-family: inherit; }
+#listener-calibration .findings td { font-variant-numeric: tabular-nums; }
+#listener-calibration .findings td:not(:first-child) { font-family: var(--mono); }
+#listener-calibration .inline { flex-wrap: wrap; max-width: 100%; }
+#listener-calibration select { max-width: 100%; }
+#listener-prompts { margin-top: 16px; }
+#listener-prompts pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 720px) {
   #hidden-card { scroll-margin-top: 112px; }
+  #listener-calibration { scroll-margin-top: 112px; }
+  #listener-calibration .findings :is(th, td) { font-size: 0.8rem; padding: 8px 3px; text-transform: none; }
   .card-controls, .replay-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
   #hidden-card .findings :is(th, td), #card-reads :is(th, td) { padding: 6px 4px; font-size: 0.8rem; }
 }

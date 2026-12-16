@@ -25,6 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 SCREENSHOTS = ROOT / "docs" / "assets"
+CALIBRATION = ROOT / "experiments" / "EXP-008-listener-calibration" / "results.json"
 MARKER = ".neuralese-site"
 SKIP = ("build.py", "README.md", "__pycache__")
 DATA = {
@@ -151,6 +152,17 @@ def build(out):
             shutil.copy2(source, target)
             manifest[key].append(f"data/{relative}")
     site = {"build": provenance(), "findings": findings(), "problems": problems(), "data": manifest}
+    if CALIBRATION.is_file():
+        results = json.loads(CALIBRATION.read_bytes())
+        site["listener_calibration"] = {"protocol": results["provenance"]["protocol"], "summary": results["summary"]}
+        order_path = CALIBRATION.with_name("order.json")
+        if order_path.is_file():
+            probe = json.loads(order_path.read_bytes())
+            site["listener_calibration"]["order"] = {
+                model: {name: {**entry["scores"], "vocabulary": entry["full_vocabulary"]["scores"]}
+                    for name, entry in prompts.items()}
+                for model, prompts in probe["models"].items()
+            }
     (out / "data" / "site.json").write_text(json.dumps(site, indent=1, ensure_ascii=False) + "\n",
                                             encoding="utf-8")
     return site

@@ -187,9 +187,12 @@
       $('card-scores').append(el('tr', {}, [cell(label), cell(`${row.correct}/${summary.trials}`), cell(row.mean_bytes.toFixed(2))]));
     }
     channel.value = 'residual';
+    const withNext = trials.filter(trial => trial.target + 1 < trial.cards.length);
+    const followed = withNext.filter(trial => pick(trial.channels.text) === trial.target + 1);
     $('card-limit').textContent = `Chance: ${summary.trials / trials[0].cards.length}/${summary.trials}. ` +
       `${labels.length} labels recur across ${summary.scenes} scenes. Trials are not independent. ` +
-      'Literal English scored below chance on this prompt. A reader can recover a label even when the listener misses it.';
+      `With literal English, the listener chose the card immediately after the target in ${followed.length} ` +
+      `of ${withNext.length} trials where a next card existed. This pattern was noticed after the run.`;
     $('card-source').replaceChildren('Measured, one run. ', link('experiments/EXP-007-hidden-card/README.md', 'Protocol'),
       ' / ', link('findings/F-016-reading-is-not-listening.md', 'F-016'), ' / ',
       el('a', { text: 'Raw trials (JSON)', attrs: { href: path } }));
@@ -273,6 +276,70 @@
     $('card-replay').hidden = false;
   }
 
+  function renderCalibration({ protocol, summary, order }) {
+    const model = $('listener-model'), split = $('listener-split');
+    const { selected, passed } = summary;
+    const prompts = { original: 'Original', same: 'Add "same"', instruction: 'Direct instruction',
+      examples: 'Copy examples', no_list: 'No card list' };
+    const channels = { text: 'English', expected: 'Expected embedding', residual: 'Residual',
+      random: 'Random vector', blank: 'Blank' };
+    const cells = values => el('tr', {}, values.map(value => el('td', { text: value })));
+    const hits = score => `${score.correct}/${score.trials}`;
+    for (const [slug, pin] of Object.entries(protocol.models)) {
+      model.append(el('option', { text: shortName(pin.model), attrs: { value: slug } }));
+    }
+    $('listener-intro').textContent = `Selected on separate English labels: ${prompts[selected]}. ` +
+      (passed ? 'Both models passed the calibration and fresh-label checks.' :
+        'At least one English check failed. The replay is exploratory.') +
+      ' Scores measure choice among the displayed words, not free-form answers.';
+    $('listener-prompts').replaceChildren(...['original', selected].map(name => el('div', {}, [
+      el('h4', { text: prompts[name] }), el('pre', { className: 'command', text: protocol.listeners[name] }),
+    ])));
+    function update() {
+      const replay = summary.replay[model.value], original = replay.listeners.original.channels;
+      const changed = replay.listeners[selected].channels, control = summary[split.value][model.value];
+      $('listener-result').replaceChildren(v.statList([
+        ['Original English', hits(original.text)], ['Selected English', hits(changed.text)],
+        ['Original residual', hits(original.residual)], ['Selected residual', hits(changed.residual)],
+      ]));
+      $('listener-pairs').replaceChildren(...Object.entries(channels).map(([key, label]) => {
+        const { gained, lost } = replay.paired[key];
+        return cells([label, hits(original[key]), hits(changed[key]), `${gained} / ${lost}`]);
+      }));
+      const gate = summary.gates[model.value][split.value];
+      $('listener-words').textContent = `${protocol[split.value].join(', ')}. Selected prompt: ${gate ? 'pass' : 'fail'}.`;
+      $('listener-controls').replaceChildren(...Object.entries(control).map(([key, score]) =>
+        cells([prompts[key], hits(score), score.by_position.join(' / '), `${score.order_changes}/${score.scene_targets}`])));
+      $('listener-positions').textContent = `Each slot was the target in ${control.original.position_trials[0]} trials. ` +
+        'Order switches count cases where rotating the same cards changed the chosen word for the same target.';
+      if (order) {
+        const vocabulary = order[model.value][selected].vocabulary;
+        $('listener-vocabulary').textContent = `Exploratory check on fresh validation labels: the selected English prompt ` +
+          `ranked the target first among the cards in ${vocabulary.restricted_correct}/${vocabulary.trials} trials. ` +
+          `Across the full vocabulary, the exact target token ranked first in ${hits(vocabulary)}.`;
+        $('listener-vocabulary').hidden = false;
+        const rows = [];
+        for (const name of ['original', selected]) {
+          for (const key of ['text', 'blank']) {
+            const next = order[model.value][name][key].filter(slot => slot.both_next !== null);
+            rows.push(cells([prompts[name], channels[key], ...next.map(slot => `${slot.both_next}/${slot.pairs}`)]));
+          }
+        }
+        $('listener-swaps').replaceChildren(...rows);
+        $('listener-order').hidden = false;
+      }
+    }
+    model.onchange = split.onchange = update;
+    update();
+    $('listener-source').replaceChildren('Measured: ', link('findings/F-017-listener-prompt.md', 'F-017'),
+      ' / ', link('experiments/EXP-008-listener-calibration/README.md', 'Protocol'),
+      ' / ', link('experiments/EXP-008-listener-calibration/results.md', 'Full report'),
+      ' / ', link('experiments/EXP-008-listener-calibration/results.json', 'Raw trials'));
+    if (order) $('listener-source').append(' / ', link('experiments/EXP-008-listener-calibration/order.json', 'Swap trials'));
+    $('listener-link').hidden = false;
+    $('listener-calibration').hidden = false;
+  }
+
   async function main() {
     const status = $('home-status');
     const tasks = [renderDemo()];
@@ -281,6 +348,7 @@
       renderBuild(site.build);
       renderFindings(site.findings);
       renderProblems(site.problems);
+      if (site.listener_calibration) renderCalibration(site.listener_calibration);
       tasks.push(Promise.all(site.data.atlas.map(loadJson)).then(docs => renderAtlas(docs, site.data.atlas)));
       const linear = site.data.linear_readouts[0];
       tasks.push(loadJson(linear).then(data => renderBand(data, linear)));
