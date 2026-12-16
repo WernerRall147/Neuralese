@@ -1,0 +1,13 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "fingerprint": "d70cff434dcc5e48fc7c8d9bddb7a22e27863f46cc0bae8cab38b9f6361ee759",
+  "labels": ["book", "bread", "car", "coffee", "computer", "flower", "garden", "moon", "mountain", "ocean", "train", "tree"],
+  "speaker_prefix": "The hidden card reads",
+  "speaker_suffix": ".\nThe hidden card reads",
+  "listener": "Cards: {cards}.\nThe hidden card reads {{}}.\nThe hidden card reads",
+  "placeholder": " x",
+  "layer": 8,
+  "dtype": "float16",
+  "seed": 714
+}
