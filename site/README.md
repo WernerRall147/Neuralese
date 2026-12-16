@@ -24,7 +24,7 @@ checked by the tests workflow, which also builds the site.
 
 | Path | What it does |
 |---|---|
-| `index.html`, `assets/js/home.js` | Home page: screenshots, a live example, findings, the atlas and EXP-005 charts, open problems |
+| `index.html`, `assets/js/home.js` | Home page: screenshots, a live example, the EXP-007 hidden-card replay, findings, atlas and EXP-005 charts, open problems |
 | `playground.html`, `assets/js/playground.js` | Paste and see: examples, paste or upload JSON, or call an API from the browser |
 | `dictionary.html`, `assets/js/dictionary.js` | The Neuralese Dictionary: every entry with its evidence and packet, searchable, and EXP-006's depth charts |
 | `assets/js/neuralese.js` | The core, with no DOM: a strict JSON parser, transcript analysis and request building, ported from the Python package |
@@ -44,6 +44,10 @@ Data flows in one direction:
   [EXP-006](../experiments/EXP-006-dictionary/README.md).
 - **Dictionary entries** come from every `dictionary/*.json` file. A new word added with
   `neuralese-lab dictionary add` appears on the next build.
+- **Hidden-card replay** (`#hidden-card`) reads the committed [EXP-007](../experiments/EXP-007-hidden-card/README.md)
+  trial probabilities and messages. The message download wraps the unchanged text or
+  `NL1:` packet in a trace-labelled JSON envelope without the answer key. The blank
+  control has nothing to download. No model runs in the browser.
 - **Links** to files point at the exact commit the site was built from.
 
 ## Rules

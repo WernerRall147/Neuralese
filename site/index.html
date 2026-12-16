@@ -27,6 +27,7 @@
     <a class="brand" href="./"><img src="assets/favicon.svg" alt="" width="28" height="28">Neuralese</a>
     <nav aria-label="Main">
       <a href="#findings">Findings</a>
+      <a href="#hidden-card">Hidden card</a>
       <a href="#atlas">Atlas</a>
       <a href="dictionary.html">Dictionary</a>
       <a href="playground.html">Paste &amp; see</a>
@@ -96,6 +97,67 @@
         see what the model almost said instead.</p>
       <div id="demo" class="card"><p class="note">Loading the example…</p></div>
       <p><a href="playground.html">Paste your own response, upload a file from the toolkit, or call an API from your browser →</a></p>
+    </section>
+
+    <section id="hidden-card" aria-labelledby="card-title">
+      <p class="tag">EXP-007 / Recorded trials</p>
+      <h2 id="card-title">Can the listener pick the hidden card?</h2>
+      <p id="card-intro" class="lead" role="status">Loading the measured trials...</p>
+      <div id="card-replay" hidden>
+        <div class="card-controls">
+          <label>Message channel<select id="card-channel"></select></label>
+          <label>Listener outcome
+            <select id="card-filter">
+              <option value="all">All trials</option>
+              <option value="hit">Correct choices</option>
+              <option value="miss">Missed targets</option>
+            </select>
+          </label>
+          <label>Trial <output id="card-count" for="card-number"></output>
+            <input id="card-number" type="range" min="1" step="1" value="1" aria-label="Trial number">
+          </label>
+        </div>
+        <div id="card-trial">
+          <div id="card-summary" aria-live="polite"></div>
+          <div class="replay-grid">
+            <div>
+              <h3>Listener probabilities</h3>
+              <table class="choice-table" aria-label="Listener probabilities over the visible cards">
+                <tbody id="card-choices"></tbody>
+              </table>
+            </div>
+            <div>
+              <h3 id="card-reader-heading">Observer guesses</h3>
+              <table class="data" aria-labelledby="card-reader-heading" id="card-reads"></table>
+            </div>
+          </div>
+          <details id="card-wire">
+            <summary id="card-wire-title">Message</summary>
+            <pre id="card-payload" class="packet"></pre>
+            <a id="card-download" download>Download message envelope (JSON)</a>
+          </details>
+        </div>
+        <p id="card-distance" class="note"></p>
+        <details id="card-reader-totals">
+          <summary id="card-reader-label">Observer results</summary>
+          <div class="table-wrap">
+            <table class="findings" aria-labelledby="card-reader-label">
+              <thead><tr><th scope="col">Reader</th><th scope="col">Correct</th><th scope="col">Listener only</th><th scope="col">Mean KL</th></tr></thead>
+              <tbody id="card-reader-scores"></tbody>
+            </table>
+          </div>
+          <p id="card-baselines" class="note"></p>
+        </details>
+        <h3>Listener across all trials</h3>
+        <div class="table-wrap">
+          <table class="findings" aria-label="Listener results by channel">
+            <thead><tr><th scope="col">Channel</th><th scope="col">Correct</th><th scope="col">Mean bytes</th></tr></thead>
+            <tbody id="card-scores"></tbody>
+          </table>
+        </div>
+        <p id="card-limit" class="note"></p>
+        <p id="card-source" class="source"></p>
+      </div>
     </section>
 
     <section id="findings" aria-labelledby="findings-title">

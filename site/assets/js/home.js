@@ -164,6 +164,115 @@
     );
   }
 
+  function renderHiddenCard(data, path) {
+    const { summary, trials, messages, provenance } = data;
+    const { layer, labels } = provenance.protocol;
+    const channels = { text: 'English label', expected: 'Expected embedding', residual: `Layer ${layer} residual`,
+      random: 'Random vector', blank: 'No message' };
+    const readers = { nearest: 'Input embedding', lens: 'Logit lens', dictionary: 'Dictionary' };
+    const channel = $('card-channel'), filter = $('card-filter'), number = $('card-number');
+    const totals = summary.channels;
+    const pick = row => row.p.indexOf(Math.max(...row.p));
+    const header = text => el('th', { text, attrs: { scope: 'col' } });
+    const cell = text => el('td', { text });
+    let selected = trials[0], visible = trials;
+
+    $('card-intro').textContent = `Two roles share ${shortName(provenance.engine.model)} weights. ` +
+      `The sender sees a label. The listener gets a message and chooses among ${trials[0].cards.length} cards. ` +
+      `With the layer-${layer} vector, the dictionary reader identified ${totals.residual.readers.dictionary.correct} ` +
+      `of ${summary.trials} targets. The listener chose ${totals.residual.correct}.`;
+    for (const [name, label] of Object.entries(channels)) {
+      channel.append(el('option', { text: label, attrs: { value: name } }));
+      const row = totals[name];
+      $('card-scores').append(el('tr', {}, [cell(label), cell(`${row.correct}/${summary.trials}`), cell(row.mean_bytes.toFixed(2))]));
+    }
+    channel.value = 'residual';
+    $('card-limit').textContent = `Chance: ${summary.trials / trials[0].cards.length}/${summary.trials}. ` +
+      `${labels.length} labels recur across ${summary.scenes} scenes. Trials are not independent. ` +
+      'Literal English scored below chance on this prompt. A reader can recover a label even when the listener misses it.';
+    $('card-source').replaceChildren('Measured, one run. ', link('experiments/EXP-007-hidden-card/README.md', 'Protocol'),
+      ' / ', link('findings/F-016-reading-is-not-listening.md', 'F-016'), ' / ',
+      el('a', { text: 'Raw trials (JSON)', attrs: { href: path } }));
+
+    function renderTrial() {
+      selected = visible[number.valueAsNumber - 1];
+      $('card-count').textContent = `${number.value} of ${visible.length}`;
+      const { cards, target, trace_id: trace } = selected;
+      const name = channel.value, row = selected.channels[name], chosen = pick(row);
+      const payload = messages[cards[target]][name];
+      $('card-summary').replaceChildren(v.statList([
+        ['Target', cards[target]], ['Listener', cards[chosen]], ['Outcome', chosen === target ? 'Correct' : 'Missed'],
+        ['Message bytes', new TextEncoder().encode(payload).length], ['Trace', trace],
+      ]));
+      $('card-choices').replaceChildren(...cards.map((word, index) => {
+        const bar = el('span', { className: 'bar' });
+        bar.style.width = v.pct(row.p[index], 4);
+        return el('tr', { className: chosen === index ? 'chosen' : '' }, [
+          el('th', { text: word, attrs: { scope: 'row' } }),
+          el('td', {}, [el('span', { className: 'track', attrs: { 'aria-hidden': true } }, [bar])]),
+          cell(v.pct(row.p[index], 1)),
+        ]);
+      }));
+      $('card-reader-heading').textContent = row.reads ? 'Observer guesses' : 'Same trial, other channels';
+      const columns = row.reads ? ['Reader', 'Label', 'KL bits'] : ['Channel', 'Choice'];
+      const rows = row.reads ? Object.entries(readers).map(([method, label]) => {
+        const guess = row.reads[method];
+        return [label, cards[guess], row.kl_bits[guess].toFixed(4)];
+      }) : Object.entries(channels).filter(([key]) => key !== name).map(([key, label]) =>
+        [label, cards[pick(selected.channels[key])]]);
+      $('card-reads').replaceChildren(el('thead', {}, [el('tr', {}, columns.map(header))]),
+        el('tbody', {}, rows.map(values => el('tr', {}, values.map(cell)))));
+      $('card-wire').hidden = !payload;
+      $('card-wire-title').textContent = row.reads ? 'Transmitted packet' : 'Transmitted text';
+      $('card-payload').textContent = payload;
+      const download = $('card-download');
+      if (download.href) URL.revokeObjectURL(download.href);
+      if (payload) {
+        const envelope = { sender: 'EXP-007 sender', receiver: 'EXP-007 listener', trace_id: trace,
+          payload_type: row.reads ? 'neuralese_packet' : 'text', payload };
+        download.href = URL.createObjectURL(new Blob([core.stringify(envelope, 2)], { type: 'application/json' }));
+        download.download = `${trace}-${name}.json`;
+      } else {
+        download.removeAttribute('href');
+      }
+    }
+
+    function showReaderTotals() {
+      const totals = summary.channels[channel.value];
+      $('card-reader-totals').hidden = $('card-distance').hidden = !totals.readers;
+      if (!totals.readers) return;
+      $('card-distance').textContent = 'KL measures how much the listener probabilities change when the guessed English label ' +
+        'replaces the vector. Lower means closer behaviour, even when the choice is wrong.';
+      $('card-reader-label').textContent = `${channels[channel.value]}: observer results over all ${summary.trials} trials`;
+      $('card-reader-scores').replaceChildren(...Object.entries(readers).map(([key, label]) => {
+        const score = totals.readers[key];
+        return el('tr', {}, [cell(label), cell(`${score.correct}/${summary.trials}`),
+          cell(score.listener_only), cell(score.kl_bits.toFixed(4))]);
+      }));
+      $('card-baselines').textContent = `Mean KL with the true label: ${totals.oracle_kl.toFixed(4)} bits. ` +
+        `With a uniformly random label: ${totals.uniform_kl.toFixed(4)} bits. ` +
+        'Listener only counts correct choices missed by the reader.';
+    }
+
+    function selectTrials() {
+      showReaderTotals();
+      visible = trials.filter(trial => filter.value === 'all' ||
+        (pick(trial.channels[channel.value]) === trial.target) === (filter.value === 'hit'));
+      number.disabled = $('card-trial').hidden = visible.length === 0;
+      if (!visible.length) {
+        $('card-count').textContent = 'No matching trials';
+        return;
+      }
+      number.max = String(visible.length);
+      number.value = String(Math.max(0, visible.indexOf(selected)) + 1);
+      renderTrial();
+    }
+    filter.onchange = channel.onchange = selectTrials;
+    number.oninput = renderTrial;
+    selectTrials();
+    $('card-replay').hidden = false;
+  }
+
   async function main() {
     const status = $('home-status');
     const tasks = [renderDemo()];
@@ -175,6 +284,10 @@
       tasks.push(Promise.all(site.data.atlas.map(loadJson)).then(docs => renderAtlas(docs, site.data.atlas)));
       const linear = site.data.linear_readouts[0];
       tasks.push(loadJson(linear).then(data => renderBand(data, linear)));
+      const replay = site.data.hidden_card[0];
+      tasks.push(loadJson(replay).then(data => renderHiddenCard(data, replay)).catch(error => {
+        $('card-intro').textContent = `The recorded trials could not be loaded: ${error.message}`;
+      }));
     } catch (error) {
       tasks.push(Promise.reject(error));
     }

@@ -77,6 +77,15 @@ measured, 2 means independently reproduced.
 | [F-015](findings/F-015-word-vectors-stop-working-in-the-band.md) | Word vectors stop working in the illegible band. Read by behaviour, they are named 100% through layer 16, 40% at layer 20 and 0% from layer 24; verbalization fails one step earlier | 1 |
 | [F-016](findings/F-016-reading-is-not-listening.md) | In a three-card task, the dictionary reader identified 660/660 layer-8 targets. The listener chose 242/660 with the packet, 118/660 with literal text and 220/660 with no message | 1 |
 
+### The hidden card
+
+In [EXP-007](experiments/EXP-007-hidden-card/README.md) a sender sees a single label,
+and a listener sharing its weights must choose among three cards. The dictionary
+reader can name the target even when the listener picks the wrong card. Each of
+12 labels is reused in 55 scenes. This is a closed-choice test, not unrestricted
+translation. [Replay the trials](https://wernerrall147.github.io/Neuralese/#hidden-card)
+to compare the recorded channels and download each transmitted message.
+
 ### The model reads its own neuralese better than we can, up to a point
 
 We took 52 words from six sentences, captured their hidden states at each layer of

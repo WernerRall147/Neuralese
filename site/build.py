@@ -32,6 +32,7 @@ DATA = {
     "linear_readouts": "experiments/EXP-005-linear-readouts/results.json",
     "dictionary": "dictionary/*.json",
     "dictionary_experiment": "experiments/EXP-006-dictionary/results.json",
+    "hidden_card": "experiments/EXP-007-hidden-card/results.json",
 }
 DEFAULT_REPOSITORY = "WernerRall147/Neuralese"
 REPOSITORY = re.compile(r"^[A-Za-z0-9][\w.-]*/[\w.-]+$")

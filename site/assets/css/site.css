@@ -121,6 +121,33 @@ table { border-collapse: collapse; width: 100%; }
 table.data { font-size: 0.85rem; margin-top: 8px; }
 table.data th, table.data td { padding: 3px 8px; border-bottom: 1px solid #26324a; text-align: left; font-family: var(--mono); }
 
+#hidden-card .tag { letter-spacing: 0; }
+.card-controls, .replay-grid { display: grid; gap: 12px 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.card-controls { grid-template-columns: 1fr 1fr 1.4fr; align-items: end; }
+.card-controls select, .card-controls input { display: block; margin-top: 6px; min-width: 0; }
+.card-controls input { height: 42px; padding: 0; accent-color: var(--mint); cursor: pointer; }
+#card-count { font-variant-numeric: tabular-nums; }
+#card-trial { border-block: 1px solid var(--line); margin-top: 12px; padding: 12px 0 20px; }
+#card-summary .stats { gap: 12px 32px; }
+.choice-table { table-layout: fixed; font-size: 0.9rem; font-family: var(--mono); }
+.choice-table th { text-align: left; width: 9ch; font-weight: 500; }
+.choice-table td { padding: 6px; }
+.choice-table td:last-child { width: 8ch; text-align: right; }
+.choice-table .track { display: block; height: 12px; background: var(--panel-2); }
+.choice-table .bar { display: block; height: 100%; background: var(--blue); }
+.choice-table .chosen th { color: var(--mint); }
+.choice-table .chosen .bar { background: var(--mint); }
+#card-reads th, #card-reads td { overflow-wrap: anywhere; }
+#card-reads td:last-child, #card-reads th:last-child { text-align: right; }
+#card-scores td:first-child { white-space: normal; }
+#card-reader-totals .findings :is(td, th) { white-space: normal; overflow-wrap: anywhere; }
+#card-reader-totals .findings { table-layout: fixed; }
+@media (max-width: 720px) {
+  #hidden-card { scroll-margin-top: 112px; }
+  .card-controls, .replay-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  #hidden-card .findings :is(th, td), #card-reads :is(th, td) { padding: 6px 4px; font-size: 0.8rem; }
+}
+
 details { margin-top: 10px; }
 summary { cursor: pointer; color: var(--muted); }
 summary:hover { color: var(--text); }

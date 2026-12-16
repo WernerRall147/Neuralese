@@ -158,7 +158,10 @@ class BuildTests(unittest.TestCase):
 
     def test_scripts_find_their_data(self):
         data = self.site["data"]
-        self.assertEqual(sorted(data), ["atlas", "dictionary", "dictionary_experiment", "linear_readouts"])
+        self.assertEqual(sorted(data), ["atlas", "dictionary", "dictionary_experiment", "hidden_card", "linear_readouts"])
+        replay, = data["hidden_card"]
+        self.assertEqual((self.out / replay).read_bytes(),
+                         (ROOT / "experiments" / "EXP-007-hidden-card" / "results.json").read_bytes())
         for path in [*(p for paths in data.values() for p in paths), "data/site.json", "examples/index.json"]:
             self.assertTrue((self.out / path).is_file(), path)
         self.assertEqual(len(data["atlas"]), len(list((ROOT / "experiments" / "EXP-004-atlas").glob("*.json"))))
