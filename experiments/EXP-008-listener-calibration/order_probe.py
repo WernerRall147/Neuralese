@@ -22,6 +22,13 @@ def matrix(rows, channel):
     return counts
 
 
+def swap_order(cards, slot):
+    order = cards[:]
+    first, second = [index for index in range(3) if index != slot]
+    order[first], order[second] = order[second], order[first]
+    return order
+
+
 def swap_scores(original, reversed_rows, channel):
     partners = {(tuple(row["cards"]), row["target"]): row for row in reversed_rows}
     if len(partners) != len(reversed_rows) or len(partners) != len(original):
@@ -29,9 +36,7 @@ def swap_scores(original, reversed_rows, channel):
     counts = [{"pairs": 0, "both_target": 0, "both_next": 0, "changed_word": 0} for _ in range(3)]
     for row in original:
         slot = row["target"]
-        order = row["cards"][:]
-        first, second = [index for index in range(3) if index != slot]
-        order[first], order[second] = order[second], order[first]
+        order = swap_order(row["cards"], slot)
         partner = partners.pop((tuple(order), slot), None)
         if partner is None:
             raise ValueError("Missing matched distractor swap")
@@ -43,6 +48,22 @@ def swap_scores(original, reversed_rows, channel):
         outcome["changed_word"] += row["cards"][before] != order[after]
     counts[2]["both_next"] = None
     return counts
+
+
+def original_swaps(engine, previous):
+    """Use an uncached full prompt to cross-check the original English errors."""
+    source = previous["provenance"]["protocol"]
+    tokens = {word: study.behaviour.single_token(engine, word) for word in source["labels"]}
+    rows = []
+    for row in previous["trials"]:
+        slot = row["target"]
+        order = swap_order(row["cards"], slot)
+        prompt = source["listener"].format(cards=", ".join(order)).format(order[slot])
+        logits = engine.forward(engine.encode(prompt)).logits.astype(study.np.float64)
+        english = study.choices(study.log_softmax(logits)[[tokens[word] for word in order]])
+        rows.append({"trace_id": row["trace_id"], "cards": order, "target": slot, "channels": {"text": english}})
+    return {"trials": rows, "scores": swap_scores(previous["trials"], rows, "text"),
+            "swapped_matrix": matrix(rows, "text")}
 
 
 def main():
@@ -66,6 +87,9 @@ def main():
     started = time.monotonic()
     for slug, pin in protocol["models"].items():
         engine = study.load_pinned(pin, labels + [placeholder], args.offline)
+        if engine.fingerprint == previous["provenance"]["engine"]["fingerprint"]:
+            result["exp007_swaps"] = original_swaps(engine, previous)
+            print("Original English after swapping distractors:", result["exp007_swaps"]["scores"], flush=True)
         tokens = {word: study.behaviour.single_token(engine, word) for word in labels}
         result["models"][slug] = {}
         for name in ("original", selected):

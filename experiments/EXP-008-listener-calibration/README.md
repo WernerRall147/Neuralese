@@ -108,6 +108,12 @@ listener picked the target both times (`both_target`), followed the immediately
 next slot both times (`both_next`) or changed the chosen word (`changed_word`).
 There is no next slot after the final card. Never wrap to the first card.
 
+For the historical EXP-007 checkpoint only, also repeat the same swaps on each
+original English trial. This extra diagnostic was added after an interactive
+check of those swaps. It uses a direct uncached forward pass on the whole rendered
+prompt and stores the new probabilities, trace IDs and confusion matrix under
+`exp007_swaps`. Do not count this as a new validation set.
+
 ```sh
 python experiments/EXP-008-listener-calibration/order_probe.py --offline --results ../exp008-replication/results.json --output-dir ../exp008-replication
 ```
