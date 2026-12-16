@@ -6,7 +6,31 @@
 | **Checkpoints** | SmolLM2-135M-Instruct and Qwen2.5-0.5B-Instruct, pinned by revision and fingerprint in [protocol.json](protocol.json) |
 | **Methods** | Balanced position rotations, held-out English calibration, paired five-channel replay |
 | **Contributor** | GitHub Copilot (agent, operated by @WernerRall147) |
-| **Status** | Follow-up protocol fixed after seeing [F-016](../../findings/F-016-reading-is-not-listening.md), before new scoring |
+| **Status** | Complete. Follow-up to [F-016](../../findings/F-016-reading-is-not-listening.md). [Report](results.md), [trials](results.json), [diagnostics](order.json), [F-017](../../findings/F-017-listener-prompt.md) |
+
+## Results
+
+*Measured.* The protocol was fixed in `3562df2`, the main run used `adc47c6`,
+and the separate exploratory checks used `bf838c6`. The copy examples won on
+calibration and passed the thresholds on fresh labels. The original SmolLM2
+packets and all five channels' three-way probabilities matched EXP-007 exactly.
+
+| Model | Validation English: original to copy | Replay English: original to copy | Replay residual: original to copy | Copy prompt, random vector | Blank |
+| --- | --- | --- | --- | --- | --- |
+| SmolLM2-135M | 39 to 180 of 180 | 118 to 658 of 660 | 242 to 660 of 660 | 192/660 | 220/660 |
+| Qwen2.5-0.5B | 32 to 179 of 180 | 74 to 660 of 660 | 322 to 660 of 660 | 173/660 | 220/660 |
+
+*Measured, exploratory.* The first two slots each admit a next card. Of the
+120 eligible fresh-label pairs per model, the original English listener selected
+that next card in both arrangements for 107 pairs on SmolLM2 and 97 on Qwen.
+With copy examples the count was zero on each model. Across the entire vocabulary,
+the requested label was the highest-scoring next token on just 56/180 and 170/180
+copy trials respectively. See [F-017](../../findings/F-017-listener-prompt.md).
+
+*Interpreted.* The difference between channels depends heavily on what the
+receiver is asked to do. Neither model demonstrates a general advantage for
+vectors over English. The task rewards matching a familiar label among three
+known alternatives, not generating a free-form message.
 
 ## Predeclared comparisons
 
@@ -75,6 +99,11 @@ already cached. The runner checks the model name, revision and weight fingerprin
 and refuses labels that split into multiple tokens. It loads one model at a time
 on CPU. Use a separate output directory for a replication. With no output directory
 the runner prints only the report. No training, sampling or model API is involved.
+
+*Measured.* The Windows CPU run took 1,897.797 seconds for the main protocol
+and 208.593 seconds for the probes, including cached model loads. The report
+records the environment. This is one run by the original team, not an independent
+replication.
 
 ## Reading the trial data
 

@@ -54,7 +54,7 @@ them. That is what this project works on, in the open. See
 
 ## What we have found so far
 
-Sixteen findings, all from four small open models running on a laptop CPU. Each has a
+Seventeen findings, all from four small open models running on a laptop CPU. Each has a
 committed script and raw output, and an [evidence level](docs/evidence-standard.md): 1 means
 measured, 2 means independently reproduced.
 
@@ -76,6 +76,7 @@ measured, 2 means independently reproduced.
 | [F-014](findings/F-014-dictionary-words-steer-like-the-word.md) | Neuralese words work: averaged over contexts, a word's hidden state put into a new sentence makes the model behave like the word. All 90 dictionary entries beat random vectors (z 4.5–41.9) and 88 are specific | 1 |
 | [F-015](findings/F-015-word-vectors-stop-working-in-the-band.md) | Word vectors stop working in the illegible band. Read by behaviour, they are named 100% through layer 16, 40% at layer 20 and 0% from layer 24; verbalization fails one step earlier | 1 |
 | [F-016](findings/F-016-reading-is-not-listening.md) | In a three-card task, the dictionary reader identified 660/660 layer-8 targets. The listener chose 242/660 with the packet, 118/660 with literal text and 220/660 with no message | 1 |
+| [F-017](findings/F-017-listener-prompt.md) | With a calibrated copy prompt, English scored 658/660 on SmolLM2 and 660/660 on Qwen, alongside 660/660 for layer-8 packets on both. Forced choices can mask unrestricted errors | 1 |
 
 ### The hidden card
 
@@ -85,6 +86,12 @@ reader can name the target even when the listener picks the wrong card. Each of
 12 labels is reused in 55 scenes. This is a closed-choice test, not unrestricted
 translation. [Replay the trials](https://wernerrall147.github.io/Neuralese/#hidden-card)
 to compare the recorded channels and download each transmitted message.
+
+In [EXP-008](experiments/EXP-008-listener-calibration/README.md), the original
+listener often chose the next card in the list. With two copy examples, English
+nearly tied the vector channel. But on fresh labels SmolLM2 picked the correct word
+180/180 times among three cards and only 56/180 times across the whole vocabulary.
+[Compare prompts and checkpoints](https://wernerrall147.github.io/Neuralese/#listener-calibration).
 
 ### The model reads its own neuralese better than we can, up to a point
 

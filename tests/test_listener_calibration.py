@@ -271,10 +271,57 @@ class RecordedCalibrationTests(EvidenceChecks, unittest.TestCase):
         digest = hashlib.sha256(json.dumps(schedule, sort_keys=True).encode()).hexdigest()
         self.assertEqual(self.data["provenance"]["schedule_sha256"], digest)
         self.check_pairs(self.data, schedule)
+        baseline = self.data["replay"]["smollm2-135m"]
+        self.assertEqual(baseline["messages"], self.original["messages"])
+        for trial, archived in zip(baseline["listeners"]["original"], self.original["trials"], strict=True):
+            for name, channel in archived["channels"].items():
+                self.assertEqual(trial["channels"][name]["p"], channel["p"])
         for slug in PROTOCOL["models"]:
             scores = self.data["summary"]["replay"][slug]["listeners"]
             for result in scores.values():
                 self.assertEqual(result["channels"]["blank"]["correct"], result["scenes"])
+
+    def test_recorded_probe_has_the_same_words_and_swapped_distractors(self):
+        evidence = json.loads((HERE / "order.json").read_bytes())
+        original_bytes = (HERE / "results.json").read_text(encoding="utf-8").encode()
+        self.assertEqual(hashlib.sha256(original_bytes).hexdigest(), evidence["provenance"]["study_sha256"])
+        self.assertEqual(evidence["provenance"]["protocol"], PROTOCOL)
+        self.assertEqual(set(evidence["models"]), set(PROTOCOL["models"]))
+        for slug, prompts in evidence["models"].items():
+            self.assertEqual(set(prompts), {"original", self.data["summary"]["selected"]})
+            for name, result in prompts.items():
+                source = self.data["validation"][slug][name]
+                free = result["full_vocabulary"]
+                self.assertEqual(free["scores"]["trials"], len(source))
+                self.assertEqual(free["scores"]["correct"], sum(row["top_id"] == row["target_id"] for row in free["trials"]))
+                for cached, direct in zip(source, free["trials"], strict=True):
+                    self.assertEqual((cached["cards"], cached["target"]), (direct["cards"], direct["target"]))
+                    probs = cached["channels"]["text"]["p"]
+                    self.assertEqual(direct["restricted"], probs.index(max(probs)))
+                    if direct["top_id"] == direct["target_id"]:
+                        self.assertEqual(direct["top_token"], " " + direct["cards"][direct["target"]])
+                for channel in ("text", "blank"):
+                    self.check_swaps(source, result["reversed"], result["scores"][channel], channel)
+        historical = evidence["exp007_swaps"]
+        self.check_swaps(self.original["trials"], historical["trials"], historical["scores"], "text")
+
+    def check_swaps(self, source, reversed_rows, scores, channel):
+        def key(row):
+            slot = row["target"]
+            return frozenset(row["cards"]), row["cards"][slot], slot
+
+        partners = {key(row): row for row in reversed_rows}
+        self.assertEqual(len(partners), len(source))
+        following = [0, 0, None]
+        for row in source:
+            partner = partners.pop(key(row))
+            self.assertNotEqual(row["cards"], partner["cards"])
+            slot = row["target"]
+            if slot < 2:
+                probabilities = [trial["channels"][channel]["p"] for trial in (row, partner)]
+                following[slot] += all(values.index(max(values)) == slot + 1 for values in probabilities)
+        self.assertEqual(following, [counts["both_next"] for counts in scores])
+        self.assertEqual(sum(counts["pairs"] for counts in scores), len(source))
 
     @unittest.skipUnless(HAS_NUMPY, "numpy is not installed")
     def test_report_and_prompt_selection_are_reproducible(self):
