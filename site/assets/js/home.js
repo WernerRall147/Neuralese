@@ -285,6 +285,25 @@
       random: 'Random vector', blank: 'Blank' };
     const cells = values => el('tr', {}, values.map(value => el('td', { text: value })));
     const hits = score => `${score.correct}/${score.trials}`;
+    const baseline = summary.replay['smollm2-135m'].listeners;
+    const check = order?.['smollm2-135m']?.[selected];
+    if (check?.common_miss) {
+      const before = baseline.original.channels, after = baseline[selected].channels;
+      const { vocabulary, common_miss: miss } = check;
+      $('update-result').textContent = `On the same three-card trials, SmolLM2 went from ${hits(before.text)} ` +
+        `to ${hits(after.text)} correct with English after two copy examples. With a residual vector, ` +
+        `it went from ${hits(before.residual)} to ${hits(after.residual)}. Qwen2.5 also reached ` +
+        `${hits(summary.replay['qwen2.5-0.5b'].listeners[selected].channels.text)} with English.`;
+      $('update-token').replaceChildren(`On fresh labels, SmolLM2 picked the right card ${vocabulary.restricted_correct}/${vocabulary.trials} ` +
+        `times. Across the whole vocabulary, the target was its top token only ${hits(vocabulary)} times. ` +
+        `Its most common error was repeating the final example's answer, `,
+        el('code', { text: miss.token.trim() }), ` (${miss.count} trials). ` +
+        'This was an exploratory check, not an independent replication.');
+      $('update-links').replaceChildren(el('a', { text: 'Replay the original trials', attrs: { href: '#hidden-card' } }),
+        ' / ', el('a', { text: 'Compare the listeners', attrs: { href: '#listener-calibration' } }),
+        ' / ', link('findings/F-017-listener-prompt.md', 'Evidence and limitations'));
+      $('research-update').hidden = false;
+    }
     for (const [slug, pin] of Object.entries(protocol.models)) {
       model.append(el('option', { text: shortName(pin.model), attrs: { value: slug } }));
     }

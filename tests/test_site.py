@@ -184,13 +184,16 @@ class BuildTests(unittest.TestCase):
             with patch.object(self.build, "CALIBRATION", source):
                 site = self.build.build(Path(directory) / "preview")
             self.assertEqual(site["listener_calibration"], {"summary": scores, "protocol": protocol})
-            probe = {"test": {"original": {"scores": {"text": []}, "reversed": ["fixture"],
-                                            "full_vocabulary": {"scores": {"correct": 0}, "trials": ["fixture"]}}}}
+            trials = [{"top_id": 1, "target_id": 2, "top_token": " missed"},
+                      {"top_id": 3, "target_id": 3, "top_token": " correct"}]
+            probe = {"test": {"instruction": {"scores": {"text": []}, "reversed": ["fixture"],
+                                               "full_vocabulary": {"scores": {"correct": 1}, "trials": trials}}}}
             source.with_name("order.json").write_text(json.dumps({"models": probe}), encoding="utf-8")
             with patch.object(self.build, "CALIBRATION", source):
                 site = self.build.build(Path(directory) / "preview")
-            self.assertEqual(site["listener_calibration"]["order"]["test"]["original"],
-                             {"text": [], "vocabulary": {"correct": 0}})
+            self.assertEqual(site["listener_calibration"]["order"]["test"]["instruction"],
+                             {"text": [], "vocabulary": {"correct": 1},
+                              "common_miss": {"token": " missed", "count": 1}})
 
     def test_findings_and_problems_come_from_their_indexes(self):
         def rows(path, prefix):

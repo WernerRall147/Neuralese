@@ -14,6 +14,15 @@
 
 </div>
 
+**Research update | 16 December 2026**
+
+Changing the listener prompt nearly closed the gap between English and vectors in
+our three-card task. But when SmolLM2 could choose from its full vocabulary, its
+top token on 124 of 180 fresh-label trials was `blue`, the last demonstration answer.
+[Replay the original trials](https://wernerrall147.github.io/Neuralese/#hidden-card),
+[compare the two models](https://wernerrall147.github.io/Neuralese/#listener-calibration)
+or [read the evidence and limitations](findings/F-017-listener-prompt.md).
+
 ![Neuralese Lab talking to SmolLM2-135M: the reply coloured by confidence, above a layer-by-layer heatmap of what each layer would predict next](docs/assets/neuralese-lab-talk.png)
 
 <p align="center"><sub><b>Neuralese Lab</b> talking to SmolLM2-135M on a laptop CPU. Top: the reply, coloured by the model's confidence in each token; dashed outlines mark branch points where it was torn. Bottom: a layer transcript. Each row is a layer and each column a position, and each cell shows what the model would say next if it stopped there. Notice how " city" and " country" only emerge in the last layers.</sub></p>
@@ -43,8 +52,8 @@ which English sentence would leave a listener with the same beliefs
   text. Examples are [CIPHER](https://arxiv.org/abs/2310.06272),
   [activation communication](https://arxiv.org/abs/2501.14082),
   [Cache-to-Cache](https://arxiv.org/abs/2510.03215) and
-  [LatentMAS](https://arxiv.org/abs/2511.20639). It is faster and richer than text, and
-  unreadable to people.
+  [LatentMAS](https://arxiv.org/abs/2511.20639). Whether a vector channel helps depends
+  on the task, the receiver and how the messages are encoded.
 
 The [chain-of-thought monitorability position paper](https://arxiv.org/abs/2507.11473) warns
 that reasoning in latent space could remove one of our best windows into AI systems. If

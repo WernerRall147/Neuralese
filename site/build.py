@@ -19,6 +19,7 @@ import posixpath
 import re
 import shutil
 import subprocess
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -163,6 +164,15 @@ def build(out):
                     for name, entry in prompts.items()}
                 for model, prompts in probe["models"].items()
             }
+            selected = results["summary"]["selected"]
+            for model, prompts in probe["models"].items():
+                trials = prompts[selected]["full_vocabulary"]["trials"]
+                misses = Counter(row["top_token"] for row in trials if row["top_id"] != row["target_id"])
+                if misses:
+                    token, count = misses.most_common(1)[0]
+                    site["listener_calibration"]["order"][model][selected]["common_miss"] = {
+                        "token": token, "count": count,
+                    }
     (out / "data" / "site.json").write_text(json.dumps(site, indent=1, ensure_ascii=False) + "\n",
                                             encoding="utf-8")
     return site

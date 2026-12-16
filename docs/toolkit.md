@@ -35,6 +35,26 @@ Browsers only let a page call endpoints that allow it (CORS):
 API keys stay in the page's memory and go only to the endpoint you choose. The site itself
 has no server. See [`site/README.md`](../site/README.md) for how it is built.
 
+### Replay a recorded message
+
+The [hidden-card replay](https://wernerrall147.github.io/Neuralese/#hidden-card)
+uses committed measurements, with no API key or model download. Select a trial and
+switch between the English label, expected embedding, residual, random vector and
+blank. With **All trials** selected, the trace ID stays the same across channels.
+The listener's choice and the observers' guesses are different measurements.
+
+Expand **Transmitted packet** to download the message envelope. Its `payload` is
+the exact compact `NL1:` string; pass that field, not the entire envelope, to
+`neuralese-lab decode` with matching weights. The blank control has no message.
+The [trial format](../experiments/EXP-007-hidden-card/README.md#replay-format)
+explains how to look up the corresponding raw measurements.
+
+The [listener comparison](https://wernerrall147.github.io/Neuralese/#listener-calibration)
+shows what changed when the listener prompt changed. Switch checkpoints to compare
+the same task, not the same vectors. The replay uses 660 trials per channel. The
+exploratory check scores the same 180 fresh-label trials twice: once among the
+three cards and once against the entire vocabulary.
+
 ## Install
 
 ```sh

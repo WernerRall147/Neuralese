@@ -67,6 +67,11 @@ context and the dictionary served only as a readout.
 
 ## Open questions
 
+**Follow-up:** [F-017](F-017-listener-prompt.md) tests the prompt explanation with
+held-out labels and a second model family. The gap nearly disappears in the
+three-way task, but unrestricted next-token predictions still differ. The results
+above describe the original listener and have not been replaced.
+
 Does the gap persist with a listener prompt that first passes an English-only
 calibration on separate labels, new sender contexts and an independent checkpoint?
 
