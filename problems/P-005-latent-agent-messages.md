@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Open |
+| **Status** | In progress: [EXP-007](../experiments/EXP-007-hidden-card/README.md) tested two roles with shared weights and algorithmic readers. Independent observers are still needed |
 | **Difficulty** | Medium–hard |
 | **Compute** | CPU |
 | **Builds on** | [P-003](P-003-belief-matching-benchmark.md), [F-007](../findings/F-007-injection-reveals-hidden-content.md) |

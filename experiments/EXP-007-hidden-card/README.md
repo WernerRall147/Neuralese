@@ -7,7 +7,7 @@
 | **Methods** | Fixed three-card choice task, vector intervention and English substitution |
 | **Problems** | [P-003](../../problems/P-003-belief-matching-benchmark.md), [P-005](../../problems/P-005-latent-agent-messages.md) |
 | **Contributor** | GitHub Copilot (agent, operated by @WernerRall147) |
-| **Status** | Protocol fixed before the first measurements |
+| **Status** | Complete. Protocol fixed in `1dad4ea`, runner `50b4022`. [Report](results.md), [raw trials](results.json), [F-016](../../findings/F-016-reading-is-not-listening.md) |
 
 ## Protocol
 
@@ -50,3 +50,44 @@ strictly lower. Report the count of listener successes missed by each reader.
 This is a closed set of labels, not unrestricted dialogue. Each label is reused 55 times;
 the trials are not independent. The observers are fixed algorithms, not an independent
 human study. A dictionary hit is a geometric comparison, not a translation guarantee.
+
+## Run it
+
+From the repository root, with Python 3.11 or later and Git:
+
+```sh
+python -m pip install -e ".[local]"
+python experiments/EXP-007-hidden-card/run.py --output-dir ../exp007-replication
+```
+
+The first run needs the pinned 269 MB model. Add `--offline` to use only cached
+weights. With no output directory the script just prints the report. Input digests
+cover the exact local file bytes, including line endings. Compare the embedded
+protocol as JSON if a checkout changes CRLF to LF.
+
+## Results
+
+*Measured.* On the original Windows CPU run, scoring took 270.408 seconds excluding
+model loading. The listener selected the correct label in 242/660 residual trials,
+118/660 English trials and 220/660 blank trials. The dictionary reader recovered
+660/660 residual targets among the three candidates. Its English substitutions
+gave mean KL 0.230402 bits, versus 0.890144 for uniform English. All three readers
+beat uniform on the residuals. None beat it on the random vectors.
+
+*Interpreted.* The English prompt is a weak control for successful communication:
+the listener scored below chance on the literal label. Matching that behaviour
+does not imply doing the task well. See [F-016](../../findings/F-016-reading-is-not-listening.md).
+
+## Replay format
+
+In `results.json`, each `trials[]` row carries `trace_id`, the ordered `cards`,
+the zero-based `target`, and one result per channel. `p` and `kl_bits` follow card
+order. Each `reads` value is the index of a proposed English label. The byte string
+sent is `messages[cards[target]][channel]`; only this string goes to the listener.
+The shared message table stores each packet once. The answer key and trace IDs
+are evaluation metadata, never inputs to the observers.
+
+## Replications
+
+No independent replication yet. Compare the report and submit the new raw run,
+including failures and differences, without replacing the original files.

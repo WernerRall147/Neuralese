@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Open |
+| **Status** | In progress: [EXP-007](../experiments/EXP-007-hidden-card/README.md) tested three readers in 220 scenes. The English listener baseline needs calibration on held-out labels |
 | **Difficulty** | Research |
 | **Compute** | CPU |
 | **Builds on** | [Andreas et al. (2017)](https://aclanthology.org/P17-1022/), [F-007](../findings/F-007-injection-reveals-hidden-content.md) |

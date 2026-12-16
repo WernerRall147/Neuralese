@@ -2,6 +2,7 @@
 
 import importlib.util
 import itertools
+import json
 import math
 import unittest
 from pathlib import Path
@@ -18,6 +19,61 @@ if HAS_NUMPY:
         from tests.test_dictionary import word_engine
     except ImportError:
         from test_dictionary import word_engine
+
+
+class RecordedTrialsTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = json.loads((EXPERIMENT / "results.json").read_bytes())
+        cls.protocol = json.loads((EXPERIMENT / "protocol.json").read_bytes())
+
+    def test_messages_and_schedule(self):
+        self.assertEqual(self.data["provenance"]["protocol"], self.protocol)
+        self.assertEqual(set(self.data["messages"]), set(self.protocol["labels"]))
+        for word, messages in self.data["messages"].items():
+            self.assertEqual(messages["text"], word)
+            self.assertEqual(messages["blank"], "")
+            for channel in ("expected", "residual", "random"):
+                received = packet.load(messages[channel])
+                self.assertNotIn("note", received)
+                self.assertEqual(received["count"], 1)
+                for key in ("model", "fingerprint", "dtype"):
+                    self.assertEqual(received[key], self.protocol[key])
+                self.assertEqual(received["layer"], 0 if channel == "expected" else self.protocol["layer"])
+        trials = self.data["trials"]
+        expected = {(frozenset(cards), label) for cards in itertools.combinations(self.protocol["labels"], 3)
+                    for label in cards}
+        self.assertEqual(len({trial["trace_id"] for trial in trials}), len(expected))
+        self.assertEqual(len(trials), len(expected))
+        self.assertEqual({(frozenset(trial["cards"]), trial["cards"][trial["target"]]) for trial in trials},
+                         expected)
+
+    def test_recorded_listener_counts_and_substitution_scores(self):
+        trials = self.data["trials"]
+        for name, scores in self.data["summary"]["channels"].items():
+            hits = 0
+            for trial in trials:
+                probabilities = trial["channels"][name]["p"]
+                self.assertEqual(len(probabilities), 3)
+                self.assertAlmostEqual(sum(probabilities), 1)
+                hits += probabilities.index(max(probabilities)) == trial["target"]
+            self.assertEqual(scores["correct"], hits)
+        for start in range(0, len(trials), 3):
+            group = trials[start:start + 3]
+            for trial in group:
+                self.assertEqual(trial["cards"], group[0]["cards"])
+                for name in ("expected", "residual", "random"):
+                    row = trial["channels"][name]
+                    for other in group:
+                        written = other["channels"]["text"]["p"]
+                        distance = sum(left * math.log2(left / right) for left, right in zip(row["p"], written))
+                        self.assertAlmostEqual(row["kl_bits"][other["target"]], distance, places=10)
+
+    @unittest.skipUnless(HAS_NUMPY, "numpy is not installed")
+    def test_report_reproduces_without_weights(self):
+        summary = game.summarize(self.data)
+        self.assertEqual(summary, self.data["summary"])
+        self.assertEqual(game.report(self.data), (EXPERIMENT / "results.md").read_text(encoding="utf-8"))
 
 
 @unittest.skipUnless(HAS_NUMPY, "numpy is not installed")

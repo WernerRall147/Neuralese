@@ -54,7 +54,7 @@ them. That is what this project works on, in the open. See
 
 ## What we have found so far
 
-Fifteen findings, all from four small open models running on a laptop CPU. Each has a
+Sixteen findings, all from four small open models running on a laptop CPU. Each has a
 committed script and raw output, and an [evidence level](docs/evidence-standard.md): 1 means
 measured, 2 means independently reproduced.
 
@@ -75,6 +75,7 @@ measured, 2 means independently reproduced.
 | [F-013](findings/F-013-identity-linearly-decodable-in-illegible-band.md) | The illegible band is not empty: a linear probe names 74–75% of tokens there, but only 8–11% of those whose type it never saw in training | 1 |
 | [F-014](findings/F-014-dictionary-words-steer-like-the-word.md) | Neuralese words work: averaged over contexts, a word's hidden state put into a new sentence makes the model behave like the word. All 90 dictionary entries beat random vectors (z 4.5–41.9) and 88 are specific | 1 |
 | [F-015](findings/F-015-word-vectors-stop-working-in-the-band.md) | Word vectors stop working in the illegible band. Read by behaviour, they are named 100% through layer 16, 40% at layer 20 and 0% from layer 24; verbalization fails one step earlier | 1 |
+| [F-016](findings/F-016-reading-is-not-listening.md) | In a three-card task, the dictionary reader identified 660/660 layer-8 targets. The listener chose 242/660 with the packet, 118/660 with literal text and 220/660 with no message | 1 |
 
 ### The model reads its own neuralese better than we can, up to a point
 
