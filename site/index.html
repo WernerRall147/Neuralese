@@ -27,6 +27,7 @@
     <a class="brand" href="./"><img src="assets/favicon.svg" alt="" width="28" height="28">Neuralese</a>
     <nav aria-label="Main">
       <a href="#findings">Findings</a>
+      <a href="#hidden-card">Hidden card</a>
       <a href="#atlas">Atlas</a>
       <a href="dictionary.html">Dictionary</a>
       <a href="playground.html">Paste &amp; see</a>
@@ -57,6 +58,14 @@
         <span class="pill">Apache-2.0</span>
       </div>
       <p id="home-status" class="note" role="status"></p>
+    </section>
+
+    <section id="research-update" aria-labelledby="update-title" hidden>
+      <p class="tag">Research update / <time datetime="2026-12-16">16 December 2026</time></p>
+      <h2 id="update-title">What looked like a vector advantage depended on the prompt</h2>
+      <p class="lead" id="update-result"></p>
+      <p id="update-token"></p>
+      <p class="source" id="update-links"></p>
     </section>
 
     <section id="see" aria-labelledby="see-title">
@@ -96,6 +105,115 @@
         see what the model almost said instead.</p>
       <div id="demo" class="card"><p class="note">Loading the example…</p></div>
       <p><a href="playground.html">Paste your own response, upload a file from the toolkit, or call an API from your browser →</a></p>
+    </section>
+
+    <section id="hidden-card" aria-labelledby="card-title">
+      <p class="tag">EXP-007 / Recorded trials</p>
+      <h2 id="card-title">Can the listener pick the hidden card?</h2>
+      <p id="card-intro" class="lead" role="status">Loading the measured trials...</p>
+      <a id="listener-link" href="#listener-calibration" hidden>Compare prompts and model families</a>
+      <div id="card-replay" hidden>
+        <div class="card-controls">
+          <label>Message channel<select id="card-channel"></select></label>
+          <label>Listener outcome
+            <select id="card-filter">
+              <option value="all">All trials</option>
+              <option value="hit">Correct choices</option>
+              <option value="miss">Missed targets</option>
+            </select>
+          </label>
+          <label>Trial <output id="card-count" for="card-number"></output>
+            <input id="card-number" type="range" min="1" step="1" value="1" aria-label="Trial number">
+          </label>
+        </div>
+        <div id="card-trial">
+          <div id="card-summary" aria-live="polite"></div>
+          <div class="replay-grid">
+            <div>
+              <h3>Listener probabilities</h3>
+              <table class="choice-table" aria-label="Listener probabilities over the visible cards">
+                <tbody id="card-choices"></tbody>
+              </table>
+            </div>
+            <div>
+              <h3 id="card-reader-heading">Observer guesses</h3>
+              <table class="data" aria-labelledby="card-reader-heading" id="card-reads"></table>
+            </div>
+          </div>
+          <details id="card-wire">
+            <summary id="card-wire-title">Message</summary>
+            <pre id="card-payload" class="packet"></pre>
+            <a id="card-download" download>Download message envelope (JSON)</a>
+          </details>
+        </div>
+        <p id="card-distance" class="note"></p>
+        <details id="card-reader-totals">
+          <summary id="card-reader-label">Observer results</summary>
+          <div class="table-wrap">
+            <table class="findings" aria-labelledby="card-reader-label">
+              <thead><tr><th scope="col">Reader</th><th scope="col">Correct</th><th scope="col">Listener only</th><th scope="col">Mean KL</th></tr></thead>
+              <tbody id="card-reader-scores"></tbody>
+            </table>
+          </div>
+          <p id="card-baselines" class="note"></p>
+        </details>
+        <h3>Listener across all trials</h3>
+        <div class="table-wrap">
+          <table class="findings" aria-label="Listener results by channel">
+            <thead><tr><th scope="col">Channel</th><th scope="col">Correct</th><th scope="col">Mean bytes</th></tr></thead>
+            <tbody id="card-scores"></tbody>
+          </table>
+        </div>
+        <p id="card-limit" class="note"></p>
+        <p id="card-source" class="source"></p>
+      </div>
+    </section>
+
+    <section id="listener-calibration" aria-labelledby="listener-title" hidden>
+      <p class="tag">EXP-008 / Paired comparison</p>
+      <h2 id="listener-title">What changes when the listener gets a copy cue?</h2>
+      <p class="lead" id="listener-intro"></p>
+      <label class="inline">Checkpoint <select id="listener-model"></select></label>
+      <div id="listener-result" aria-live="polite"></div>
+      <p class="callout" id="listener-vocabulary" hidden></p>
+      <div class="table-wrap">
+        <table class="findings" aria-label="Matched trials by message channel">
+          <thead><tr><th scope="col">Channel</th><th scope="col">Original</th><th scope="col">Selected</th><th scope="col">Gains / losses</th></tr></thead>
+          <tbody id="listener-pairs"></tbody>
+        </table>
+      </div>
+      <p class="note">A gain is a wrong choice that became correct on the same trial. A loss is the reverse.
+        The two listeners for each checkpoint received identical messages. Repeated trials share labels and packets.</p>
+      <h3>English controls</h3>
+      <label class="inline">Labels <select id="listener-split">
+        <option value="validation">Fresh validation</option>
+        <option value="calibration">Calibration</option>
+      </select></label>
+      <p id="listener-words" class="note"></p>
+      <div class="table-wrap">
+        <table class="findings" aria-label="English prompt and target position scores">
+          <thead><tr><th scope="col">Prompt</th><th scope="col">Correct</th><th scope="col">Hits by slot</th><th scope="col">Order switches</th></tr></thead>
+          <tbody id="listener-controls"></tbody>
+        </table>
+      </div>
+      <p class="note" id="listener-positions"></p>
+      <details>
+        <summary>Original and selected prompts</summary>
+        <div class="replay-grid" id="listener-prompts"></div>
+      </details>
+      <div id="listener-order" hidden>
+        <h3>Did it follow the next card?</h3>
+        <p class="note">Exploratory check on the validation labels. The target stayed in place while the other
+          cards swapped. Counts show how often the listener chose the immediately following slot in both
+          arrangements, even though it contained a different word. The last slot has no successor.</p>
+        <div class="table-wrap">
+          <table class="findings" aria-label="Next-card choices under both distractor arrangements">
+            <thead><tr><th scope="col">Prompt</th><th scope="col">Message</th><th scope="col">Target first</th><th scope="col">Target second</th></tr></thead>
+            <tbody id="listener-swaps"></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="source" id="listener-source"></p>
     </section>
 
     <section id="findings" aria-labelledby="findings-title">

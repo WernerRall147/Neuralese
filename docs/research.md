@@ -161,6 +161,34 @@ behind "translating neuralese" [1]. It names context-averaged word vectors throu
 of SmolLM2-135M, and a little deeper than verbalization, but it also fails in the band
 ([F-015](../findings/F-015-word-vectors-stop-working-in-the-band.md)).
 
+#### What the hidden-card experiments measure
+
+The [hidden-card task](../experiments/EXP-007-hidden-card/README.md) separates three questions:
+
+1. **Recovery:** does an observer name the target from the message and the three cards?
+2. **Choice:** does the listener rank the target above the other two cards?
+3. **Substitution:** if we replace the packet with the observer's English guess, how much
+  does the listener's distribution over the cards change? We measure KL from the packet
+  distribution to the English distribution in bits. Even a wrong guess can score well
+  if it reproduces the listener's mistake.
+
+*Measured.* In [F-016](../findings/F-016-reading-is-not-listening.md), the dictionary
+reader recovered 660/660 layer-8 targets, but the SmolLM2 listener chose 242/660. With
+the literal English label it chose just 118/660. [EXP-008](../experiments/EXP-008-listener-calibration/README.md)
+selected a copy prompt on separate words, checked it on fresh labels and replayed the
+same scenes. English rose to 658/660 on SmolLM2 and 660/660 on Qwen2.5. Both scored
+660/660 with the layer-8 packet.
+
+*Measured, exploratory.* With the copy prompt on the fresh labels, SmolLM2 ranked the
+target first among the three cards in 180/180 trials, but first in the entire vocabulary
+in only 56/180. All 124 other top tokens were the last example's answer, `blue`.
+Qwen2.5 scored 179/180 and 170/180 respectively. See [F-017](../findings/F-017-listener-prompt.md)
+for the order controls and [raw diagnostics](../experiments/EXP-008-listener-calibration/order.json).
+
+*Interpreted.* The listener prompt accounts for much of the apparent channel difference
+on this task. The trials reuse the same labels and messages. Neither a three-way choice
+nor an exact next-token match establishes unrestricted translation.
+
 ### 3.5 Writing neuralese: concept algebra and injection
 
 `neuralese-lab compose` parses expressions such as `king - man + woman` without evaluating

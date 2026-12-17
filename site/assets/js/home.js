@@ -164,6 +164,201 @@
     );
   }
 
+  function renderHiddenCard(data, path) {
+    const { summary, trials, messages, provenance } = data;
+    const { layer, labels } = provenance.protocol;
+    const channels = { text: 'English label', expected: 'Expected embedding', residual: `Layer ${layer} residual`,
+      random: 'Random vector', blank: 'No message' };
+    const readers = { nearest: 'Input embedding', lens: 'Logit lens', dictionary: 'Dictionary' };
+    const channel = $('card-channel'), filter = $('card-filter'), number = $('card-number');
+    const totals = summary.channels;
+    const pick = row => row.p.indexOf(Math.max(...row.p));
+    const header = text => el('th', { text, attrs: { scope: 'col' } });
+    const cell = text => el('td', { text });
+    let selected = trials[0], visible = trials;
+
+    $('card-intro').textContent = `Two roles share ${shortName(provenance.engine.model)} weights. ` +
+      `The sender sees a label. The listener gets a message and chooses among ${trials[0].cards.length} cards. ` +
+      `With the layer-${layer} vector, the dictionary reader identified ${totals.residual.readers.dictionary.correct} ` +
+      `of ${summary.trials} targets. The listener chose ${totals.residual.correct}.`;
+    for (const [name, label] of Object.entries(channels)) {
+      channel.append(el('option', { text: label, attrs: { value: name } }));
+      const row = totals[name];
+      $('card-scores').append(el('tr', {}, [cell(label), cell(`${row.correct}/${summary.trials}`), cell(row.mean_bytes.toFixed(2))]));
+    }
+    channel.value = 'residual';
+    const withNext = trials.filter(trial => trial.target + 1 < trial.cards.length);
+    const followed = withNext.filter(trial => pick(trial.channels.text) === trial.target + 1);
+    $('card-limit').textContent = `Chance: ${summary.trials / trials[0].cards.length}/${summary.trials}. ` +
+      `${labels.length} labels recur across ${summary.scenes} scenes. Trials are not independent. ` +
+      `With literal English, the listener chose the card immediately after the target in ${followed.length} ` +
+      `of ${withNext.length} trials where a next card existed. This pattern was noticed after the run.`;
+    $('card-source').replaceChildren('Measured, one run. ', link('experiments/EXP-007-hidden-card/README.md', 'Protocol'),
+      ' / ', link('findings/F-016-reading-is-not-listening.md', 'F-016'), ' / ',
+      el('a', { text: 'Raw trials (JSON)', attrs: { href: path } }));
+
+    function renderTrial() {
+      selected = visible[number.valueAsNumber - 1];
+      $('card-count').textContent = `${number.value} of ${visible.length}`;
+      const { cards, target, trace_id: trace } = selected;
+      const name = channel.value, row = selected.channels[name], chosen = pick(row);
+      const payload = messages[cards[target]][name];
+      $('card-summary').replaceChildren(v.statList([
+        ['Target', cards[target]], ['Listener', cards[chosen]], ['Outcome', chosen === target ? 'Correct' : 'Missed'],
+        ['Message bytes', new TextEncoder().encode(payload).length], ['Trace', trace],
+      ]));
+      $('card-choices').replaceChildren(...cards.map((word, index) => {
+        const bar = el('span', { className: 'bar' });
+        bar.style.width = v.pct(row.p[index], 4);
+        return el('tr', { className: chosen === index ? 'chosen' : '' }, [
+          el('th', { text: word, attrs: { scope: 'row' } }),
+          el('td', {}, [el('span', { className: 'track', attrs: { 'aria-hidden': true } }, [bar])]),
+          cell(v.pct(row.p[index], 1)),
+        ]);
+      }));
+      $('card-reader-heading').textContent = row.reads ? 'Observer guesses' : 'Same trial, other channels';
+      const columns = row.reads ? ['Reader', 'Label', 'KL bits'] : ['Channel', 'Choice'];
+      const rows = row.reads ? Object.entries(readers).map(([method, label]) => {
+        const guess = row.reads[method];
+        return [label, cards[guess], row.kl_bits[guess].toFixed(4)];
+      }) : Object.entries(channels).filter(([key]) => key !== name).map(([key, label]) =>
+        [label, cards[pick(selected.channels[key])]]);
+      $('card-reads').replaceChildren(el('thead', {}, [el('tr', {}, columns.map(header))]),
+        el('tbody', {}, rows.map(values => el('tr', {}, values.map(cell)))));
+      $('card-wire').hidden = !payload;
+      $('card-wire-title').textContent = row.reads ? 'Transmitted packet' : 'Transmitted text';
+      $('card-payload').textContent = payload;
+      const download = $('card-download');
+      if (download.href) URL.revokeObjectURL(download.href);
+      if (payload) {
+        const envelope = { sender: 'EXP-007 sender', receiver: 'EXP-007 listener', trace_id: trace,
+          payload_type: row.reads ? 'neuralese_packet' : 'text', payload };
+        download.href = URL.createObjectURL(new Blob([core.stringify(envelope, 2)], { type: 'application/json' }));
+        download.download = `${trace}-${name}.json`;
+      } else {
+        download.removeAttribute('href');
+      }
+    }
+
+    function showReaderTotals() {
+      const totals = summary.channels[channel.value];
+      $('card-reader-totals').hidden = $('card-distance').hidden = !totals.readers;
+      if (!totals.readers) return;
+      $('card-distance').textContent = 'KL measures how much the listener probabilities change when the guessed English label ' +
+        'replaces the vector. Lower means closer behaviour, even when the choice is wrong.';
+      $('card-reader-label').textContent = `${channels[channel.value]}: observer results over all ${summary.trials} trials`;
+      $('card-reader-scores').replaceChildren(...Object.entries(readers).map(([key, label]) => {
+        const score = totals.readers[key];
+        return el('tr', {}, [cell(label), cell(`${score.correct}/${summary.trials}`),
+          cell(score.listener_only), cell(score.kl_bits.toFixed(4))]);
+      }));
+      $('card-baselines').textContent = `Mean KL with the true label: ${totals.oracle_kl.toFixed(4)} bits. ` +
+        `With a uniformly random label: ${totals.uniform_kl.toFixed(4)} bits. ` +
+        'Listener only counts correct choices missed by the reader.';
+    }
+
+    function selectTrials() {
+      showReaderTotals();
+      visible = trials.filter(trial => filter.value === 'all' ||
+        (pick(trial.channels[channel.value]) === trial.target) === (filter.value === 'hit'));
+      number.disabled = $('card-trial').hidden = visible.length === 0;
+      if (!visible.length) {
+        $('card-count').textContent = 'No matching trials';
+        return;
+      }
+      number.max = String(visible.length);
+      number.value = String(Math.max(0, visible.indexOf(selected)) + 1);
+      renderTrial();
+    }
+    filter.onchange = channel.onchange = selectTrials;
+    number.oninput = renderTrial;
+    selectTrials();
+    $('card-replay').hidden = false;
+  }
+
+  function renderCalibration({ protocol, summary, order }) {
+    const model = $('listener-model'), split = $('listener-split');
+    const { selected, passed } = summary;
+    const prompts = { original: 'Original', same: 'Add "same"', instruction: 'Direct instruction',
+      examples: 'Copy examples', no_list: 'No card list' };
+    const channels = { text: 'English', expected: 'Expected embedding', residual: 'Residual',
+      random: 'Random vector', blank: 'Blank' };
+    const cells = values => el('tr', {}, values.map(value => el('td', { text: value })));
+    const hits = score => `${score.correct}/${score.trials}`;
+    const baseline = summary.replay['smollm2-135m'].listeners;
+    const check = order?.['smollm2-135m']?.[selected];
+    if (check?.common_miss) {
+      const before = baseline.original.channels, after = baseline[selected].channels;
+      const { vocabulary, common_miss: miss } = check;
+      $('update-result').textContent = `On the same three-card trials, SmolLM2 went from ${hits(before.text)} ` +
+        `to ${hits(after.text)} correct with English after two copy examples. With a residual vector, ` +
+        `it went from ${hits(before.residual)} to ${hits(after.residual)}. Qwen2.5 also reached ` +
+        `${hits(summary.replay['qwen2.5-0.5b'].listeners[selected].channels.text)} with English.`;
+      $('update-token').replaceChildren(`On fresh labels, SmolLM2 picked the right card ${vocabulary.restricted_correct}/${vocabulary.trials} ` +
+        `times. Across the whole vocabulary, the target was its top token only ${hits(vocabulary)} times. ` +
+        `Its most common error was repeating the final example's answer, `,
+        el('code', { text: miss.token.trim() }), ` (${miss.count} trials). ` +
+        'This was an exploratory check, not an independent replication.');
+      $('update-links').replaceChildren(el('a', { text: 'Replay the original trials', attrs: { href: '#hidden-card' } }),
+        ' / ', el('a', { text: 'Compare the listeners', attrs: { href: '#listener-calibration' } }),
+        ' / ', link('findings/F-017-listener-prompt.md', 'Evidence and limitations'));
+      $('research-update').hidden = false;
+    }
+    for (const [slug, pin] of Object.entries(protocol.models)) {
+      model.append(el('option', { text: shortName(pin.model), attrs: { value: slug } }));
+    }
+    $('listener-intro').textContent = `Selected on separate English labels: ${prompts[selected]}. ` +
+      (passed ? 'Both models passed the calibration and fresh-label checks.' :
+        'At least one English check failed. The replay is exploratory.') +
+      ' Scores measure choice among the displayed words, not free-form answers.';
+    $('listener-prompts').replaceChildren(...['original', selected].map(name => el('div', {}, [
+      el('h4', { text: prompts[name] }), el('pre', { className: 'command', text: protocol.listeners[name] }),
+    ])));
+    function update() {
+      const replay = summary.replay[model.value], original = replay.listeners.original.channels;
+      const changed = replay.listeners[selected].channels, control = summary[split.value][model.value];
+      $('listener-result').replaceChildren(v.statList([
+        ['Original English', hits(original.text)], ['Selected English', hits(changed.text)],
+        ['Original residual', hits(original.residual)], ['Selected residual', hits(changed.residual)],
+      ]));
+      $('listener-pairs').replaceChildren(...Object.entries(channels).map(([key, label]) => {
+        const { gained, lost } = replay.paired[key];
+        return cells([label, hits(original[key]), hits(changed[key]), `${gained} / ${lost}`]);
+      }));
+      const gate = summary.gates[model.value][split.value];
+      $('listener-words').textContent = `${protocol[split.value].join(', ')}. Selected prompt: ${gate ? 'pass' : 'fail'}.`;
+      $('listener-controls').replaceChildren(...Object.entries(control).map(([key, score]) =>
+        cells([prompts[key], hits(score), score.by_position.join(' / '), `${score.order_changes}/${score.scene_targets}`])));
+      $('listener-positions').textContent = `Each slot was the target in ${control.original.position_trials[0]} trials. ` +
+        'Order switches count cases where rotating the same cards changed the chosen word for the same target.';
+      if (order) {
+        const vocabulary = order[model.value][selected].vocabulary;
+        $('listener-vocabulary').textContent = `Exploratory check on fresh validation labels: the selected English prompt ` +
+          `ranked the target first among the cards in ${vocabulary.restricted_correct}/${vocabulary.trials} trials. ` +
+          `Across the full vocabulary, the exact target token ranked first in ${hits(vocabulary)}.`;
+        $('listener-vocabulary').hidden = false;
+        const rows = [];
+        for (const name of ['original', selected]) {
+          for (const key of ['text', 'blank']) {
+            const next = order[model.value][name][key].filter(slot => slot.both_next !== null);
+            rows.push(cells([prompts[name], channels[key], ...next.map(slot => `${slot.both_next}/${slot.pairs}`)]));
+          }
+        }
+        $('listener-swaps').replaceChildren(...rows);
+        $('listener-order').hidden = false;
+      }
+    }
+    model.onchange = split.onchange = update;
+    update();
+    $('listener-source').replaceChildren('Measured: ', link('findings/F-017-listener-prompt.md', 'F-017'),
+      ' / ', link('experiments/EXP-008-listener-calibration/README.md', 'Protocol'),
+      ' / ', link('experiments/EXP-008-listener-calibration/results.md', 'Full report'),
+      ' / ', link('experiments/EXP-008-listener-calibration/results.json', 'Raw trials'));
+    if (order) $('listener-source').append(' / ', link('experiments/EXP-008-listener-calibration/order.json', 'Swap trials'));
+    $('listener-link').hidden = false;
+    $('listener-calibration').hidden = false;
+  }
+
   async function main() {
     const status = $('home-status');
     const tasks = [renderDemo()];
@@ -172,9 +367,14 @@
       renderBuild(site.build);
       renderFindings(site.findings);
       renderProblems(site.problems);
+      if (site.listener_calibration) renderCalibration(site.listener_calibration);
       tasks.push(Promise.all(site.data.atlas.map(loadJson)).then(docs => renderAtlas(docs, site.data.atlas)));
       const linear = site.data.linear_readouts[0];
       tasks.push(loadJson(linear).then(data => renderBand(data, linear)));
+      const replay = site.data.hidden_card[0];
+      tasks.push(loadJson(replay).then(data => renderHiddenCard(data, replay)).catch(error => {
+        $('card-intro').textContent = `The recorded trials could not be loaded: ${error.message}`;
+      }));
     } catch (error) {
       tasks.push(Promise.reject(error));
     }

@@ -22,6 +22,8 @@ self-reported or cited.
 | [F-013](F-013-identity-linearly-decodable-in-illegible-band.md) | The illegible band is not empty: token identity stays linearly decodable there, but mostly for familiar tokens | 1 | [EXP-005](../experiments/EXP-005-linear-readouts/README.md) |
 | [F-014](F-014-dictionary-words-steer-like-the-word.md) | Context-averaged word vectors work as neuralese words: 88 of 90 dictionary entries steer like their gloss | 1 | [EXP-006](../experiments/EXP-006-dictionary/README.md) |
 | [F-015](F-015-word-vectors-stop-working-in-the-band.md) | Word vectors stop working in the illegible band: behaviour reads them a little deeper than verbalization, then both fail | 1 | [EXP-006](../experiments/EXP-006-dictionary/README.md) |
+| [F-016](F-016-reading-is-not-listening.md) | In a three-card task the dictionary identified 660/660 layer-8 targets, but the listener chose 242/660. Literal text scored below chance | 1 | [EXP-007](../experiments/EXP-007-hidden-card/README.md) |
+| [F-017](F-017-listener-prompt.md) | Copy examples raised English choices from 118 to 658 of 660 on SmolLM2 and 74 to 660 on Qwen. These scores do not transfer directly to unrestricted predictions | 1 | [EXP-008](../experiments/EXP-008-listener-calibration/README.md) |
 
 ## Adding a finding
 

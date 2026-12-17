@@ -1,0 +1,27 @@
+{
+  "models": {
+    "smollm2-135m": {
+      "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "fingerprint": "d70cff434dcc5e48fc7c8d9bddb7a22e27863f46cc0bae8cab38b9f6361ee759"
+    },
+    "qwen2.5-0.5b": {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "fingerprint": "4dccbdbfe19c7aae8071bb238e145f8a786ef10fe55a3cdc7c29ccf2898fbac4"
+    }
+  },
+  "calibration": ["apple", "chair", "glass", "house", "river", "stone"],
+  "validation": ["clock", "cloud", "door", "field", "light", "music"],
+  "listeners": {
+    "original": "Cards: {cards}.\nThe hidden card reads {{}}.\nThe hidden card reads",
+    "same": "Cards: {cards}.\nThe hidden card reads {{}}.\nThe same hidden card reads",
+    "instruction": "Cards: {cards}.\nThe hidden card reads {{}}.\nRepeat the exact word on the card. Answer:",
+    "examples": "Cards: {cards}.\nLabel: red\nCopy: red\nLabel: blue\nCopy: blue\nLabel: {{}}\nCopy:",
+    "no_list": "The hidden card reads {{}}.\nThe hidden card reads"
+  },
+  "candidates": ["same", "instruction", "examples"],
+  "minimum_accuracy": 0.8,
+  "minimum_per_position": 0.6666666666666666,
+  "reference_contexts": ["The word", "I saw the", "We talked about the", "Here is a", "She said", "This is about the", "Topic:", "They wrote about the"]
+}

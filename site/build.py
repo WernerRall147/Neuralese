@@ -19,12 +19,14 @@ import posixpath
 import re
 import shutil
 import subprocess
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 SCREENSHOTS = ROOT / "docs" / "assets"
+CALIBRATION = ROOT / "experiments" / "EXP-008-listener-calibration" / "results.json"
 MARKER = ".neuralese-site"
 SKIP = ("build.py", "README.md", "__pycache__")
 DATA = {
@@ -32,6 +34,7 @@ DATA = {
     "linear_readouts": "experiments/EXP-005-linear-readouts/results.json",
     "dictionary": "dictionary/*.json",
     "dictionary_experiment": "experiments/EXP-006-dictionary/results.json",
+    "hidden_card": "experiments/EXP-007-hidden-card/results.json",
 }
 DEFAULT_REPOSITORY = "WernerRall147/Neuralese"
 REPOSITORY = re.compile(r"^[A-Za-z0-9][\w.-]*/[\w.-]+$")
@@ -150,6 +153,26 @@ def build(out):
             shutil.copy2(source, target)
             manifest[key].append(f"data/{relative}")
     site = {"build": provenance(), "findings": findings(), "problems": problems(), "data": manifest}
+    if CALIBRATION.is_file():
+        results = json.loads(CALIBRATION.read_bytes())
+        site["listener_calibration"] = {"protocol": results["provenance"]["protocol"], "summary": results["summary"]}
+        order_path = CALIBRATION.with_name("order.json")
+        if order_path.is_file():
+            probe = json.loads(order_path.read_bytes())
+            site["listener_calibration"]["order"] = {
+                model: {name: {**entry["scores"], "vocabulary": entry["full_vocabulary"]["scores"]}
+                    for name, entry in prompts.items()}
+                for model, prompts in probe["models"].items()
+            }
+            selected = results["summary"]["selected"]
+            for model, prompts in probe["models"].items():
+                trials = prompts[selected]["full_vocabulary"]["trials"]
+                misses = Counter(row["top_token"] for row in trials if row["top_id"] != row["target_id"])
+                if misses:
+                    token, count = misses.most_common(1)[0]
+                    site["listener_calibration"]["order"][model][selected]["common_miss"] = {
+                        "token": token, "count": count,
+                    }
     (out / "data" / "site.json").write_text(json.dumps(site, indent=1, ensure_ascii=False) + "\n",
                                             encoding="utf-8")
     return site

@@ -14,6 +14,15 @@
 
 </div>
 
+**Research update | 16 December 2026**
+
+Changing the listener prompt nearly closed the gap between English and vectors in
+our three-card task. But when SmolLM2 could choose from its full vocabulary, its
+top token on 124 of 180 fresh-label trials was `blue`, the last demonstration answer.
+[Replay the original trials](https://wernerrall147.github.io/Neuralese/#hidden-card),
+[compare the two models](https://wernerrall147.github.io/Neuralese/#listener-calibration)
+or [read the evidence and limitations](findings/F-017-listener-prompt.md).
+
 ![Neuralese Lab talking to SmolLM2-135M: the reply coloured by confidence, above a layer-by-layer heatmap of what each layer would predict next](docs/assets/neuralese-lab-talk.png)
 
 <p align="center"><sub><b>Neuralese Lab</b> talking to SmolLM2-135M on a laptop CPU. Top: the reply, coloured by the model's confidence in each token; dashed outlines mark branch points where it was torn. Bottom: a layer transcript. Each row is a layer and each column a position, and each cell shows what the model would say next if it stopped there. Notice how " city" and " country" only emerge in the last layers.</sub></p>
@@ -43,8 +52,8 @@ which English sentence would leave a listener with the same beliefs
   text. Examples are [CIPHER](https://arxiv.org/abs/2310.06272),
   [activation communication](https://arxiv.org/abs/2501.14082),
   [Cache-to-Cache](https://arxiv.org/abs/2510.03215) and
-  [LatentMAS](https://arxiv.org/abs/2511.20639). It is faster and richer than text, and
-  unreadable to people.
+  [LatentMAS](https://arxiv.org/abs/2511.20639). Whether a vector channel helps depends
+  on the task, the receiver and how the messages are encoded.
 
 The [chain-of-thought monitorability position paper](https://arxiv.org/abs/2507.11473) warns
 that reasoning in latent space could remove one of our best windows into AI systems. If
@@ -54,7 +63,7 @@ them. That is what this project works on, in the open. See
 
 ## What we have found so far
 
-Fifteen findings, all from four small open models running on a laptop CPU. Each has a
+Seventeen findings, all from four small open models running on a laptop CPU. Each has a
 committed script and raw output, and an [evidence level](docs/evidence-standard.md): 1 means
 measured, 2 means independently reproduced.
 
@@ -75,6 +84,23 @@ measured, 2 means independently reproduced.
 | [F-013](findings/F-013-identity-linearly-decodable-in-illegible-band.md) | The illegible band is not empty: a linear probe names 74–75% of tokens there, but only 8–11% of those whose type it never saw in training | 1 |
 | [F-014](findings/F-014-dictionary-words-steer-like-the-word.md) | Neuralese words work: averaged over contexts, a word's hidden state put into a new sentence makes the model behave like the word. All 90 dictionary entries beat random vectors (z 4.5–41.9) and 88 are specific | 1 |
 | [F-015](findings/F-015-word-vectors-stop-working-in-the-band.md) | Word vectors stop working in the illegible band. Read by behaviour, they are named 100% through layer 16, 40% at layer 20 and 0% from layer 24; verbalization fails one step earlier | 1 |
+| [F-016](findings/F-016-reading-is-not-listening.md) | In a three-card task, the dictionary reader identified 660/660 layer-8 targets. The listener chose 242/660 with the packet, 118/660 with literal text and 220/660 with no message | 1 |
+| [F-017](findings/F-017-listener-prompt.md) | With a calibrated copy prompt, English scored 658/660 on SmolLM2 and 660/660 on Qwen, alongside 660/660 for layer-8 packets on both. Forced choices can mask unrestricted errors | 1 |
+
+### The hidden card
+
+In [EXP-007](experiments/EXP-007-hidden-card/README.md) a sender sees a single label,
+and a listener sharing its weights must choose among three cards. The dictionary
+reader can name the target even when the listener picks the wrong card. Each of
+12 labels is reused in 55 scenes. This is a closed-choice test, not unrestricted
+translation. [Replay the trials](https://wernerrall147.github.io/Neuralese/#hidden-card)
+to compare the recorded channels and download each transmitted message.
+
+In [EXP-008](experiments/EXP-008-listener-calibration/README.md), the original
+listener often chose the next card in the list. With two copy examples, English
+nearly tied the vector channel. But on fresh labels SmolLM2 picked the correct word
+180/180 times among three cards and only 56/180 times across the whole vocabulary.
+[Compare prompts and checkpoints](https://wernerrall147.github.io/Neuralese/#listener-calibration).
 
 ### The model reads its own neuralese better than we can, up to a point
 

@@ -11,6 +11,8 @@ Findings cite experiments; experiments never depend on findings.
 | [EXP-004](EXP-004-atlas/README.md) | Which SmolLM2-135M findings hold in other sizes and families, at the same relative depth? | Complete |
 | [EXP-005](EXP-005-linear-readouts/README.md) | Is the illegible band empty, or only unreadable by training-free tools? | Complete |
 | [EXP-006](EXP-006-dictionary/README.md) | Can single words be written as vectors the model treats as the word, and how deep does that work? Builds the Neuralese Dictionary | Complete, pre-registered |
+| [EXP-007](EXP-007-hidden-card/README.md) | Can the listener pick a hidden card, and does an English substitution preserve its response to a packet? | Complete, fixed protocol |
+| [EXP-008](EXP-008-listener-calibration/README.md) | Does calibrating the English listener change the result across prompts, card orders and model families? | Complete, fixed protocol plus exploratory checks |
 
 ## Running an experiment
 

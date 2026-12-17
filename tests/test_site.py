@@ -15,6 +15,7 @@ import tempfile
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import urlsplit
 
 from neuralese.analysis import InvalidMessage, parse_json
@@ -158,7 +159,10 @@ class BuildTests(unittest.TestCase):
 
     def test_scripts_find_their_data(self):
         data = self.site["data"]
-        self.assertEqual(sorted(data), ["atlas", "dictionary", "dictionary_experiment", "linear_readouts"])
+        self.assertEqual(sorted(data), ["atlas", "dictionary", "dictionary_experiment", "hidden_card", "linear_readouts"])
+        replay, = data["hidden_card"]
+        self.assertEqual((self.out / replay).read_bytes(),
+                         (ROOT / "experiments" / "EXP-007-hidden-card" / "results.json").read_bytes())
         for path in [*(p for paths in data.values() for p in paths), "data/site.json", "examples/index.json"]:
             self.assertTrue((self.out / path).is_file(), path)
         self.assertEqual(len(data["atlas"]), len(list((ROOT / "experiments" / "EXP-004-atlas").glob("*.json"))))
@@ -169,6 +173,27 @@ class BuildTests(unittest.TestCase):
             self.assertTrue((self.out / "examples" / name).is_file(), name)
         for image in ("neuralese-lab-talk.png", "neuralese-lab-communicate.png", "neuralese-lab-fetch.png"):
             self.assertTrue((self.out / "assets" / "screenshots" / image).is_file(), image)
+
+    def test_listener_comparison_excludes_raw_trials_and_packets(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "test.json"
+            protocol = {"models": {"test": {"model": "fixture"}}}
+            scores = {"selected": "instruction", "passed": False}
+            source.write_text(json.dumps({"provenance": {"protocol": protocol}, "summary": scores,
+                                          "replay": {"test": {"messages": ["synthetic"]}}}), encoding="utf-8")
+            with patch.object(self.build, "CALIBRATION", source):
+                site = self.build.build(Path(directory) / "preview")
+            self.assertEqual(site["listener_calibration"], {"summary": scores, "protocol": protocol})
+            trials = [{"top_id": 1, "target_id": 2, "top_token": " missed"},
+                      {"top_id": 3, "target_id": 3, "top_token": " correct"}]
+            probe = {"test": {"instruction": {"scores": {"text": []}, "reversed": ["fixture"],
+                                               "full_vocabulary": {"scores": {"correct": 1}, "trials": trials}}}}
+            source.with_name("order.json").write_text(json.dumps({"models": probe}), encoding="utf-8")
+            with patch.object(self.build, "CALIBRATION", source):
+                site = self.build.build(Path(directory) / "preview")
+            self.assertEqual(site["listener_calibration"]["order"]["test"]["instruction"],
+                             {"text": [], "vocabulary": {"correct": 1},
+                              "common_miss": {"token": " missed", "count": 1}})
 
     def test_findings_and_problems_come_from_their_indexes(self):
         def rows(path, prefix):
