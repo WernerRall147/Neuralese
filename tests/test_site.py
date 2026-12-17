@@ -139,7 +139,8 @@ class BuildTests(unittest.TestCase):
 
     def test_pages_are_self_contained_and_local_links_resolve(self):
         pages = sorted(self.out.glob("*.html"))
-        self.assertEqual([page.name for page in pages], ["dictionary.html", "index.html", "playground.html"])
+        self.assertEqual([page.name for page in pages],
+                 ["dictionary.html", "index.html", "playground.html", "reconstruction.html"])
         for page in pages:
             parser = Links()
             parser.feed(page.read_text(encoding="utf-8"))
@@ -159,10 +160,14 @@ class BuildTests(unittest.TestCase):
 
     def test_scripts_find_their_data(self):
         data = self.site["data"]
-        self.assertEqual(sorted(data), ["atlas", "dictionary", "dictionary_experiment", "hidden_card", "linear_readouts"])
-        replay, = data["hidden_card"]
-        self.assertEqual((self.out / replay).read_bytes(),
-                         (ROOT / "experiments" / "EXP-007-hidden-card" / "results.json").read_bytes())
+        self.assertEqual(sorted(data), ["atlas", "dictionary", "dictionary_experiment", "hidden_card",
+                        "linear_readouts", "open_reconstruction"])
+        for key, experiment in (("hidden_card", "EXP-007-hidden-card"),
+                    ("open_reconstruction", "EXP-009-open-reconstruction")):
+            replay, = data[key]
+            self.assertEqual((self.out / replay).read_bytes(),
+                     (ROOT / "experiments" / experiment / "results.json").read_bytes())
+        self.assertNotIn(b"NL1:", (self.out / "data" / "site.json").read_bytes())
         for path in [*(p for paths in data.values() for p in paths), "data/site.json", "examples/index.json"]:
             self.assertTrue((self.out / path).is_file(), path)
         self.assertEqual(len(data["atlas"]), len(list((ROOT / "experiments" / "EXP-004-atlas").glob("*.json"))))

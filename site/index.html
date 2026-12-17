@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="assets/css/site.css">
   <script src="assets/js/neuralese.js" defer></script>
   <script src="assets/js/views.js" defer></script>
-  <script src="assets/js/home.js" defer></script>
+  <script src="assets/js/home.js?v=exp009" defer></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -27,6 +27,7 @@
     <a class="brand" href="./"><img src="assets/favicon.svg" alt="" width="28" height="28">Neuralese</a>
     <nav aria-label="Main">
       <a href="#findings">Findings</a>
+      <a href="reconstruction.html">Word recovery</a>
       <a href="#hidden-card">Hidden card</a>
       <a href="#atlas">Atlas</a>
       <a href="dictionary.html">Dictionary</a>
@@ -58,6 +59,14 @@
         <span class="pill">Apache-2.0</span>
       </div>
       <p id="home-status" class="note" role="status"></p>
+    </section>
+
+    <section aria-labelledby="word-update-title">
+      <p class="tag">Research update / <time datetime="2026-12-17">17 December 2026</time></p>
+      <h2 id="word-update-title">Can one vector carry a word?</h2>
+      <p class="lead">We removed the answer list. A listener sharing the sender's weights recovered words from
+        single residual vectors, but changing the examples could change its answer completely.</p>
+      <a href="reconstruction.html">Compare the recorded responses from SmolLM2 and Qwen</a>
     </section>
 
     <section id="research-update" aria-labelledby="update-title" hidden>

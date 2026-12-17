@@ -20,7 +20,8 @@ Without an answer list, a single layer-8 packet let the receiver recover the
 exact target token on 21 to 23 of 24 words, depending on checkpoint and sender
 context. Random vectors and blanks recovered none under the same instruction.
 The receiver shared the sender's weights. This tests word recovery, not general
-translation. [Read F-018](findings/F-018-open-reconstruction.md) or
+translation. [Replay word recovery](https://wernerrall147.github.io/Neuralese/reconstruction.html),
+[read F-018](findings/F-018-open-reconstruction.md) or
 [reproduce EXP-009](experiments/EXP-009-open-reconstruction/README.md).
 
 **Research update | 16 December 2026**

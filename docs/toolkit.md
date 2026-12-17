@@ -55,6 +55,21 @@ the same task, not the same vectors. The replay uses 660 trials per channel. The
 exploratory check scores the same 180 fresh-label trials twice: once among the
 three cards and once against the entire vocabulary.
 
+### Compare receivers without an answer list
+
+The [word recovery replay](https://wernerrall147.github.io/Neuralese/reconstruction.html)
+loads the recorded [EXP-009 responses](../experiments/EXP-009-open-reconstruction/results.json).
+The target selector is for browsing the archive, not an answer list shown to the
+model. For an example chosen after scoring, keep SmolLM2, the card sender and
+`airport` fixed. Change **Direct instruction** to **red then blue**. The same
+layer-8 packet elicited `Airport` in the first condition and `blue` in the second.
+The former counts as a recovered word but not an exact lowercase token.
+
+The comparison table shows all five channels. The packet menu downloads a residual,
+expected embedding or random control. A Qwen packet needs the matching Qwen weights;
+matching vector length alone is not sufficient. See [F-018](../findings/F-018-open-reconstruction.md)
+for the calibration, demonstration swaps and limits.
+
 ## Install
 
 ```sh

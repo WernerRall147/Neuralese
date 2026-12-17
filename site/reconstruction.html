@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Word reconstruction without answer choices | Neuralese</title>
+  <meta name="description" content="Replay EXP-009 on SmolLM2 and Qwen. Compare actual receiver outputs for English, vector packets, random vectors and blank messages.">
+  <link rel="canonical" href="https://wernerrall147.github.io/Neuralese/reconstruction.html">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css?v=exp009">
+  <script src="assets/js/neuralese.js" defer></script>
+  <script src="assets/js/views.js" defer></script>
+  <script src="assets/js/reconstruction.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="./"><img src="assets/favicon.svg" alt="" width="28" height="28">Neuralese</a>
+    <nav aria-label="Main">
+      <a href="./#findings">Findings</a>
+      <a href="./#hidden-card">Hidden card</a>
+      <a href="reconstruction.html" aria-current="page">Word recovery</a>
+      <a href="dictionary.html">Dictionary</a>
+      <a href="playground.html">Paste &amp; see</a>
+      <a href="https://github.com/WernerRall147/Neuralese">GitHub</a>
+    </nav>
+  </header>
+  <main id="content" class="reconstruction">
+    <p class="tag">EXP-009 / Recorded trials</p>
+    <h1>Can one vector carry a word?</h1>
+    <p class="note">The sender saw the written word. The listener shared its weights, but saw no answer list.</p>
+    <p id="load-state" role="status">Loading recorded responses...</p>
+    <div id="study" hidden>
+      <div class="form-grid">
+        <label>Checkpoint<select id="checkpoint"></select></label>
+        <label>Sender context<select id="context"></select></label>
+        <label>Listener prompt<select id="listener"></select></label>
+        <label>Target word<select id="target"></select></label>
+      </div>
+      <div class="transmission" aria-live="polite">
+        <div>Sent<strong id="sent"></strong></div>
+        <div id="channel-info"></div>
+        <div>Receiver output<strong id="received"></strong></div>
+      </div>
+      <p class="meta" id="outcome"></p>
+      <div class="table-wrap">
+        <table class="findings" aria-label="Recorded receiver output for the chosen target">
+          <thead><tr><th scope="col">Channel</th><th scope="col">First token</th><th scope="col">First word</th><th scope="col">Target rank</th><th scope="col">Target p</th><th scope="col">KL bits</th></tr></thead>
+          <tbody id="responses"></tbody>
+        </table>
+      </div>
+      <details>
+        <summary>Sender, listener and transmitted packets</summary>
+        <div class="replay-grid">
+          <div><h3>Sender</h3><pre id="sender-input" class="command"></pre></div>
+          <div><h3>Listener before vector replacement</h3><pre id="listener-input" class="command"></pre></div>
+        </div>
+        <div class="row">
+          <label class="inline">Packet<select id="packet-channel"></select></label>
+          <a id="export" download>Download envelope (JSON)</a>
+        </div>
+        <pre class="packet" id="wire"></pre>
+        <p class="meta" id="identity"></p>
+      </details>
+      <section aria-labelledby="all-words">
+        <h2 id="all-words">Across all test words</h2>
+        <p class="note" id="selection"></p>
+        <div class="table-wrap">
+          <table class="findings" aria-label="Recovery and response similarity across targets">
+            <thead><tr><th scope="col">Channel</th><th scope="col">Exact token</th><th scope="col">First word</th><th scope="col">Mean target p</th><th scope="col">Mean KL</th></tr></thead>
+            <tbody id="totals"></tbody>
+          </table>
+        </div>
+        <p class="note">Exact token includes the leading space and case. First word ignores case but requires a complete word.
+          Target probability and KL use the whole vocabulary. Lower KL means a closer response to written English, even when both answers are wrong.</p>
+      </section>
+      <section aria-labelledby="example-title">
+        <h2 id="example-title">Did the errors follow the last example?</h2>
+        <p id="contrast" class="lead"></p>
+        <p class="note">Separate English replay with the original card list. The prediction required a majority in both changes.
+          The reconstruction trials above did not include the list.</p>
+      </section>
+      <p id="sources" class="source"></p>
+    </div>
+  </main>
+</body>
+</html>

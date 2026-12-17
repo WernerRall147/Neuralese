@@ -189,6 +189,22 @@ for the order controls and [raw diagnostics](../experiments/EXP-008-listener-cal
 on this task. The trials reuse the same labels and messages. Neither a three-way choice
 nor an exact next-token match establishes unrestricted translation.
 
+#### Removing the answer list
+
+*Measured.* [EXP-009](../experiments/EXP-009-open-reconstruction/README.md) used a
+separate English-only calibration to select one listener for both checkpoints.
+It compared five channels on held-out single-token words, scoring the exact next
+token, the first complete word and KL to the English response across the full
+vocabulary. The expected embedding also used the full sender vocabulary. Nothing
+was normalized over an answer list. A layer-8 residual recovered the exact token
+in 21 to 23 of 24 cases per model and context with the selected listener. Both
+controls scored zero. See [F-018](../findings/F-018-open-reconstruction.md).
+
+*Interpreted.* Matching the English distribution and recovering the target can
+diverge. With the alternate `red`, `blue` examples, SmolLM2 often matched a
+wrong English output. The separate historical example swaps did not support
+the prediction that both changes would redirect most errors to the last answer.
+
 ### 3.5 Writing neuralese: concept algebra and injection
 
 `neuralese-lab compose` parses expressions such as `king - man + woman` without evaluating

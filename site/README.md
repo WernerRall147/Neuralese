@@ -25,6 +25,7 @@ checked by the tests workflow, which also builds the site.
 | Path | What it does |
 |---|---|
 | `index.html`, `assets/js/home.js` | Home page: screenshots, a live example, the EXP-007 hidden-card replay, findings, atlas and EXP-005 charts, open problems |
+| `reconstruction.html`, `assets/js/reconstruction.js` | EXP-009 word recovery: recorded receiver outputs, prompt changes, comparison with controls and packet downloads |
 | `playground.html`, `assets/js/playground.js` | Paste and see: examples, paste or upload JSON, or call an API from the browser |
 | `dictionary.html`, `assets/js/dictionary.js` | The Neuralese Dictionary: every entry with its evidence and packet, searchable, and EXP-006's depth charts |
 | `assets/js/neuralese.js` | The core, with no DOM: a strict JSON parser, transcript analysis and request building, ported from the Python package |
@@ -52,6 +53,10 @@ Data flows in one direction:
   summary extracted from the [EXP-008](../experiments/EXP-008-listener-calibration/README.md)
   run by `build.py`. The page keeps calibration and validation separate, with links to
   the full report and raw trials. Those trial arrays are not in the home page manifest.
+- **Word recovery** loads the [EXP-009](../experiments/EXP-009-open-reconstruction/README.md)
+  results only on the replay page. Model, sender context and target identify a packet;
+  changing the listener changes the recorded response, not those bytes. The downloaded
+  envelope is assembled in the browser and the target word is not included as metadata.
 - **Links** to files point at the exact commit the site was built from.
 
 ## Rules
