@@ -361,6 +361,7 @@
 
   async function main() {
     const status = $('home-status');
+    const initialHash = window.location.hash;
     const tasks = [renderDemo()];
     try {
       const site = await loadJson('data/site.json');
@@ -382,6 +383,10 @@
     if (failures.length) {
       status.textContent = `Some content could not be loaded (${failures[0].reason.message}). ` +
         'If you opened this file directly, build and serve the site with: python site/build.py --serve';
+    }
+    if (initialHash && window.location.hash === initialHash && window.scrollY === 0) {
+      const target = $(initialHash.slice(1));
+      if (target && !target.hidden) target.scrollIntoView({ block: 'start' });
     }
   }
 
