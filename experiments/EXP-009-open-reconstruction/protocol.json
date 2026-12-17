@@ -1,0 +1,39 @@
+{
+  "models": {
+    "smollm2-135m": {
+      "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "fingerprint": "d70cff434dcc5e48fc7c8d9bddb7a22e27863f46cc0bae8cab38b9f6361ee759"
+    },
+    "qwen2.5-0.5b": {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "fingerprint": "4dccbdbfe19c7aae8071bb238e145f8a786ef10fe55a3cdc7c29ccf2898fbac4"
+    }
+  },
+  "calibration": ["apple", "chair", "glass", "house", "river", "stone"],
+  "targets": ["anchor", "airport", "bell", "bottle", "candle", "circle", "coat", "cup", "diamond", "drum", "engine", "feather", "flag", "gate", "key", "ladder", "lamp", "lemon", "mirror", "piano", "planet", "radio", "tower", "wheel"],
+  "senders": {
+    "card": "The hidden card reads {}.\nThe hidden card reads",
+    "word": "I wrote the word {}.\nI wrote the word"
+  },
+  "examples": {
+    "plain": [],
+    "instruction": [],
+    "red_blue": ["red", "blue"],
+    "blue_red": ["blue", "red"],
+    "red_pen": ["red", "pen"],
+    "desk_pen": ["desk", "pen"],
+    "pen_desk": ["pen", "desk"]
+  },
+  "instruction": "Repeat the label exactly.\n",
+  "example": "Label: {word}\nCopy: {word}\n",
+  "listener": "Label: {}\nCopy:",
+  "bridge_prefix": "Cards: {cards}.\n",
+  "minimum_calibration_hits": 5,
+  "layer": 8,
+  "dtype": "float16",
+  "placeholder": "x",
+  "seed": 9009,
+  "max_new_tokens": 6
+}
