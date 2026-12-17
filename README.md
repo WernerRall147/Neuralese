@@ -14,6 +14,15 @@
 
 </div>
 
+**Research update | 17 December 2026**
+
+Without an answer list, a single layer-8 packet let the receiver recover the
+exact target token on 21 to 23 of 24 words, depending on checkpoint and sender
+context. Random vectors and blanks recovered none under the same instruction.
+The receiver shared the sender's weights. This tests word recovery, not general
+translation. [Read F-018](findings/F-018-open-reconstruction.md) or
+[reproduce EXP-009](experiments/EXP-009-open-reconstruction/README.md).
+
 **Research update | 16 December 2026**
 
 Changing the listener prompt nearly closed the gap between English and vectors in
@@ -63,7 +72,7 @@ them. That is what this project works on, in the open. See
 
 ## What we have found so far
 
-Seventeen findings, all from four small open models running on a laptop CPU. Each has a
+Eighteen findings, all from four small open models running on a laptop CPU. Each has a
 committed script and raw output, and an [evidence level](docs/evidence-standard.md): 1 means
 measured, 2 means independently reproduced.
 
@@ -86,6 +95,7 @@ measured, 2 means independently reproduced.
 | [F-015](findings/F-015-word-vectors-stop-working-in-the-band.md) | Word vectors stop working in the illegible band. Read by behaviour, they are named 100% through layer 16, 40% at layer 20 and 0% from layer 24; verbalization fails one step earlier | 1 |
 | [F-016](findings/F-016-reading-is-not-listening.md) | In a three-card task, the dictionary reader identified 660/660 layer-8 targets. The listener chose 242/660 with the packet, 118/660 with literal text and 220/660 with no message | 1 |
 | [F-017](findings/F-017-listener-prompt.md) | With a calibrated copy prompt, English scored 658/660 on SmolLM2 and 660/660 on Qwen, alongside 660/660 for layer-8 packets on both. Forced choices can mask unrestricted errors | 1 |
+| [F-018](findings/F-018-open-reconstruction.md) | With no candidate list, the correct next token ranked first for 21 to 23 of 24 layer-8 packets. The first complete word matched in 22 to 24. Errors did not consistently follow the last example | 1 |
 
 ### The hidden card
 

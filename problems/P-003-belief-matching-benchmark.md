@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | In progress: [EXP-007](../experiments/EXP-007-hidden-card/README.md) tested three readers in 220 scenes. [EXP-008](../experiments/EXP-008-listener-calibration/README.md) calibrated two closed-choice listeners. Next: calibration without restricting the vocabulary |
+| **Status** | In progress: [EXP-007](../experiments/EXP-007-hidden-card/README.md) tested three readers in 220 scenes. [EXP-008](../experiments/EXP-008-listener-calibration/README.md) calibrated two closed-choice listeners. [EXP-009](../experiments/EXP-009-open-reconstruction/README.md) measured full-vocabulary KL and unrestricted token recovery. Next: grounded multi-token messages |
 | **Difficulty** | Research |
 | **Compute** | CPU |
 | **Builds on** | [Andreas et al. (2017)](https://aclanthology.org/P17-1022/), [F-007](../findings/F-007-injection-reveals-hidden-content.md) |

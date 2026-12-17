@@ -1,6 +1,8 @@
 """Offline checks for the open-vocabulary experiment."""
 
+import hashlib
 import importlib.util
+import itertools
 import json
 import math
 import subprocess
@@ -8,7 +10,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from statistics import fmean
 from unittest.mock import patch
+
+from neuralese.lab import packet
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "EXP-009-open-reconstruction"
 HAS_NUMPY = importlib.util.find_spec("numpy") is not None
@@ -143,3 +148,89 @@ class ReconstructionTests(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertIn("preserve earlier runs", result.stderr)
             self.assertEqual(existing.read_text(encoding="utf-8"), "previous run")
+
+
+class RecordedReconstructionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = json.loads((HERE / "results.json").read_bytes())
+        cls.protocol = json.loads((HERE / "protocol.json").read_bytes())
+        cls.summary = cls.data["summary"]
+
+    def test_archive_matches_and_misses_are_paired(self):
+        archive = (HERE.parent / "EXP-008-listener-calibration" / "order.json").read_text(encoding="utf-8")
+        self.assertEqual(hashlib.sha256(archive.encode()).hexdigest(), self.data["provenance"]["exp008_order_lf_sha256"])
+        self.assertEqual(self.protocol, self.data["provenance"]["protocol"])
+        old = json.loads(archive)["models"]
+        for slug, model in self.data["models"].items():
+            rows = model["bridge"]
+            stored = old[slug]["examples"]["full_vocabulary"]["trials"]
+            missed = []
+            for row, prior in zip(rows, stored, strict=True):
+                self.assertEqual(row["cards"], prior["cards"])
+                self.assertEqual(row["target"], prior["cards"][prior["target"]])
+                self.assertEqual(row["outputs"]["red_blue"]["top_id"], prior["top_id"])
+                if prior["target_id"] != prior["top_id"]:
+                    missed.append(row)
+            bridge = self.summary["models"][slug]["bridge"]
+            self.assertEqual(bridge["misses"], len(missed))
+            for name, pair in self.protocol["examples"].items():
+                if pair:
+                    count = sum(row["outputs"][name]["top_id"] == model["tokens"][pair[-1]] for row in missed)
+                    self.assertEqual(count, bridge["variants"][name]["misses_now_last"])
+
+    def test_every_target_has_all_variants_and_compatible_wire_messages(self):
+        protocol = self.protocol
+        expected = set(itertools.product(protocol["examples"], protocol["senders"], protocol["targets"]))
+        self.assertEqual(set(self.data["models"]), set(protocol["models"]))
+        for slug, model in self.data["models"].items():
+            pin = protocol["models"][slug]
+            self.assertEqual({key: model["engine"][key] for key in pin}, pin)
+            rows = model["trials"]
+            self.assertEqual(len(rows), len(expected))
+            self.assertEqual({(row["prompt"], row["context"], row["target"]) for row in rows}, expected)
+            self.assertEqual(set(model["messages"]), set(protocol["senders"]))
+            for sent in model["messages"].values():
+                self.assertEqual(set(sent), set(protocol["targets"]))
+                for messages in sent.values():
+                    self.assertEqual(set(messages), {"residual", "expected", "random"})
+                    for name, wire in messages.items():
+                        received = packet.load(wire)
+                        self.assertEqual(received["model"], pin["model"])
+                        self.assertEqual(received["fingerprint"], pin["fingerprint"])
+                        self.assertEqual(received["dim"], model["engine"]["d_model"])
+                        self.assertEqual(received["count"], 1)
+                        self.assertEqual(received["layer"], 0 if name == "expected" else protocol["layer"])
+                        self.assertNotIn("note", received)
+
+    def test_recorded_scores_use_full_vocabulary_and_the_right_denominator(self):
+        for slug, model in self.data["models"].items():
+            control = {}
+            for name, contexts in self.summary["models"][slug]["reconstruction"].items():
+                for context, result in contexts.items():
+                    rows = [row for row in model["trials"] if row["prompt"] == name and row["context"] == context]
+                    self.assertEqual(result["trials"], len(self.protocol["targets"]))
+                    self.assertEqual(set(result["channels"]), {"text", "expected", "residual", "random", "blank"})
+                    for channel, summary in result["channels"].items():
+                        exact = words = 0
+                        for row in rows:
+                            target = row["target"]
+                            item = row["channels"][channel]
+                            self.assertEqual(item["generated_ids"][0], item["top_id"])
+                            self.assertLessEqual(len(item["generated_ids"]), self.protocol["max_new_tokens"])
+                            self.assertTrue(1 <= item["rank"] <= model["engine"]["vocab_size"])
+                            self.assertTrue(0 <= item["target_p"] <= 1 and 0 <= item["kl_bits"] < math.inf)
+                            hit = item["top_id"] == model["tokens"][target]
+                            self.assertEqual(item["rank"] == 1, hit)
+                            exact += hit
+                            words += item["word"] == target
+                            if channel in ("text", "blank"):
+                                self.assertEqual(control.setdefault((name, target, channel), item), item)
+                        self.assertEqual((exact, words), (summary["exact"], summary["words"]))
+                        for key in ("target_p", "kl_bits"):
+                            self.assertAlmostEqual(summary[key], fmean(row["channels"][channel][key] for row in rows))
+
+    @unittest.skipUnless(HAS_NUMPY, "numpy is not installed")
+    def test_recorded_summary_and_report_reproduce_without_weights(self):
+        self.assertEqual(study.summarize(self.data), self.summary)
+        self.assertEqual(study.report(self.data), (HERE / "results.md").read_text(encoding="utf-8"))

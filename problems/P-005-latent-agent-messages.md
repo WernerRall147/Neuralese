@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | In progress: [EXP-007](../experiments/EXP-007-hidden-card/README.md) tested two roles with shared weights. [EXP-008](../experiments/EXP-008-listener-calibration/README.md) repeated the task with calibrated prompts in two families. Independent observers are still needed |
+| **Status** | In progress: [EXP-007](../experiments/EXP-007-hidden-card/README.md) tested two roles with shared weights. [EXP-008](../experiments/EXP-008-listener-calibration/README.md) calibrated the prompts. [EXP-009](../experiments/EXP-009-open-reconstruction/README.md) removed the candidate list. Independent observers are still needed |
 | **Difficulty** | Medium–hard |
 | **Compute** | CPU |
 | **Builds on** | [P-003](P-003-belief-matching-benchmark.md), [F-007](../findings/F-007-injection-reveals-hidden-content.md) |

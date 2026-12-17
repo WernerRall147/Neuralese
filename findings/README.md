@@ -24,6 +24,7 @@ self-reported or cited.
 | [F-015](F-015-word-vectors-stop-working-in-the-band.md) | Word vectors stop working in the illegible band: behaviour reads them a little deeper than verbalization, then both fail | 1 | [EXP-006](../experiments/EXP-006-dictionary/README.md) |
 | [F-016](F-016-reading-is-not-listening.md) | In a three-card task the dictionary identified 660/660 layer-8 targets, but the listener chose 242/660. Literal text scored below chance | 1 | [EXP-007](../experiments/EXP-007-hidden-card/README.md) |
 | [F-017](F-017-listener-prompt.md) | Copy examples raised English choices from 118 to 658 of 660 on SmolLM2 and 74 to 660 on Qwen. These scores do not transfer directly to unrestricted predictions | 1 | [EXP-008](../experiments/EXP-008-listener-calibration/README.md) |
+| [F-018](F-018-open-reconstruction.md) | Without a list of answers, layer-8 packets recovered 21 to 23 of 24 exact tokens across two checkpoints and two sender contexts. The last-example hypothesis failed its paired test | 1 | [EXP-009](../experiments/EXP-009-open-reconstruction/README.md) |
 
 ## Adding a finding
 

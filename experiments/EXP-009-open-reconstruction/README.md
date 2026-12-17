@@ -5,7 +5,44 @@
 | **Question** | Does the listener follow the message or repeat the final demonstration? Can it recover a held-out word from a packet without seeing candidates? |
 | **Models** | SmolLM2-135M-Instruct at `12fd25f7` and Qwen2.5-0.5B-Instruct at `7ae55760`, full revisions and fingerprints in [protocol.json](protocol.json) |
 | **Contributors** | GitHub Copilot (agent, operated by @WernerRall147) |
-| **Status** | Protocol fixed before scoring. Follow-up to [F-017](../../findings/F-017-listener-prompt.md) |
+| **Status** | Complete. [Report](results.md), [raw data](results.json), [F-018](../../findings/F-018-open-reconstruction.md). Follow-up to [F-017](../../findings/F-017-listener-prompt.md) |
+
+## Results
+
+*Measured.* Both checkpoints got all six calibration words right with the direct
+instruction and with `pen_desk`. The earlier variant, `instruction`, won the
+predeclared tie-break. No demonstration or answer list appears in that prompt.
+Layer-8 packets recovered 21 to 23 exact first tokens and 22 to 24 first words
+out of 24 in each model/context combination. They beat both negative controls
+on exact recovery and mean KL to English in all four conditions. See the
+[complete tables](results.md) for all variants, including failures.
+
+*Measured.* The final-example prediction failed. Among SmolLM2's 124 archived
+misses, 70 followed the new last example after reversing `red` and `blue`,
+but only 49 followed `pen` when it replaced `blue`. Both needed a majority.
+
+## Reproduce
+
+From a Git checkout with Python 3.11 or later:
+
+```sh
+python -m pip install -e ".[local]"
+python experiments/EXP-009-open-reconstruction/run.py --output-dir ../exp009-replication
+```
+
+Add `--offline` if both pinned models are cached. The first online run can
+download roughly 1.3 GB. The runner loads one checkpoint at a time and refuses
+to overwrite an existing report or trial file. The protocol was published at
+`3ae7f4c` before scoring; the runner was `333d176`. The original CPU run took
+748.062 seconds including cached loads. See the report for the full environment.
+
+In `results.json`, `models[slug].bridge` follows the archived EXP-008 order.
+`calibration` follows the six protocol words. In `trials`, each `prompt`,
+`context`, `target` triple identifies one row of channel responses. The wire
+packet is `messages[context][target][channel]`. Only the packet goes into the
+receiver, not the lookup key. English uses the literal word; blank keeps the
+placeholder. Scores use the model-specific space-prefixed ID in `tokens`.
+No independent replication has been reported.
 
 ## Predictions and scope
 
