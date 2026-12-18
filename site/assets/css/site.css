@@ -253,10 +253,15 @@ button.small { padding: 6px 12px; font-size: 0.85rem; }
 .study-links a { padding: 8px 0; color: var(--muted); font-size: 0.9rem; text-decoration: none; }
 .study-links a:hover { color: var(--text); }
 .study-links [aria-current] { color: var(--mint); border-bottom: 2px solid currentColor; }
-@media (max-width: 600px) {
-  .study-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 800px) {
+  .study-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .study-links a { font-size: 0.84rem; }
   .study-links span { display: block; }
+}
+@media (max-width: 480px) {
+  .study-links, .clues .study-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
+  .study-links a { padding-block: 5px; font-size: 0.8rem; }
+  .study-links span { display: inline; }
 }
 .reconstruction :is(.tag, th) { letter-spacing: 0; }
 .reconstruction h1 { margin: 6px 0; font-size: 2rem; }
@@ -284,6 +289,15 @@ button.small { padding: 6px 12px; font-size: 0.85rem; }
 .reuse .inline { max-width: 100%; flex-wrap: wrap; }
 .reuse .inline select { max-width: 100%; }
 .reuse #scope { width: auto; }
+.calibrated #written-gate { margin: 8px 0; }
+.calibrated #written-gate .findings { table-layout: fixed; overflow-wrap: anywhere; }
+.calibrated #freeze-id { margin-top: 10px; }
+.calibrated #received { color: var(--amber); }
+.calibrated #sent { color: var(--mint); }
+.calibrated #checkpoint:disabled { appearance: none; opacity: 1; }
+@media (min-width: 721px) {
+  .calibrated #responses td:is(:nth-child(3), :last-child) { white-space: nowrap; }
+}
 .clues #sent { font-family: inherit; font-size: 1.1rem; line-height: 1.45; }
 .clues #responses { table-layout: fixed; }
 .clues #responses td { overflow-wrap: anywhere; }
@@ -318,7 +332,7 @@ button.small { padding: 6px 12px; font-size: 0.85rem; }
 @media (max-width: 460px) {
   .reconstruction .form-grid { grid-template-columns: minmax(0, 1fr); }
   .reconstruction.clues { padding-top: 10px; }
-  .clues .study-links { gap: 12px; margin-bottom: 12px; }
+  .clues .study-links { margin-bottom: 12px; }
   .clues h1 { font-size: 1.45rem; }
   .clues :is(#setup, #decision) { margin: 10px 0; font-size: 0.875rem; }
   .clues .transmission { padding: 12px 0; gap: 6px; }

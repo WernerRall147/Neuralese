@@ -193,31 +193,68 @@
     changeModel();
   }
 
-  function renderReuse({ models, provenance }) {
-    const { items } = provenance.protocol;
+  function renderCalibration({ gates, provenance }, frozen) {
+    const { protocol } = provenance;
+    const field = $('written-checkpoint');
+    const ratio = (score, metric = 'accepted') => `${score[metric]}/${score.trials}`;
+    $('gate-rule').textContent = `Required: ${protocol.selection_min}/${protocol.selection.length} on selection and ` +
+      `${protocol.validation_min}/${protocol.validation.length} on held-out names. Accepted answers start with the use or a fixed phrase. ` +
+      'Exact counts the canonical word first. Only the winning prompt saw the held-out names.';
+    $('freeze-id').textContent = `Written record SHA-256 (LF): ${provenance.calibration_lf_sha256}`;
+    for (const [slug, gate] of Object.entries(gates)) {
+      const name = provenance.checkpoints[slug].model.split('/').pop().replace(/-Instruct$/, '');
+      field.append(option(slug, name));
+      const status = gate.qualified ? 'replayed' : 'not replayed';
+      $('decision').append(el('span', { text: `${name}: ${ratio(gate.validation)} held out, ${status}.` }), ' ');
+    }
+    field.value = $('checkpoint').value;
+    function review() {
+      const gate = gates[field.value];
+      $('gate-scores').replaceChildren();
+      for (const [name, score] of Object.entries(gate.selection)) {
+        const selected = name === gate.winner;
+        appendRow('gate-scores', selected ? 'residual' : '', [cell(name), cell(ratio(score)), cell(ratio(score, 'strict')),
+          cell(selected ? ratio(gate.validation) : 'Not run'), cell(selected ? ratio(gate.validation, 'strict') : 'Not run')]);
+      }
+      $('validation-heading').textContent = `Held out: ${gate.winner} / ${gate.qualified ? 'qualified' : 'not qualified'}`;
+      $('validation-rows').replaceChildren();
+      frozen.models[field.value].validation.replies.forEach((reply, index) => {
+        const item = protocol.validation[index];
+        appendRow('validation-rows', '', [cell(item.object), cell(firstLine(reply)), cell(item.use)]);
+      });
+    }
+    field.onchange = review;
+    review();
+  }
+
+  function renderReuse({ models, provenance, gates }) {
+    const items = provenance.items ?? provenance.protocol.items;
     const checkpoint = $('checkpoint'), target = $('target'), wording = $('wording');
     const site = $('position'), scope = $('scope'), packet = $('packet-channel');
     const labels = { real: 'Real packet', blank: 'Blank', random: 'Random vector', swapped: 'Swapped packet',
       word: 'Word-only', label: 'Written name', clue: 'Written clue' };
-    const passed = Object.values(models).every(model => model.summary.passed);
-    $('decision').textContent = `Primary use prediction: ${passed ? 'passed' : 'failed'}. `;
-    for (const item of checkpoint.options) {
-      const result = models[item.value].summary.answer.absent;
-      $('decision').append(el('span', { text: `${item.text}: ${result.channels.real.strict}/${result.trials}.` }), ' ');
+    if (!gates) {
+      const passed = Object.values(models).every(model => model.summary.passed);
+      $('decision').textContent = `Primary use prediction: ${passed ? 'passed' : 'failed'}. `;
+      for (const item of checkpoint.options) {
+        const result = models[item.value].summary.answer.absent;
+        $('decision').append(el('span', { text: `${item.text}: ${result.channels.real.strict}/${result.trials}.` }), ' ');
+      }
     }
     $('target-label').textContent = 'Source object';
-    $('sent-label').textContent = 'EXP-010: Name';
-    $('received-label').textContent = 'EXP-011: Use';
+    $('sent-label').textContent = gates ? 'Written name: reply' : 'EXP-010: Name';
+    $('received-label').textContent = gates ? 'Packet: first word' : 'EXP-011: Use';
     $('all-words').textContent = 'Use and naming scores';
     setHeaders('responses', 'Recorded answer and offline use rankings for the selected clue',
       ['Input', 'First line', 'First word', 'Use rank', 'Use probability', 'Best use']);
     setHeaders('totals', 'Generated words and restricted rankings for the selected group',
       ['Input', 'Correct use', 'Mentions', 'Object first', `Best of ${items.length}`]);
-    checkpoint.value = 'qwen2.5-0.5b';
+    if (models['qwen2.5-0.5b']) checkpoint.value = 'qwen2.5-0.5b';
+    checkpoint.disabled = checkpoint.options.length === 1;
+    if (gates) site.options[1].text = 'Earlier item';
     for (const item of items) target.append(option(item.object, item.object));
     target.value = 'compass';
     for (const channel of ['real', 'random', 'swapped']) packet.append(option(channel, labels[channel]));
-    $('listener-input').textContent = provenance.receiver;
 
     function scores() {
       const summary = models[checkpoint.value].summary[site.value][scope.value];
@@ -240,9 +277,19 @@
       const replies = { ...row.responses[site.value], ...row.text, blank: model.blank,
         swapped: donor.responses[site.value].real };
       $('original-clue').replaceChildren(el('strong', { text: 'Original sender clue: ' }), row.clue);
-      $('sent').textContent = row.prior_word ?? 'No word';
-      $('channel-info').textContent = `Same packet / Layer ${model.layer} of ${model.engine.layers}`;
-      $('received').textContent = firstLine(replies.real);
+      $('listener-input').textContent = gates ? gates[checkpoint.value].prompt : provenance.receiver;
+      $('sent').textContent = gates ? firstLine(replies.label) : row.prior_word ?? 'No word';
+      $('channel-info').textContent = `${gates ? 'Original packet' : 'Same packet'} / Layer ${model.layer} of ${model.engine.layers}`;
+      $('received').textContent = gates ? replies.real.first ?? 'No word' : firstLine(replies.real);
+      if (gates) {
+        const { distinct_names: names, conditional } = model.written;
+        const primary = model.summary.answer.absent;
+        const accepted = conditional.accepted;
+        const fraction = accepted.trials ? `${accepted.hits}/${accepted.trials}` : 'n/a';
+        $('name-comparison').textContent = `Written study names: ${names.accepted}/${names.trials} accepted. ` +
+          `On primary trials where the written name worked, packets scored ${fraction} by the same rule. ` +
+          `Exact primary hits: ${model.previous.real.strict}/${primary.trials} before calibration, ${primary.channels.real.strict}/${primary.trials} after.`;
+      }
       const exposure = row.literal ? 'Clue contains the use word.' : 'Clue omits the use word.';
       const primary = !row.literal && site.value === 'answer';
       $('outcome').textContent = `Target use: ${item.use}. First word: ${replies.real.first === item.use ? 'match' : 'miss'}. ` +
@@ -265,8 +312,8 @@
         const channel = packet.value === 'random' ? 'random' : 'real';
         $('sender-input').textContent = provenance.source_sender.replace('{clue}', source.clue);
         $('packet-source').textContent = `EXP-010 row ${source.source_row} / ${channel} / wire SHA-256: ${source.sha256[channel]}`;
-        download({ sender: 'EXP-010 sender', receiver: 'EXP-011 listener',
-          payload_type: 'neuralese_packet', payload: source.packets[channel] }, 'exp011-packet.json');
+        download({ sender: 'EXP-010 sender', receiver: gates ? 'EXP-012 listener' : 'EXP-011 listener',
+          payload_type: 'neuralese_packet', payload: source.packets[channel] }, gates ? 'exp012-packet.json' : 'exp011-packet.json');
       };
       packet.onchange();
       scores();
@@ -281,13 +328,22 @@
     const studies = {
       written: { data: 'open_reconstruction', finding: 'F-018', render: renderWritten },
       clues: { data: 'derived_concepts', finding: 'F-019', render: renderClues },
-      reuse: { data: 'packet_reuse', finding: 'F-020', render: renderReuse }
+      reuse: { data: 'packet_reuse', finding: 'F-020', render: renderReuse },
+      calibrated: { data: 'use_calibration', finding: 'F-021', render: renderReuse }
     };
     const mode = Object.hasOwn(studies, requested) ? requested : 'written';
     const study = studies[mode];
     $(`${mode}-link`).setAttribute('aria-current', 'page');
-    for (const part of document.querySelectorAll('[data-study]')) part.hidden = !part.dataset.study.split(' ').includes(mode);
-    if (mode === 'reuse') {
+    for (const part of document.querySelectorAll('[data-study]')) {
+      const modes = part.dataset.study.split(' ');
+      part.hidden = !modes.includes(mode) && !(mode === 'calibrated' && modes.includes('reuse'));
+    }
+    if (mode === 'calibrated') {
+      document.title = 'Calibrated use questions | Neuralese';
+      $('content').classList.add('clues', 'reuse', 'calibrated');
+      $('question').textContent = 'Can the calibrated receiver tell us the use?';
+      $('setup').textContent = 'Recorded trials. Only receivers that passed on unrelated written names got the original packets.';
+    } else if (mode === 'reuse') {
       document.title = 'Same packet, different question | Neuralese';
       $('content').classList.add('clues', 'reuse');
       $('question').textContent = 'What is this object used for?';
@@ -311,8 +367,13 @@
     $('sources').append('Measured, one run. ', link(finding.id, base + finding.path),
       ' / ', link('Protocol', protocol), ' / ', link('Full report', protocol.replace(/README\.md$/, 'results.md')),
       ' / ', link('Raw trials (JSON)', path));
-    if (mode === 'reuse') $('sources').append(' / ', link('Original packets (JSON)', manifest.data.derived_concepts[0]));
+    if (study.render === renderReuse) $('sources').append(' / ', link('Original packets (JSON)', manifest.data.derived_concepts[0]));
     study.render(data);
+    if (mode === 'calibrated') {
+      const freeze = manifest.data.written_calibration[0];
+      $('sources').append(' / ', link('Written freeze (JSON)', freeze), ' / ', link('EXP-011', 'reconstruction.html?study=reuse'));
+      renderCalibration(data, await load(freeze));
+    }
     $('study').hidden = false;
     $('load-state').hidden = true;
   }

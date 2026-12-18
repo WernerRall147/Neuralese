@@ -9,10 +9,10 @@
   <meta name="description" content="Replay word recovery on SmolLM2 and Qwen, from written words to clues and a new question about the same packet.">
   <link rel="canonical" href="https://wernerrall147.github.io/Neuralese/reconstruction.html">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/site.css?v=exp011">
+  <link rel="stylesheet" href="assets/css/site.css?v=exp012">
   <script src="assets/js/neuralese.js" defer></script>
   <script src="assets/js/views.js" defer></script>
-  <script src="assets/js/reconstruction.js?v=exp011" defer></script>
+  <script src="assets/js/reconstruction.js?v=exp012" defer></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -32,12 +32,32 @@
       <a id="written-link" href="reconstruction.html"><span>EXP-009:</span> Written word</a>
       <a id="clues-link" href="reconstruction.html?study=clues"><span>EXP-010:</span> Clue only</a>
       <a id="reuse-link" href="reconstruction.html?study=reuse"><span>EXP-011:</span> Object use</a>
+      <a id="calibrated-link" href="reconstruction.html?study=calibrated"><span>EXP-012:</span> Calibrated use</a>
     </nav>
     <h1 id="question">Can one vector carry a word?</h1>
     <p class="note" id="setup">The sender saw the written word. The listener shared its weights, but saw no answer list.</p>
     <p id="load-state" role="status">Loading recorded responses...</p>
     <div id="study" hidden>
       <p id="decision" data-study="clues reuse" hidden></p>
+      <details id="written-gate" data-study="calibrated" hidden>
+        <summary>Written calibration and held-out answers</summary>
+        <p class="note" id="gate-rule"></p>
+        <label class="inline">Written checkpoint<select id="written-checkpoint"></select></label>
+        <div class="table-wrap">
+          <table class="findings" aria-label="Prompt selection and validation on unrelated written objects">
+            <thead><tr><th scope="col">Prompt</th><th scope="col">Selection</th><th scope="col">Exact</th><th scope="col">Held out</th><th scope="col">Exact</th></tr></thead>
+            <tbody id="gate-scores"></tbody>
+          </table>
+        </div>
+        <h3 id="validation-heading"></h3>
+        <div class="table-wrap">
+          <table class="findings" aria-labelledby="validation-heading">
+            <thead><tr><th scope="col">Name</th><th scope="col">First line</th><th scope="col">Canonical use</th></tr></thead>
+            <tbody id="validation-rows"></tbody>
+          </table>
+        </div>
+        <p class="meta" id="freeze-id"></p>
+      </details>
       <div class="form-grid">
         <label>Checkpoint<select id="checkpoint"></select></label>
         <label data-study="written">Sender context<select id="context"></select></label>
@@ -56,6 +76,7 @@
         <div><span id="received-label">Receiver output</span><strong id="received"></strong></div>
       </div>
       <p class="meta" id="outcome" role="status"></p>
+      <p class="meta" id="name-comparison" data-study="calibrated" hidden></p>
       <p class="meta" id="other-clue" data-study="clues" hidden></p>
       <div class="table-wrap">
         <table class="findings" aria-label="Recorded receiver output for the chosen target">

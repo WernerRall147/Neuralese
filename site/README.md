@@ -25,7 +25,7 @@ checked by the tests workflow, which also builds the site.
 | Path | What it does |
 |---|---|
 | `index.html`, `assets/js/home.js` | Home page: screenshots, a live example, the EXP-007 hidden-card replay, findings, atlas and EXP-005 charts, open problems |
-| `reconstruction.html`, `assets/js/reconstruction.js` | EXP-009 written-word, EXP-010 clue-only and EXP-011 object-use replays: recorded receiver outputs, controls and packet downloads |
+| `reconstruction.html`, `assets/js/reconstruction.js` | EXP-009 to EXP-012: written-word, clue-only, object-use and calibrated-use replays with controls and packet downloads |
 | `playground.html`, `assets/js/playground.js` | Paste and see: examples, paste or upload JSON, or call an API from the browser |
 | `dictionary.html`, `assets/js/dictionary.js` | The Neuralese Dictionary: every entry with its evidence and packet, searchable, and EXP-006's depth charts |
 | `assets/js/neuralese.js` | The core, with no DOM: a strict JSON parser, transcript analysis and request building, ported from the Python package |
@@ -67,6 +67,11 @@ Data flows in one direction:
   comparison excludes clues that contain the canonical use word. The earlier
   intervention and literal-key cases are diagnostics. Wire hashes cover the ASCII
   packet string, not the downloaded envelope or the weights.
+- **Calibrated use** (`reconstruction.html?study=calibrated`) compares the [EXP-012](../experiments/EXP-012-use-calibration/README.md)
+  written-name control with the original packet. The written checkpoint selector
+  covers both models, including failed validation. The packet selector contains
+  only eligible models. The page fetches the written freeze and the replay on
+  demand; changing the written checkpoint cannot change the replayed receiver.
 - **Links** to files point at the exact commit the site was built from.
 
 ## Rules
