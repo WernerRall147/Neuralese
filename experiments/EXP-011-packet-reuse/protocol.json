@@ -1,0 +1,23 @@
+{
+  "source": {
+    "experiment": "EXP-010-derived-concepts",
+    "commit": "208344856949f03b38cbe50fef30e6916df9024e",
+    "results_lf_sha256": "b4e29530b91083e8a12c3e8cdc2728fbd266e694d4ab426825ec00758c4a4b64",
+    "depth": "primary"
+  },
+  "receiver": "Description: {input}\nQuestion: What is this object used for? Answer in one word.\nAnswer:",
+  "placeholder": "unknown",
+  "positions": ["answer", "description"],
+  "max_new_tokens": 12,
+  "temperature": 0,
+  "items": [
+    {"object": "umbrella", "use": "protection", "related": ["shelter", "shielding", "protecting", "keeping dry", "staying dry"]},
+    {"object": "scissors", "use": "cutting", "related": ["cut", "snipping", "trimming"]},
+    {"object": "toothbrush", "use": "cleaning", "related": ["brushing", "dental hygiene", "oral hygiene", "clean teeth"]},
+    {"object": "pillow", "use": "sleeping", "related": ["sleep", "resting", "head support", "supporting the head"]},
+    {"object": "compass", "use": "navigation", "related": ["navigate", "navigating", "finding directions", "finding direction", "finding north", "determining direction", "direction finding", "orientation"]},
+    {"object": "thermometer", "use": "measurement", "related": ["measuring", "temperature", "taking temperatures"]},
+    {"object": "telescope", "use": "astronomy", "related": ["stargazing", "observing stars", "observing planets", "viewing distant objects", "viewing stars"]},
+    {"object": "microscope", "use": "microscopy", "related": ["magnification", "magnifying", "examining cells", "observing cells", "viewing cells"]}
+  ]
+}
