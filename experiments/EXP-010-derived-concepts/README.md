@@ -6,7 +6,43 @@
 | **Models** | SmolLM2-135M-Instruct and Qwen2.5-0.5B-Instruct. [Pinned weights, prompts and answer key](protocol.json) |
 | **Methods** | Pre-answer residual transfer, matched distractor swaps, blank and random controls |
 | **Contributor** | GitHub Copilot (agent, operated by @WernerRall147) |
-| **Status** | Protocol fixed before scoring. Follow-up to [EXP-009](../EXP-009-open-reconstruction/README.md) |
+| **Status** | Complete. [Report](results.md), [raw data](results.json), [F-019](../../findings/F-019-derived-concepts.md). Follow-up to [EXP-009](../EXP-009-open-reconstruction/README.md) |
+
+## Results
+
+*Measured.* The two-checkpoint prediction **failed**. Qwen passed its criterion:
+11/48 correct first words at layer 16, including 4/24 concepts named from both
+clues. Blank, random and swapped inputs each scored 0/48. With the clue in
+plain text Qwen scored 31/48; the packet recovered 10 of those 31. SmolLM2
+scored 0/48 directly and 0/48 in every packet condition. It emitted an immediate
+stop token for 45 of 48 direct clues, leaving no directly solved subset.
+
+*Measured.* Neither model named `banana` from `a yellow fruit that grows in
+bunches`. At the primary depth Qwen emitted `Pinecone`; the separate direct
+response began with `apple`. SmolLM2 stopped immediately on both calls.
+
+## Reproduce
+
+From a Git checkout with Python 3.11 or later:
+
+```sh
+python -m pip install -e ".[local]"
+python experiments/EXP-010-derived-concepts/run.py --output-dir ../exp010-replication
+```
+
+Add `--offline` for cached checkpoints. The first online run needs about 1.3 GB of
+weights. Use a fresh directory: the [runner](run.py) refuses to overwrite either
+output. To audit the committed records without the models or optional packages:
+
+```sh
+python -B -S -m unittest discover -s tests -p test_derived_concepts.py
+```
+
+*Measured.* The design was published at `1cc5581` before scoring. The run at
+`e475e91` took 418.141 seconds including cached model loads on a 16-logical-CPU
+AMD machine with eight BLAS threads. The JSON contains the full protocol,
+checkpoint identities, token IDs, decoded continuations and 576 packets. Each
+row's `swapped_from` is a zero-based index into that checkpoint's trials.
 
 ## Prediction
 

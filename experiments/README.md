@@ -14,6 +14,7 @@ Findings cite experiments; experiments never depend on findings.
 | [EXP-007](EXP-007-hidden-card/README.md) | Can the listener pick a hidden card, and does an English substitution preserve its response to a packet? | Complete, fixed protocol |
 | [EXP-008](EXP-008-listener-calibration/README.md) | Does calibrating the English listener change the result across prompts, card orders and model families? | Complete, fixed protocol plus exploratory checks |
 | [EXP-009](EXP-009-open-reconstruction/README.md) | Can a listener reconstruct a held-out word from a vector without seeing candidate answers? Do errors follow the last example? | Complete, precommitted protocol |
+| [EXP-010](EXP-010-derived-concepts/README.md) | Can a single pre-answer state carry a label inferred from a description that omits the label? | Complete, joint prediction failed |
 
 ## Running an experiment
 

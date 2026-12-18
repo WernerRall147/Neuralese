@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | In progress: [EXP-007](../experiments/EXP-007-hidden-card/README.md) tested two roles with shared weights. [EXP-008](../experiments/EXP-008-listener-calibration/README.md) calibrated the prompts. [EXP-009](../experiments/EXP-009-open-reconstruction/README.md) removed the candidate list. Independent observers are still needed |
+| **Status** | In progress: [EXP-007](../experiments/EXP-007-hidden-card/README.md) tested two roles with shared weights. [EXP-008](../experiments/EXP-008-listener-calibration/README.md) calibrated the prompts. [EXP-009](../experiments/EXP-009-open-reconstruction/README.md) removed the candidate list. [EXP-010](../experiments/EXP-010-derived-concepts/README.md) gave the sender only a description. Independent observers are still needed |
 | **Difficulty** | Medium–hard |
 | **Compute** | CPU |
 | **Builds on** | [P-003](P-003-belief-matching-benchmark.md), [F-007](../findings/F-007-injection-reveals-hidden-content.md) |
@@ -27,6 +27,9 @@ chain-of-thought monitorability position paper, applied to communication.
   reasoning "might not need to verbalize any of their thoughts".
 - *Measured.* In SmolLM2, static readouts miss content that behaviour reveals
   ([F-007](../findings/F-007-injection-reveals-hidden-content.md)).
+- *Measured.* A same-checkpoint receiver named the object from a pre-answer state
+  on 11/48 Qwen trials and 0/48 SmolLM2 trials. No control recovered a label
+  ([F-019](../findings/F-019-derived-concepts.md)).
 
 ## Suggested approach
 

@@ -14,6 +14,16 @@
 
 </div>
 
+**Research update | 18 December 2026**
+
+*Measured.* The sender saw `a yellow fruit that grows in bunches`, never
+`banana`. From one pre-answer vector, Qwen's receiver said `Pinecone` and
+SmolLM2 stopped. Across 48 clues Qwen named the target 11 times, including
+`compass`, `microscope`, `pillow` and `telescope` from both wordings. Every
+control scored zero. SmolLM2 also scored zero with the full clues, so the
+two-model prediction failed. [Read F-019](findings/F-019-derived-concepts.md)
+or [reproduce EXP-010](experiments/EXP-010-derived-concepts/README.md).
+
 **Research update | 17 December 2026**
 
 Without an answer list, a single layer-8 packet let the receiver recover the
@@ -97,6 +107,7 @@ measured, 2 means independently reproduced.
 | [F-016](findings/F-016-reading-is-not-listening.md) | In a three-card task, the dictionary reader identified 660/660 layer-8 targets. The listener chose 242/660 with the packet, 118/660 with literal text and 220/660 with no message | 1 |
 | [F-017](findings/F-017-listener-prompt.md) | With a calibrated copy prompt, English scored 658/660 on SmolLM2 and 660/660 on Qwen, alongside 660/660 for layer-8 packets on both. Forced choices can mask unrestricted errors | 1 |
 | [F-018](findings/F-018-open-reconstruction.md) | With no candidate list, the correct next token ranked first for 21 to 23 of 24 layer-8 packets. The first complete word matched in 22 to 24. Errors did not consistently follow the last example | 1 |
+| [F-019](findings/F-019-derived-concepts.md) | From a description without the answer word, one pre-answer packet recovered the label on 11/48 Qwen trials and 0/48 SmolLM2 trials. Blank, random and swapped controls all scored zero | 1 |
 
 ### The hidden card
 
