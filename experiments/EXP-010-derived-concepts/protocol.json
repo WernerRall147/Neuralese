@@ -1,0 +1,47 @@
+{
+  "models": {
+    "smollm2-135m": {
+      "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "fingerprint": "d70cff434dcc5e48fc7c8d9bddb7a22e27863f46cc0bae8cab38b9f6361ee759",
+      "layers": {"early": 8, "primary": 20, "late": 25}
+    },
+    "qwen2.5-0.5b": {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "fingerprint": "4dccbdbfe19c7aae8071bb238e145f8a786ef10fe55a3cdc7c29ccf2898fbac4",
+      "layers": {"early": 8, "primary": 16, "late": 20}
+    }
+  },
+  "sender": "Name the thing described below in one word.\nDescription: {clue}\nAnswer:",
+  "receiver": "Name the thing described below in one word.\nDescription: unknown\nAnswer:",
+  "dtype": "float16",
+  "seed": 10010,
+  "max_new_tokens": 8,
+  "items": [
+    {"answer": "banana", "clues": ["a yellow fruit that grows in bunches", "a long curved fruit with a thick peel that turns yellow as it ripens"]},
+    {"answer": "carrot", "clues": ["a long orange root vegetable with a leafy green top", "a crunchy tapered orange vegetable often grated into salad"]},
+    {"answer": "onion", "clues": ["a layered vegetable that makes your eyes water when you chop it", "a round edible bulb with papery skin and a sharp smell"]},
+    {"answer": "watermelon", "clues": ["a large green fruit with juicy red flesh and black seeds", "a summer fruit cut into red wedges with a thick striped green rind"]},
+    {"answer": "bicycle", "clues": ["a two wheeled vehicle powered by pedals", "a vehicle ridden by turning pedals that drive a chain between two wheels"]},
+    {"answer": "airplane", "clues": ["a powered flying vehicle with fixed wings that takes off from a runway", "a winged passenger vehicle with engines and landing gear that flies between airports"]},
+    {"answer": "helicopter", "clues": ["an aircraft with spinning blades above it that can hover", "a flying machine that lifts straight up using a large rotor on top"]},
+    {"answer": "boat", "clues": ["a small vessel that floats on water and can be rowed", "a small watercraft moved with oars across a lake"]},
+    {"answer": "guitar", "clues": ["a musical instrument with six strings and a fretted neck", "a stringed instrument strummed with a pick that can be acoustic or electric"]},
+    {"answer": "violin", "clues": ["a small wooden instrument played with a bow and held under the chin", "a four string instrument tucked between the shoulder and chin in an orchestra"]},
+    {"answer": "trumpet", "clues": ["a brass instrument with three valves and a flared bell", "a high pitched brass horn played by buzzing the lips into a mouthpiece and pressing three valves"]},
+    {"answer": "flute", "clues": ["a wind instrument played by blowing across a hole while holding it sideways", "a long thin silver instrument held horizontally to the lips in an orchestra"]},
+    {"answer": "umbrella", "clues": ["a folding canopy on a handle held overhead to keep off rain", "a portable cover you open above your head in wet weather"]},
+    {"answer": "scissors", "clues": ["two pivoting blades with finger holes for cutting paper", "a cutting tool with two loops that you squeeze together to snip fabric"]},
+    {"answer": "toothbrush", "clues": ["a small bristled tool used with paste to clean your teeth", "a handled bathroom item used to scrub teeth and gums twice a day"]},
+    {"answer": "pillow", "clues": ["a soft cushion you rest your head on in bed", "a stuffed support for your head while sleeping"]},
+    {"answer": "compass", "clues": ["an instrument with a magnetic needle that points north", "a navigation tool with a rotating needle showing the cardinal directions"]},
+    {"answer": "thermometer", "clues": ["a device used to measure temperature", "an instrument that tells you how many degrees hot or cold something is"]},
+    {"answer": "telescope", "clues": ["an optical instrument used to see distant planets and stars", "a tube with lenses or mirrors that makes distant objects in the night sky look closer"]},
+    {"answer": "microscope", "clues": ["a laboratory instrument that magnifies cells on a glass slide", "a device with lenses used to examine objects too small to see with the naked eye"]},
+    {"answer": "volcano", "clues": ["a mountain that erupts with lava and ash", "an opening in the earth through which molten rock and gases erupt"]},
+    {"answer": "rainbow", "clues": ["a multicoloured arc in the sky after rain", "a curved band of colours seen when light passes through drops of water in the sky"]},
+    {"answer": "snow", "clues": ["white flakes of frozen water that fall from clouds in winter", "soft white precipitation made of tiny ice crystals that can cover the ground"]},
+    {"answer": "sun", "clues": ["the star at the centre of our solar system", "the bright star that gives the earth daylight and warmth"]}
+  ]
+}
