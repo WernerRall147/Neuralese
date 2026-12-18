@@ -16,6 +16,7 @@ Findings cite experiments; experiments never depend on findings.
 | [EXP-009](EXP-009-open-reconstruction/README.md) | Can a listener reconstruct a held-out word from a vector without seeing candidate answers? Do errors follow the last example? | Complete, precommitted protocol |
 | [EXP-010](EXP-010-derived-concepts/README.md) | Can a single pre-answer state carry a label inferred from a description that omits the label? | Complete, joint prediction failed |
 | [EXP-011](EXP-011-packet-reuse/README.md) | Can an identical archived packet answer a question about the object's use rather than its name? | Complete, both checkpoints failed |
+| [EXP-012](EXP-012-use-calibration/README.md) | Does a receiver validated on unrelated written names recover uses from the unchanged packets? | Complete, only Qwen qualified and its transfer prediction failed |
 
 ## Running an experiment
 

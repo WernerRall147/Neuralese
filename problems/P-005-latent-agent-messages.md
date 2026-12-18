@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | In progress: [EXP-007](../experiments/EXP-007-hidden-card/README.md) tested two roles with shared weights. [EXP-008](../experiments/EXP-008-listener-calibration/README.md) calibrated the prompts. [EXP-009](../experiments/EXP-009-open-reconstruction/README.md) removed the candidate list. [EXP-010](../experiments/EXP-010-derived-concepts/README.md) gave the sender only a description. [EXP-011](../experiments/EXP-011-packet-reuse/README.md) asked a different question of the same packets. Independent observers are still needed |
+| **Status** | In progress: [EXP-007](../experiments/EXP-007-hidden-card/README.md) tested two roles with shared weights. [EXP-008](../experiments/EXP-008-listener-calibration/README.md) calibrated the prompts. [EXP-009](../experiments/EXP-009-open-reconstruction/README.md) removed the candidate list. [EXP-010](../experiments/EXP-010-derived-concepts/README.md) gave the sender only a description. [EXP-011](../experiments/EXP-011-packet-reuse/README.md) asked a different question of the same packets. [EXP-012](../experiments/EXP-012-use-calibration/README.md) validated the use question on unrelated names before replay. Independent observers are still needed |
 | **Difficulty** | Medium–hard |
 | **Compute** | CPU |
 | **Builds on** | [P-003](P-003-belief-matching-benchmark.md), [F-007](../findings/F-007-injection-reveals-hidden-content.md) |
@@ -33,6 +33,10 @@ chain-of-thought monitorability position paper, applied to communication.
 - *Measured.* Qwen did not switch to the intended use on any of the seven
   primary trials where that same packet had yielded the correct name. The
   written-name control scored only 2/12 ([F-020](../findings/F-020-packet-reuse.md)).
+- *Measured.* After written calibration, Qwen answered `navigation` for the name
+  and the original compass clue but `radio` for the unchanged packet. It gave
+  no accepted use first on the eight primary trials with accepted written-name
+  answers ([F-021](../findings/F-021-use-calibration.md)).
 
 ## Suggested approach
 

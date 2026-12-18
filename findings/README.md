@@ -27,6 +27,7 @@ self-reported or cited.
 | [F-018](F-018-open-reconstruction.md) | Without a list of answers, layer-8 packets recovered 21 to 23 of 24 exact tokens across two checkpoints and two sender contexts. The last-example hypothesis failed its paired test | 1 | [EXP-009](../experiments/EXP-009-open-reconstruction/README.md) |
 | [F-019](F-019-derived-concepts.md) | With no answer word in either prompt, Qwen recovered the label on 11/48 trials and SmolLM2 on 0/48. The two-model prediction failed | 1 | [EXP-010](../experiments/EXP-010-derived-concepts/README.md) |
 | [F-020](F-020-packet-reuse.md) | The same packets elicited the correct use first on 0/12 primary trials per checkpoint. Even written names often elicited another name | 1 | [EXP-011](../experiments/EXP-011-packet-reuse/README.md) |
+| [F-021](F-021-use-calibration.md) | Qwen gave an accepted use for 10/10 held-out written names, but no accepted use first on the eight primary packet trials whose written names worked. SmolLM2 missed the gate | 1 | [EXP-012](../experiments/EXP-012-use-calibration/README.md) |
 
 ## Adding a finding
 

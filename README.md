@@ -16,6 +16,14 @@
 
 **Research update | 18 December 2026**
 
+*Measured.* After calibration, Qwen gave an accepted use for all ten held-out
+written names. It answered `navigation` for both the written word `compass`
+and the magnetic-needle clue. The original vector elicited `radio`. Across the
+eight primary trials with accepted written answers, the same receiver gave
+an accepted use first on 0/8 packets. SmolLM2 missed the written threshold
+and was not replayed. [Read F-021](findings/F-021-use-calibration.md) or
+[reproduce EXP-012](experiments/EXP-012-use-calibration/README.md).
+
 *Measured.* We asked the receiver a different question about **the same packet**.
 Qwen had answered `compass` when asked to name the object. Asked what it was
 used for, it answered `telescope`. Neither checkpoint produced the correct use
@@ -116,6 +124,7 @@ measured, 2 means independently reproduced.
 | [F-018](findings/F-018-open-reconstruction.md) | With no candidate list, the correct next token ranked first for 21 to 23 of 24 layer-8 packets. The first complete word matched in 22 to 24. Errors did not consistently follow the last example | 1 |
 | [F-019](findings/F-019-derived-concepts.md) | From a description without the answer word, one pre-answer packet recovered the label on 11/48 Qwen trials and 0/48 SmolLM2 trials. Blank, random and swapped controls all scored zero | 1 |
 | [F-020](findings/F-020-packet-reuse.md) | Asked for the use instead of the name, both receivers scored 0/12 with unchanged packets. Qwen ranked the right use first among eight on 5/12, but never generated it | 1 |
+| [F-021](findings/F-021-use-calibration.md) | Qwen passed 10/10 written validation cases but still gave the exact use first on 0/12 original packets. SmolLM2 did not qualify for replay | 1 |
 
 ### The hidden card
 

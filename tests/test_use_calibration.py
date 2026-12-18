@@ -136,3 +136,61 @@ class CalibrationTests(unittest.TestCase):
         frozen["models"][second]["validation"]["score"]["accepted"] = 10
         with self.assertRaisesRegex(ValueError, "score"):
             study.check_freeze(frozen, PROTOCOL, BASELINE, forms, pins)
+
+
+class RecordedCalibrationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = json.loads((HERE / "results.json").read_bytes())
+        cls.meta = cls.data["provenance"]
+        cls.freeze = study.checked_json(HERE / "calibration.json", cls.meta["calibration_lf_sha256"])
+        cls.old = study.checked_json(study.BASELINE / "results.json", PROTOCOL["baseline_results_lf_sha256"])
+        cls.archive = study.reuse.load_archive(BASELINE["source"])
+
+    def test_written_gates_precede_replay(self):
+        pins = self.archive["provenance"]["checkpoints"]
+        study.check_freeze(self.freeze, PROTOCOL, BASELINE, study.templates(PROTOCOL, BASELINE), pins)
+        self.assertEqual(self.meta["calibration_lf_sha256"], "602f2085449687352d1f173be3ac1a3ff028dcd7fbfb2714d1b770c42c845cfc")
+        self.assertEqual(self.meta["calibration_commit"], self.freeze["provenance"]["toolkit_commit"])
+        self.assertEqual(self.meta["toolkit_commit"], "507ca2cf2d713ca64348d16cc1a1648f15d95efe")
+        self.assertEqual(self.meta["items"], BASELINE["items"])
+        for meta in (self.meta, self.freeze["provenance"]):
+            self.assertEqual(study.checked_json(HERE / "protocol.json", meta["protocol_lf_sha256"]), meta["protocol"])
+            self.assertEqual(meta["checkpoints"], pins)
+        expected = {slug: study.gate_summary(model, BASELINE) for slug, model in self.freeze["models"].items()}
+        self.assertEqual(self.data["gates"], expected)
+        self.assertEqual(set(self.data["models"]), {slug for slug, gate in expected.items() if gate["qualified"]})
+        self.assertEqual(set(self.data["models"]), {"qwen2.5-0.5b"})
+        self.assertFalse(self.data["passed"])
+        self.assertEqual(study.report(self.data), (HERE / "results.md").read_text(encoding="utf-8"))
+
+    def test_replay_uses_exact_archived_bytes_and_scoring(self):
+        slug = "qwen2.5-0.5b"
+        model = self.data["models"][slug]
+        frozen = self.freeze["models"][slug]
+        before = self.old["models"][slug]
+        for field in ("engine", "positions", "receiver_ids"):
+            self.assertEqual(model[field], frozen[field])
+        for field in ("layer", "use_tokens"):
+            self.assertEqual(model[field], before[field])
+        study.verify_wires(self.archive, BASELINE, slug, model)
+        self.assertEqual(model["previous"], before["summary"]["answer"]["absent"]["channels"])
+        for index, row in enumerate(model["trials"]):
+            self.assertEqual(row["packets"], before["trials"][index]["packets"])
+            for site in study.reuse.POSITIONS:
+                for reply in study.reuse.responses(model, index, site).values():
+                    words = study.reuse.words(reply["text"], reply["ended"])
+                    self.assertEqual(reply["first"], words[0] if words else None)
+                    self.assertTrue(1 <= len(reply["ids"]) <= BASELINE["max_new_tokens"])
+                    self.assertTrue(reply["ended"] or len(reply["ids"]) == BASELINE["max_new_tokens"])
+                    self.assertEqual(set(reply["uses"]), set(model["use_tokens"]))
+        self.assertEqual(study.reuse.summarize(model, BASELINE["items"]), model["summary"])
+        self.assertEqual(study.compare_names(model, BASELINE["items"]), model["written"])
+        self.assertEqual(model["written"]["distinct_names"], {"trials": 8, "accepted": 6, "strict": 3})
+        self.assertEqual(model["written"]["conditional"]["accepted"], {"hits": 0, "trials": 8})
+        self.assertEqual(model["gain"], 0)
+        self.assertFalse(model["passed"])
+        compass = study.reuse.responses(model, 8, "answer")
+        self.assertEqual(compass["real"]["first"], "radio")
+        for channel in ("word", "clue", "label"):
+            self.assertEqual(compass[channel]["first"], "navigation")

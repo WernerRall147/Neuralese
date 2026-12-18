@@ -6,7 +6,59 @@
 | **Models** | SmolLM2-135M-Instruct at `12fd25f7` and Qwen2.5-0.5B-Instruct at `7ae55760`. [Revisions and fingerprints](../EXP-010-derived-concepts/protocol.json) |
 | **Methods** | Disjoint written calibration and validation, then locked same-checkpoint replay |
 | **Contributor** | GitHub Copilot (agent, operated by @WernerRall147) |
-| **Status** | Fixed before calibration. [Prompt candidates, examples and gates](protocol.json). Follow-up to [F-020](../../findings/F-020-packet-reuse.md) |
+| **Status** | Complete. [Design](protocol.json), [written freeze](calibration.json), [report](results.md), [raw replay](results.json), [F-021](../../findings/F-021-use-calibration.md). Follow-up to [F-020](../../findings/F-020-packet-reuse.md) |
+
+## Results
+
+*Measured.* Qwen's `activity` receiver gave an accepted use first on 10/10
+selection and 10/10 held-out names, including 7/10 exact canonical words on
+each. SmolLM2's `pairs` scored 8/10 and 7/10. It missed the second gate, so
+we did not replay its packets. Both decisions were frozen at `507ca2c`.
+
+*Measured.* With the frozen Qwen receiver, the written name `compass`, the
+magnetic-needle clue and the old prediction `compass` each yielded `navigation`.
+The unchanged layer-16 packet instead began with `radio`. Exact use recovery
+remained 0/12, as in EXP-011. Among the eight primary trials on which the written
+name elicited an accepted use, the packet started with an accepted use on 0/8.
+The transfer and joint predictions failed.
+
+## Reproduce
+
+Use a Git checkout, Python 3.11 or later, and a fresh output directory. First
+run **only** the written phase:
+
+```sh
+python -m pip install -e ".[local]"
+python experiments/EXP-012-use-calibration/run.py calibrate --output-dir ../exp012-replication
+```
+
+Preserve the resulting `calibration.json` before replay. Pass the printed LF
+SHA-256, not the hash of another run, to the second command:
+
+```sh
+python experiments/EXP-012-use-calibration/run.py replay --output-dir ../exp012-replication --sha256 YOUR_PRINTED_DIGEST
+```
+
+Add `--offline` to both commands for cached models. The first online run needs
+about 1.3 GB of weights. To replay the published receiver directly instead of
+reselecting a prompt, supply the committed freeze explicitly:
+
+```sh
+python experiments/EXP-012-use-calibration/run.py replay --output-dir ../exp012-frozen --calibration experiments/EXP-012-use-calibration/calibration.json --sha256 602f2085449687352d1f173be3ac1a3ff028dcd7fbfb2714d1b770c42c845cfc
+```
+
+The [runner](run.py) refuses existing output files. To check the committed
+results and archive equality without model libraries or downloads:
+
+```sh
+python -B -S -m unittest discover -s tests -p test_use_calibration.py
+```
+
+*Measured.* The design was published at `8112b0c`, code at `efb5bc0`, and the
+written freeze at `507ca2c` before packet inference. Written calibration took
+177.938 seconds and replay took 189.765 seconds including cached loads, on a
+16-logical-CPU AMD machine with eight BLAS threads. `source_row` indexes EXP-010;
+`swapped_from` indexes the current checkpoint's trial array, both zero-based.
 
 ## Prediction
 
