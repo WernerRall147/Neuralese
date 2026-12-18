@@ -6,13 +6,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Word reconstruction without answer choices | Neuralese</title>
-  <meta name="description" content="Replay EXP-009 on SmolLM2 and Qwen. Compare actual receiver outputs for English, vector packets, random vectors and blank messages.">
+  <meta name="description" content="Replay word recovery on SmolLM2 and Qwen, with the word supplied to the sender in EXP-009 or only a description in EXP-010.">
   <link rel="canonical" href="https://wernerrall147.github.io/Neuralese/reconstruction.html">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/site.css?v=exp009">
+  <link rel="stylesheet" href="assets/css/site.css?v=exp010">
   <script src="assets/js/neuralese.js" defer></script>
   <script src="assets/js/views.js" defer></script>
-  <script src="assets/js/reconstruction.js" defer></script>
+  <script src="assets/js/reconstruction.js?v=exp010" defer></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -28,29 +28,43 @@
     </nav>
   </header>
   <main id="content" class="reconstruction">
-    <p class="tag">EXP-009 / Recorded trials</p>
-    <h1>Can one vector carry a word?</h1>
-    <p class="note">The sender saw the written word. The listener shared its weights, but saw no answer list.</p>
+    <nav class="study-links" aria-label="Recorded trials">
+      <a id="written-link" href="reconstruction.html">EXP-009: Written word</a>
+      <a id="clues-link" href="reconstruction.html?study=clues">EXP-010: Clue only</a>
+    </nav>
+    <h1 id="question">Can one vector carry a word?</h1>
+    <p class="note" id="setup">The sender saw the written word. The listener shared its weights, but saw no answer list.</p>
     <p id="load-state" role="status">Loading recorded responses...</p>
     <div id="study" hidden>
+      <p id="decision" data-study="clues" hidden></p>
       <div class="form-grid">
         <label>Checkpoint<select id="checkpoint"></select></label>
-        <label>Sender context<select id="context"></select></label>
-        <label>Listener prompt<select id="listener"></select></label>
+        <label data-study="written">Sender context<select id="context"></select></label>
+        <label data-study="written">Listener prompt<select id="listener"></select></label>
         <label>Target word<select id="target"></select></label>
+        <label data-study="clues" hidden>Wording<select id="wording"><option value="0">Clue A</option><option value="1">Clue B</option></select></label>
+        <label data-study="clues" hidden>Depth<select id="depth"></select></label>
       </div>
       <div class="transmission" aria-live="polite">
-        <div>Sent<strong id="sent"></strong></div>
+        <div><span id="sent-label">Sent</span><strong id="sent"></strong></div>
         <div id="channel-info"></div>
-        <div>Receiver output<strong id="received"></strong></div>
+        <div><span id="received-label">Receiver output</span><strong id="received"></strong></div>
       </div>
-      <p class="meta" id="outcome"></p>
+      <p class="meta" id="outcome" role="status"></p>
+      <p class="meta" id="other-clue" data-study="clues" hidden></p>
       <div class="table-wrap">
         <table class="findings" aria-label="Recorded receiver output for the chosen target">
           <thead><tr><th scope="col">Channel</th><th scope="col">First token</th><th scope="col">First word</th><th scope="col">Target rank</th><th scope="col">Target p</th><th scope="col">KL bits</th></tr></thead>
           <tbody id="responses"></tbody>
         </table>
       </div>
+      <p class="note" data-study="clues" hidden>Clues A and B show the first complete word on the first line, ignoring case.
+        Only the direct run saw the description in full. The last column counts matches among clues solved directly.</p>
+      <p id="paired" data-study="clues" hidden></p>
+      <details data-study="clues" hidden>
+        <summary>Recorded continuations and token IDs</summary>
+        <pre class="command" id="continuations"></pre>
+      </details>
       <details>
         <summary>Sender, listener and transmitted packets</summary>
         <div class="replay-grid">
@@ -61,6 +75,7 @@
           <label class="inline">Packet<select id="packet-channel"></select></label>
           <a id="export" download>Download envelope (JSON)</a>
         </div>
+        <p class="meta" id="packet-source" data-study="clues" hidden></p>
         <pre class="packet" id="wire"></pre>
         <p class="meta" id="identity"></p>
       </details>
@@ -73,10 +88,12 @@
             <tbody id="totals"></tbody>
           </table>
         </div>
-        <p class="note">Exact token includes the leading space and case. First word ignores case but requires a complete word.
+        <p class="note" data-study="written">Exact token includes the leading space and case. First word ignores case but requires a complete word.
           Target probability and KL use the whole vocabulary. Lower KL means a closer response to written English, even when both answers are wrong.</p>
+        <p class="note" data-study="clues" hidden>Early and late layers are diagnostics. The roles shared a checkpoint and never exchanged packets across models.
+          A pre-answer state could reflect a forming word prediction. A match alone does not establish semantic translation.</p>
       </section>
-      <section aria-labelledby="example-title">
+      <section aria-labelledby="example-title" data-study="written">
         <h2 id="example-title">Did the errors follow the last example?</h2>
         <p id="contrast" class="lead"></p>
         <p class="note">Separate English replay with the original card list. The prediction required a majority in both changes.

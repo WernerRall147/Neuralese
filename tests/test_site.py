@@ -160,10 +160,11 @@ class BuildTests(unittest.TestCase):
 
     def test_scripts_find_their_data(self):
         data = self.site["data"]
-        self.assertEqual(sorted(data), ["atlas", "dictionary", "dictionary_experiment", "hidden_card",
-                        "linear_readouts", "open_reconstruction"])
+        self.assertEqual(sorted(data), ["atlas", "derived_concepts", "dictionary", "dictionary_experiment",
+                        "hidden_card", "linear_readouts", "open_reconstruction"])
         for key, experiment in (("hidden_card", "EXP-007-hidden-card"),
-                    ("open_reconstruction", "EXP-009-open-reconstruction")):
+                    ("open_reconstruction", "EXP-009-open-reconstruction"),
+                    ("derived_concepts", "EXP-010-derived-concepts")):
             replay, = data[key]
             self.assertEqual((self.out / replay).read_bytes(),
                      (ROOT / "experiments" / experiment / "results.json").read_bytes())
