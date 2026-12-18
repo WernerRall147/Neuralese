@@ -25,7 +25,7 @@ checked by the tests workflow, which also builds the site.
 | Path | What it does |
 |---|---|
 | `index.html`, `assets/js/home.js` | Home page: screenshots, a live example, the EXP-007 hidden-card replay, findings, atlas and EXP-005 charts, open problems |
-| `reconstruction.html`, `assets/js/reconstruction.js` | EXP-009 written-word and EXP-010 clue-only replays: recorded receiver outputs, controls and packet downloads |
+| `reconstruction.html`, `assets/js/reconstruction.js` | EXP-009 written-word, EXP-010 clue-only and EXP-011 object-use replays: recorded receiver outputs, controls and packet downloads |
 | `playground.html`, `assets/js/playground.js` | Paste and see: examples, paste or upload JSON, or call an API from the browser |
 | `dictionary.html`, `assets/js/dictionary.js` | The Neuralese Dictionary: every entry with its evidence and packet, searchable, and EXP-006's depth charts |
 | `assets/js/neuralese.js` | The core, with no DOM: a strict JSON parser, transcript analysis and request building, ported from the Python package |
@@ -61,6 +61,12 @@ Data flows in one direction:
   instead. It pairs both descriptions of the same object and compares first words,
   direct-clue successes and controls. Swapped responses and packets use the recorded
   donor index. Downloads have neutral sender and receiver names and no trial metadata.
+- **Object use** (`reconstruction.html?study=reuse`) loads only the [EXP-011](../experiments/EXP-011-packet-reuse/README.md)
+  replay. The old name, compact wire and wire hash come from the archived EXP-010
+  trial. The use answer and the offline use-token ranking are separate. The main
+  comparison excludes clues that contain the canonical use word. The earlier
+  intervention and literal-key cases are diagnostics. Wire hashes cover the ASCII
+  packet string, not the downloaded envelope or the weights.
 - **Links** to files point at the exact commit the site was built from.
 
 ## Rules

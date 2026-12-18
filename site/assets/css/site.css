@@ -253,6 +253,11 @@ button.small { padding: 6px 12px; font-size: 0.85rem; }
 .study-links a { padding: 8px 0; color: var(--muted); font-size: 0.9rem; text-decoration: none; }
 .study-links a:hover { color: var(--text); }
 .study-links [aria-current] { color: var(--mint); border-bottom: 2px solid currentColor; }
+@media (max-width: 600px) {
+  .study-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .study-links a { font-size: 0.84rem; }
+  .study-links span { display: block; }
+}
 .reconstruction :is(.tag, th) { letter-spacing: 0; }
 .reconstruction h1 { margin: 6px 0; font-size: 2rem; }
 .reconstruction select { margin-top: 6px; }
@@ -272,6 +277,13 @@ button.small { padding: 6px 12px; font-size: 0.85rem; }
 .clues #decision { font-variant-numeric: tabular-nums; color: var(--amber); }
 .clues #decision span { display: inline-block; }
 .clues .transmission { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); }
+.reuse #original-clue { margin: 12px 0; }
+.reuse #original-clue strong { color: var(--muted); }
+.reuse .transmission { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+.reuse .transmission #sent { font: 600 1.4rem var(--mono); }
+.reuse .inline { max-width: 100%; flex-wrap: wrap; }
+.reuse .inline select { max-width: 100%; }
+.reuse #scope { width: auto; }
 .clues #sent { font-family: inherit; font-size: 1.1rem; line-height: 1.45; }
 .clues #responses { table-layout: fixed; }
 .clues #responses td { overflow-wrap: anywhere; }
@@ -286,6 +298,10 @@ button.small { padding: 6px 12px; font-size: 0.85rem; }
   .reconstruction.clues .transmission { grid-template-columns: minmax(0, 1fr); }
   .clues .transmission #channel-info { grid-area: auto; text-align: left; }
   .clues .transmission > div:last-child { text-align: left; }
+  .reconstruction.reuse .transmission { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reuse .transmission #channel-info { grid-area: 2 / 1 / 3 / 3; text-align: center; }
+  .reuse .transmission > div:last-child { text-align: right; }
+  .reuse .transmission #sent { font-size: 1rem; }
   .clues progress { max-width: none; }
   .transmission #channel-info { grid-area: 2 / 1 / 3 / 3; }
   .transmission strong { font-size: 1rem; }

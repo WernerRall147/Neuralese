@@ -37,6 +37,7 @@ DATA = {
     "hidden_card": "experiments/EXP-007-hidden-card/results.json",
     "open_reconstruction": "experiments/EXP-009-open-reconstruction/results.json",
     "derived_concepts": "experiments/EXP-010-derived-concepts/results.json",
+    "packet_reuse": "experiments/EXP-011-packet-reuse/results.json",
 }
 DEFAULT_REPOSITORY = "WernerRall147/Neuralese"
 REPOSITORY = re.compile(r"^[A-Za-z0-9][\w.-]*/[\w.-]+$")

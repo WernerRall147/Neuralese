@@ -6,13 +6,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Word reconstruction without answer choices | Neuralese</title>
-  <meta name="description" content="Replay word recovery on SmolLM2 and Qwen, with the word supplied to the sender in EXP-009 or only a description in EXP-010.">
+  <meta name="description" content="Replay word recovery on SmolLM2 and Qwen, from written words to clues and a new question about the same packet.">
   <link rel="canonical" href="https://wernerrall147.github.io/Neuralese/reconstruction.html">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/site.css?v=exp010">
+  <link rel="stylesheet" href="assets/css/site.css?v=exp011">
   <script src="assets/js/neuralese.js" defer></script>
   <script src="assets/js/views.js" defer></script>
-  <script src="assets/js/reconstruction.js?v=exp010" defer></script>
+  <script src="assets/js/reconstruction.js?v=exp011" defer></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -29,22 +29,27 @@
   </header>
   <main id="content" class="reconstruction">
     <nav class="study-links" aria-label="Recorded trials">
-      <a id="written-link" href="reconstruction.html">EXP-009: Written word</a>
-      <a id="clues-link" href="reconstruction.html?study=clues">EXP-010: Clue only</a>
+      <a id="written-link" href="reconstruction.html"><span>EXP-009:</span> Written word</a>
+      <a id="clues-link" href="reconstruction.html?study=clues"><span>EXP-010:</span> Clue only</a>
+      <a id="reuse-link" href="reconstruction.html?study=reuse"><span>EXP-011:</span> Object use</a>
     </nav>
     <h1 id="question">Can one vector carry a word?</h1>
     <p class="note" id="setup">The sender saw the written word. The listener shared its weights, but saw no answer list.</p>
     <p id="load-state" role="status">Loading recorded responses...</p>
     <div id="study" hidden>
-      <p id="decision" data-study="clues" hidden></p>
+      <p id="decision" data-study="clues reuse" hidden></p>
       <div class="form-grid">
         <label>Checkpoint<select id="checkpoint"></select></label>
         <label data-study="written">Sender context<select id="context"></select></label>
         <label data-study="written">Listener prompt<select id="listener"></select></label>
-        <label>Target word<select id="target"></select></label>
-        <label data-study="clues" hidden>Wording<select id="wording"><option value="0">Clue A</option><option value="1">Clue B</option></select></label>
+        <label><span id="target-label">Target word</span><select id="target"></select></label>
+        <label data-study="clues reuse" hidden>Wording<select id="wording"><option value="0">Clue A</option><option value="1">Clue B</option></select></label>
         <label data-study="clues" hidden>Depth<select id="depth"></select></label>
+        <label data-study="reuse" hidden>Packet position<select id="position">
+          <option value="answer">Answer colon</option><option value="description">Before question</option>
+        </select></label>
       </div>
+      <p id="original-clue" data-study="reuse" hidden></p>
       <div class="transmission" aria-live="polite">
         <div><span id="sent-label">Sent</span><strong id="sent"></strong></div>
         <div id="channel-info"></div>
@@ -60,8 +65,10 @@
       </div>
       <p class="note" data-study="clues" hidden>Clues A and B show the first complete word on the first line, ignoring case.
         Only the direct run saw the description in full. The last column counts matches among clues solved directly.</p>
+      <p class="note" data-study="reuse" hidden>Rank and probability refer to the target use token across the full vocabulary.
+        Best use compares only the fixed use tokens after generation. The receiver saw no answer list.</p>
       <p id="paired" data-study="clues" hidden></p>
-      <details data-study="clues" hidden>
+      <details data-study="clues reuse" hidden>
         <summary>Recorded continuations and token IDs</summary>
         <pre class="command" id="continuations"></pre>
       </details>
@@ -75,12 +82,16 @@
           <label class="inline">Packet<select id="packet-channel"></select></label>
           <a id="export" download>Download envelope (JSON)</a>
         </div>
-        <p class="meta" id="packet-source" data-study="clues" hidden></p>
+        <p class="meta" id="packet-source" data-study="clues reuse" hidden></p>
         <pre class="packet" id="wire"></pre>
         <p class="meta" id="identity"></p>
       </details>
       <section aria-labelledby="all-words">
         <h2 id="all-words">Across all test words</h2>
+        <label data-study="reuse" class="inline" hidden>Sender clues<select id="scope">
+          <option value="absent">Use word absent</option><option value="literal">Use word present</option>
+          <option value="all">All clues</option>
+        </select></label>
         <p class="note" id="selection"></p>
         <div class="table-wrap">
           <table class="findings" aria-label="Recovery and response similarity across targets">
@@ -92,6 +103,9 @@
           Target probability and KL use the whole vocabulary. Lower KL means a closer response to written English, even when both answers are wrong.</p>
         <p class="note" data-study="clues" hidden>Early and late layers are diagnostics. The roles shared a checkpoint and never exchanged packets across models.
           A pre-answer state could reflect a forming word prediction. A match alone does not establish semantic translation.</p>
+        <p class="note" data-study="reuse" hidden>The primary test used the answer colon and clues without the use word.
+          A mention includes preregistered phrases on line one. Word-only uses the old first word as text, or blank when missing.
+          The written name and clue are separate text runs. A weak written-name result limits what a packet miss can tell us.</p>
       </section>
       <section aria-labelledby="example-title" data-study="written">
         <h2 id="example-title">Did the errors follow the last example?</h2>
