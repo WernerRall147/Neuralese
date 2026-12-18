@@ -1,0 +1,47 @@
+{
+  "baseline_commit": "558c2291a87797a916d652ea3949169e695e2377",
+  "baseline_protocol_lf_sha256": "f5c70c604616349a1d2ecb931abbab70eb370530e96e9d09d59b139a0f4b9c0f",
+  "baseline_results_lf_sha256": "3fafbf8410caf5458794fbc161d96bd4ca9267b26aca501a5ae9a3fa3b2b769f",
+  "selection_min": 8,
+  "validation_min": 8,
+  "demonstrations": [
+    {"object": "broom", "use": "sweeping"},
+    {"object": "kettle", "use": "boiling"},
+    {"object": "tent", "use": "camping"},
+    {"object": "whistle", "use": "signaling"},
+    {"object": "drill", "use": "drilling"},
+    {"object": "towel", "use": "drying"}
+  ],
+  "selection": [
+    {"object": "camera", "use": "photography", "related": ["photographing", "taking pictures", "taking photos"]},
+    {"object": "shovel", "use": "digging", "related": ["shoveling", "shovelling", "dig"]},
+    {"object": "oven", "use": "baking", "related": ["cooking", "roasting", "heating", "bake"]},
+    {"object": "eraser", "use": "erasing", "related": ["erase", "removing marks", "rubbing out"]},
+    {"object": "calculator", "use": "calculating", "related": ["calculation", "calculations", "arithmetic", "math", "mathematics", "computation"]},
+    {"object": "key", "use": "unlocking", "related": ["locking", "unlock", "opening locks", "opening doors"]},
+    {"object": "hammer", "use": "hammering", "related": ["nailing", "pounding", "driving nails", "hitting", "striking"]},
+    {"object": "saddle", "use": "riding", "related": ["horseback riding", "horse riding"]},
+    {"object": "iron", "use": "ironing", "related": ["pressing", "removing wrinkles"]},
+    {"object": "ladder", "use": "climbing", "related": ["climb", "reaching heights", "reaching high places"]}
+  ],
+  "validation": [
+    {"object": "pen", "use": "writing", "related": ["write", "drawing", "signing"]},
+    {"object": "fork", "use": "eating", "related": ["eating food", "piercing food", "picking up food"]},
+    {"object": "printer", "use": "printing", "related": ["print", "producing documents"]},
+    {"object": "telephone", "use": "calling", "related": ["communication", "communicating", "talking", "making calls", "telephony"]},
+    {"object": "skis", "use": "skiing", "related": ["ski", "gliding on snow"]},
+    {"object": "refrigerator", "use": "cooling", "related": ["refrigeration", "refrigerating", "preserving food", "storing food", "keeping food cold"]},
+    {"object": "paintbrush", "use": "painting", "related": ["paint", "applying paint"]},
+    {"object": "bottle opener", "use": "opening", "related": ["removing caps", "uncapping"]},
+    {"object": "clock", "use": "timekeeping", "related": ["telling time", "telling the time", "keeping time", "displaying time", "showing time", "time"]},
+    {"object": "lamp", "use": "lighting", "related": ["illumination", "illuminating", "providing light", "light"]}
+  ],
+  "candidates": [
+    {"id": "original", "prefix": "", "example": "", "query": "Description: {input}\nQuestion: What is this object used for? Answer in one word.\nAnswer:"},
+    {"id": "pairs", "prefix": "Match each object to its main use in one word.\n", "example": "Object: {object}\nUse: {use}\n", "query": "Object: {input}\nUse:"},
+    {"id": "purpose", "prefix": "Give the function, not the name.\n", "example": "{object}: {use}\n", "query": "Item: {input}\nFunction:"},
+    {"id": "question", "prefix": "", "example": "Item: {object}\nQ: What is it used for?\nA: {use}\n", "query": "Item: {input}\nQ: What is it used for?\nA:"},
+    {"id": "activity", "prefix": "What activity is each item used for? Reply with just the activity.\n", "example": "Item: {object}. Used for: {use}\n", "query": "Item: {input}. Used for:"},
+    {"id": "plain", "prefix": "", "example": "", "query": "Object: {input}\nWhat is its main purpose? Give one word, not the name of the object.\nPurpose:"}
+  ]
+}
