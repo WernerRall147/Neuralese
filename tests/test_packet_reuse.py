@@ -1,7 +1,9 @@
 """EXP-011 archive, receiver and use-question checks without model downloads."""
 
+import hashlib
 import importlib.util
 import json
+import math
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -82,6 +84,76 @@ class ArchiveTests(unittest.TestCase):
         self.assertFalse(study.summarize(model, PROTOCOL["items"])["passed"])
         rows[10]["responses"]["answer"]["real"] = hit
         self.assertFalse(study.summarize(model, PROTOCOL["items"])["compass_a"])
+
+
+class RecordedTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.archive = study.load_archive(PROTOCOL["source"])
+        cls.data = json.loads((HERE / "results.json").read_bytes())
+
+    def test_pinned_evidence_and_report(self):
+        meta = self.data["provenance"]
+        self.assertEqual(meta["protocol"], PROTOCOL)
+        self.assertEqual(meta["protocol_lf_sha256"], study.digest((HERE / "protocol.json").read_text(encoding="utf-8")))
+        self.assertEqual(meta["toolkit_commit"], "6b6c8d62719057f5b2510b9e11397fdce93211ef")
+        self.assertEqual(meta["receiver"], study.fixed_prompt(PROTOCOL))
+        self.assertEqual(meta["checkpoints"], self.archive["provenance"]["checkpoints"])
+        self.assertEqual(set(self.data["models"]), set(meta["checkpoints"]))
+        self.assertEqual(study.report(self.data), (HERE / "results.md").read_text(encoding="utf-8"))
+
+    def test_wire_bytes_old_words_and_swapped_sources(self):
+        for slug, model in self.data["models"].items():
+            prior = self.archive["models"][slug]
+            self.assertEqual(model["engine"], prior["engine"])
+            self.assertEqual(model["layer"], self.archive["provenance"]["checkpoints"][slug]["layers"]["primary"])
+            self.assertEqual(model["positions"], {"description": 2, "answer": len(model["receiver_ids"]) - 1})
+            self.assertEqual(model["receiver_ids"][-1], prior["receiver_ids"][-1])
+            expected = study.source_rows(self.archive, PROTOCOL, slug)
+            for row, original in zip(model["trials"], expected, strict=True):
+                self.assertEqual({name: row[name] for name in original}, original)
+                for channel, wire in row["packets"].items():
+                    self.assertEqual(hashlib.sha256(wire.encode("ascii")).hexdigest(), row["sha256"][channel])
+                    header = study.packet.load(wire)
+                    self.assertEqual(header["fingerprint"], model["engine"]["fingerprint"])
+                    self.assertEqual(header["layer"], model["layer"])
+                    self.assertNotIn("note", header)
+                if row["word_fallback"]:
+                    self.assertEqual(row["text"]["word"], model["blank"])
+
+    def test_generations_and_ranks_reproduce_distinct_scores(self):
+        for slug, model in self.data["models"].items():
+            keys = {item["use"] for item in PROTOCOL["items"]}
+            self.assertEqual(set(model["use_tokens"]), keys)
+            self.assertEqual(len(set(model["use_tokens"].values())), len(keys))
+            for index, row in enumerate(model["trials"]):
+                for site in study.POSITIONS:
+                    recorded = study.responses(model, index, site)
+                    self.assertEqual(set(recorded), set(study.CHANNELS))
+                    self.assertEqual(recorded["swapped"], model["trials"][row["swapped_from"]]["responses"][site]["real"])
+                    for reply in recorded.values():
+                        self.assertTrue(1 <= len(reply["ids"]) <= PROTOCOL["max_new_tokens"])
+                        self.assertTrue(reply["ended"] or len(reply["ids"]) == PROTOCOL["max_new_tokens"])
+                        words = study.words(reply["text"], reply["ended"])
+                        self.assertEqual(reply["first"], words[0] if words else None)
+                        self.assertEqual(set(reply["uses"]), keys)
+                        for use, entry in reply["uses"].items():
+                            self.assertTrue(math.isfinite(entry["logp"]) and entry["logp"] <= 0)
+                            self.assertTrue(1 <= entry["rank"] <= model["engine"]["vocab_size"])
+                            if entry["rank"] == 1:
+                                self.assertEqual(reply["ids"][0], model["use_tokens"][use])
+            summary = study.summarize(model, PROTOCOL["items"])
+            self.assertEqual(summary, model["summary"])
+            self.assertFalse(summary["passed"])
+            for site in study.POSITIONS:
+                self.assertEqual(summary[site]["all"]["channels"]["real"]["strict"], 0)
+                self.assertEqual(summary[site]["all"]["channels"]["real"]["mention"], 0)
+            absent = summary["answer"]["absent"]
+            compass = model["trials"][8]["responses"]["answer"]["real"]
+            outcome = (compass["first"], compass["uses"]["navigation"]["rank"], absent["prior_named"],
+                       absent["switches"], absent["channels"]["real"]["restricted"], absent["channels"]["word"]["strict"])
+            self.assertEqual(outcome, {"qwen2.5-0.5b": ("telescope", 320, 7, 0, 5, 2),
+                                       "smollm2-135m": (None, 2626, 0, 0, 1, 0)}[slug])
 
 
 @unittest.skipUnless(HAS_NUMPY, "numpy is not installed")

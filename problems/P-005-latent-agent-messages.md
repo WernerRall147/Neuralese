@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | In progress: [EXP-007](../experiments/EXP-007-hidden-card/README.md) tested two roles with shared weights. [EXP-008](../experiments/EXP-008-listener-calibration/README.md) calibrated the prompts. [EXP-009](../experiments/EXP-009-open-reconstruction/README.md) removed the candidate list. [EXP-010](../experiments/EXP-010-derived-concepts/README.md) gave the sender only a description. Independent observers are still needed |
+| **Status** | In progress: [EXP-007](../experiments/EXP-007-hidden-card/README.md) tested two roles with shared weights. [EXP-008](../experiments/EXP-008-listener-calibration/README.md) calibrated the prompts. [EXP-009](../experiments/EXP-009-open-reconstruction/README.md) removed the candidate list. [EXP-010](../experiments/EXP-010-derived-concepts/README.md) gave the sender only a description. [EXP-011](../experiments/EXP-011-packet-reuse/README.md) asked a different question of the same packets. Independent observers are still needed |
 | **Difficulty** | Medium–hard |
 | **Compute** | CPU |
 | **Builds on** | [P-003](P-003-belief-matching-benchmark.md), [F-007](../findings/F-007-injection-reveals-hidden-content.md) |
@@ -30,6 +30,9 @@ chain-of-thought monitorability position paper, applied to communication.
 - *Measured.* A same-checkpoint receiver named the object from a pre-answer state
   on 11/48 Qwen trials and 0/48 SmolLM2 trials. No control recovered a label
   ([F-019](../findings/F-019-derived-concepts.md)).
+- *Measured.* Qwen did not switch to the intended use on any of the seven
+  primary trials where that same packet had yielded the correct name. The
+  written-name control scored only 2/12 ([F-020](../findings/F-020-packet-reuse.md)).
 
 ## Suggested approach
 

@@ -15,6 +15,7 @@ Findings cite experiments; experiments never depend on findings.
 | [EXP-008](EXP-008-listener-calibration/README.md) | Does calibrating the English listener change the result across prompts, card orders and model families? | Complete, fixed protocol plus exploratory checks |
 | [EXP-009](EXP-009-open-reconstruction/README.md) | Can a listener reconstruct a held-out word from a vector without seeing candidate answers? Do errors follow the last example? | Complete, precommitted protocol |
 | [EXP-010](EXP-010-derived-concepts/README.md) | Can a single pre-answer state carry a label inferred from a description that omits the label? | Complete, joint prediction failed |
+| [EXP-011](EXP-011-packet-reuse/README.md) | Can an identical archived packet answer a question about the object's use rather than its name? | Complete, both checkpoints failed |
 
 ## Running an experiment
 

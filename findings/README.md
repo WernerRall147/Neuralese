@@ -26,6 +26,7 @@ self-reported or cited.
 | [F-017](F-017-listener-prompt.md) | Copy examples raised English choices from 118 to 658 of 660 on SmolLM2 and 74 to 660 on Qwen. These scores do not transfer directly to unrestricted predictions | 1 | [EXP-008](../experiments/EXP-008-listener-calibration/README.md) |
 | [F-018](F-018-open-reconstruction.md) | Without a list of answers, layer-8 packets recovered 21 to 23 of 24 exact tokens across two checkpoints and two sender contexts. The last-example hypothesis failed its paired test | 1 | [EXP-009](../experiments/EXP-009-open-reconstruction/README.md) |
 | [F-019](F-019-derived-concepts.md) | With no answer word in either prompt, Qwen recovered the label on 11/48 trials and SmolLM2 on 0/48. The two-model prediction failed | 1 | [EXP-010](../experiments/EXP-010-derived-concepts/README.md) |
+| [F-020](F-020-packet-reuse.md) | The same packets elicited the correct use first on 0/12 primary trials per checkpoint. Even written names often elicited another name | 1 | [EXP-011](../experiments/EXP-011-packet-reuse/README.md) |
 
 ## Adding a finding
 

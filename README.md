@@ -16,6 +16,13 @@
 
 **Research update | 18 December 2026**
 
+*Measured.* We asked the receiver a different question about **the same packet**.
+Qwen had answered `compass` when asked to name the object. Asked what it was
+used for, it answered `telescope`. Neither checkpoint produced the correct use
+first on any of the 12 clues that omitted the use word. Even the correct written
+name often failed to elicit a use. [Read F-020](findings/F-020-packet-reuse.md)
+or [reproduce EXP-011](experiments/EXP-011-packet-reuse/README.md).
+
 *Measured.* The sender saw `a yellow fruit that grows in bunches`, never
 `banana`. From one pre-answer vector, Qwen's receiver said `Pinecone` and
 SmolLM2 stopped. Across 48 clues Qwen named the target 11 times, including
@@ -108,6 +115,7 @@ measured, 2 means independently reproduced.
 | [F-017](findings/F-017-listener-prompt.md) | With a calibrated copy prompt, English scored 658/660 on SmolLM2 and 660/660 on Qwen, alongside 660/660 for layer-8 packets on both. Forced choices can mask unrestricted errors | 1 |
 | [F-018](findings/F-018-open-reconstruction.md) | With no candidate list, the correct next token ranked first for 21 to 23 of 24 layer-8 packets. The first complete word matched in 22 to 24. Errors did not consistently follow the last example | 1 |
 | [F-019](findings/F-019-derived-concepts.md) | From a description without the answer word, one pre-answer packet recovered the label on 11/48 Qwen trials and 0/48 SmolLM2 trials. Blank, random and swapped controls all scored zero | 1 |
+| [F-020](findings/F-020-packet-reuse.md) | Asked for the use instead of the name, both receivers scored 0/12 with unchanged packets. Qwen ranked the right use first among eight on 5/12, but never generated it | 1 |
 
 ### The hidden card
 
