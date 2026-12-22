@@ -1,0 +1,13 @@
+{
+  "source_commit": "ae550362ebd7ae065743086f0de140e09226c4bc",
+  "calibration_lf_sha256": "602f2085449687352d1f173be3ac1a3ff028dcd7fbfb2714d1b770c42c845cfc",
+  "results_lf_sha256": "179da29f607af6238aca35f7d2cae58e6fcb0098c89c86b70ccf4c7f6470061e",
+  "checkpoint": "qwen2.5-0.5b",
+  "layer": 16,
+  "positions": {"answer": 75, "description": 71},
+  "sources": ["word", "colon"],
+  "primary": {"source": "word", "site": "answer", "object": "compass", "use": "navigation"},
+  "dtype": "float16",
+  "seed": 10013,
+  "donors": [1, 2, 3, 0, 5, 6, 7, 4]
+}
