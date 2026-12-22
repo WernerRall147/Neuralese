@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import math
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -61,6 +62,87 @@ class FrozenInputsTests(unittest.TestCase):
         self.assertFalse(study.summarize(data, PROTOCOL, items)["decisions"]["word"]["passed"])
         data["self"]["answer"]["reply"] = reply("navigation")
         self.assertFalse(study.summarize(data, PROTOCOL, items)["decisions"]["colon"]["passed"])
+
+
+class RecordedTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = json.loads((HERE / "results.json").read_bytes())
+        cls.meta = cls.data["provenance"]
+        cls.receiver, cls.prior = study.frozen_inputs(PROTOCOL)
+
+    def test_baselines_and_exact_name_boundaries(self):
+        self.assertEqual(self.meta["protocol"], PROTOCOL)
+        self.assertEqual(self.meta["protocol_lf_sha256"], study.reuse.digest((HERE / "protocol.json").read_text(encoding="utf-8")))
+        self.assertEqual(self.meta["toolkit_commit"], "448e898124be4e906c6cb5d44652942729209fa2")
+        self.assertEqual(self.meta["receiver"], study.reuse.fixed_prompt(self.receiver))
+        self.assertEqual(self.meta["template"], self.receiver["receiver"])
+        self.assertEqual(self.meta["items"], self.receiver["items"])
+        for name in ("engine", "receiver_ids", "use_tokens"):
+            self.assertEqual(self.meta[name], self.prior[name])
+        self.assertEqual(self.data["blank"]["ids"], self.prior["blank"]["ids"])
+        ids = self.meta["receiver_ids"]
+        for index, row in enumerate(self.data["trials"]):
+            split = int(self.meta["items"][index]["object"] == "toothbrush")
+            self.assertEqual(row["source_positions"], {"word": 71 + split, "colon": 75 + split})
+            self.assertEqual(row["source_ids"][:71], ids[:71])
+            self.assertEqual(row["source_ids"][72 + split:], ids[72:])
+            self.assertNotEqual(row["source_ids"][71], ids[71])
+            for prior in self.prior["trials"][2 * index:2 * index + 2]:
+                self.assertEqual(row["written"]["ids"], prior["text"]["label"]["ids"])
+
+    def packet_norm(self, wire):
+        self.assertTrue(wire.startswith("NL1:"))
+        header = study.packet.load(wire)
+        self.assertNotIn("note", header)
+        for name in ("model", "fingerprint"):
+            self.assertEqual(header[name], self.meta["engine"][name])
+        self.assertEqual(header["dim"], self.meta["engine"]["d_model"])
+        self.assertEqual((header["layer"], header["count"], header["dtype"]), (16, 1, "float16"))
+        return math.hypot(*header["vectors"][0])
+
+    def test_all_packets_and_continuations(self):
+        replies = [self.data["blank"]]
+        for site in PROTOCOL["positions"]:
+            control = self.data["self"][site]
+            self.packet_norm(control["packet"])
+            replies.append(control["reply"])
+        for index, row in enumerate(self.data["trials"]):
+            replies.append(row["written"])
+            for source in PROTOCOL["sources"]:
+                pair = row["packets"][source]
+                self.assertNotEqual(pair["real"], pair["random"])
+                self.assertTrue(math.isclose(self.packet_norm(pair["real"]), self.packet_norm(pair["random"]),
+                                             rel_tol=0.001))
+                for site in PROTOCOL["positions"]:
+                    outputs = row["responses"][source][site]
+                    self.assertEqual(set(outputs), {"real", "random", "unrounded"} if index == 4 else {"real", "random"})
+                    if index == 4:
+                        self.assertEqual(outputs["real"]["ids"], outputs["unrounded"]["ids"])
+                    replies.extend(outputs.values())
+        self.assertEqual(len(replies), 79)
+        for reply in replies:
+            words = study.reuse.words(reply["text"], reply["ended"])
+            self.assertEqual(reply["first"], words[0] if words else None)
+            self.assertTrue(1 <= len(reply["ids"]) <= self.meta["max_new_tokens"])
+            self.assertTrue(reply["ended"] or len(reply["ids"]) == self.meta["max_new_tokens"])
+            self.assertEqual(set(reply["uses"]), set(self.meta["use_tokens"]))
+            for use, entry in reply["uses"].items():
+                self.assertTrue(math.isfinite(entry["logp"]) and entry["logp"] <= 0)
+                self.assertTrue(1 <= entry["rank"] <= self.meta["engine"]["vocab_size"])
+                if entry["rank"] == 1:
+                    self.assertEqual(reply["ids"][0], self.meta["use_tokens"][use])
+
+    def test_recompute_decisions_and_report(self):
+        summary = study.summarize(self.data, PROTOCOL, self.meta["items"])
+        self.assertEqual(summary, self.data["summary"])
+        self.assertEqual(summary["written"], {"trials": 8, "accepted": 6, "strict": 3})
+        for source, accepted, first in (("word", 0, "empty"), ("colon", 4, "navigation")):
+            self.assertEqual(summary["decisions"][source]["passed"], source == "colon")
+            self.assertEqual(summary["cells"][source]["answer"]["real"]["accepted"], accepted)
+            self.assertEqual(summary["cells"][source]["description"]["real"]["accepted"], 0)
+            self.assertEqual(study.responses(self.data, 4, source, "answer")["real"]["first"], first)
+        self.assertEqual(study.report(self.data), (HERE / "results.md").read_text(encoding="utf-8"))
 
 
 @unittest.skipUnless(HAS_NUMPY, "numpy is not installed")

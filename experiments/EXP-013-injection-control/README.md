@@ -6,7 +6,47 @@
 | **Model** | Qwen2.5-0.5B-Instruct at `7ae55760`. [Full revision and weights](../EXP-010-derived-concepts/protocol.json) |
 | **Methods** | Two source positions crossed with two receiver positions, fresh caches, positive and negative controls |
 | **Contributor** | GitHub Copilot (agent, operated by @WernerRall147) |
-| **Status** | Fixed before scoring. [Inputs and hashes](protocol.json). Follow-up to [F-021](../../findings/F-021-use-calibration.md) |
+| **Status** | Complete. [Inputs and hashes](protocol.json), [report](results.md), [raw trials](results.json), [F-022](../../findings/F-022-injection-control.md). Follow-up to [F-021](../../findings/F-021-use-calibration.md) |
+
+## Results
+
+*Measured.* The written-word prediction **failed**. Replacing the receiver's
+answer colon with the state at `compass` gave the literal text `. (empty)`
+at the start of the response. Across eight objects, no word state elicited
+an accepted use. The separate colon-to-answer control **passed**: `navigation`
+for compass and 4/8 accepted uses overall, including 2/8 exact canonical words.
+Each negative control scored 0/8. Neither source yielded an accepted use at
+the earlier receiver position. For compass all four float32 comparisons gave
+the same token IDs as their float16 packets.
+
+*Interpreted.* The receiver can use some pre-answer states at this site, but
+that does not mean it can compute a use from an arbitrary object state. The
+positive control includes the use cue in the source context.
+
+## Reproduce
+
+From a Git checkout with Python 3.11 or later:
+
+```sh
+python -m pip install -e ".[local]"
+python experiments/EXP-013-injection-control/run.py --output-dir ../exp013-replication
+```
+
+Use `--offline` with the pinned Qwen checkpoint cached. The first online run
+needs about 1 GB of weights. The [runner](run.py) refuses existing outputs or
+changed EXP-012 records. The JSON stores one real and one matched random wire
+per object and source, reused at both sites, plus the two self packets. Each
+`swapped_from` is a zero-based index into `trials`. To audit the committed run
+without weights or optional dependencies:
+
+```sh
+python -B -S -m unittest discover -s tests -p test_injection_control.py
+```
+
+*Measured.* The design was published at `fe36f98`. The run at `448e898` took
+136.453 seconds including the cached load on a 16-logical-CPU AMD machine
+with eight BLAS threads. It reproduced all eight direct written continuations
+and the blank IDs from EXP-012 before the interventions.
 
 ## Predictions
 

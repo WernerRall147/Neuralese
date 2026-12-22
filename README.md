@@ -14,6 +14,15 @@
 
 </div>
 
+**Research update | 22 December 2026**
+
+*Measured.* We held the Qwen receiver fixed and changed where we captured a
+vector. At `compass` the packet produced `. (empty)`. Four tokens later, at
+the colon in `Used for:`, it produced `navigation`. The written-word test
+failed (0/8 accepted uses), while the separate answer-colon control passed
+(4/8, including two exact hits). [Read F-022](findings/F-022-injection-control.md)
+or [reproduce EXP-013](experiments/EXP-013-injection-control/README.md).
+
 **Research update | 18 December 2026**
 
 *Measured.* After calibration, Qwen gave an accepted use for all ten held-out
@@ -125,6 +134,7 @@ measured, 2 means independently reproduced.
 | [F-019](findings/F-019-derived-concepts.md) | From a description without the answer word, one pre-answer packet recovered the label on 11/48 Qwen trials and 0/48 SmolLM2 trials. Blank, random and swapped controls all scored zero | 1 |
 | [F-020](findings/F-020-packet-reuse.md) | Asked for the use instead of the name, both receivers scored 0/12 with unchanged packets. Qwen ranked the right use first among eight on 5/12, but never generated it | 1 |
 | [F-021](findings/F-021-use-calibration.md) | Qwen passed 10/10 written validation cases but still gave the exact use first on 0/12 original packets. SmolLM2 did not qualify for replay | 1 |
+| [F-022](findings/F-022-injection-control.md) | Replacing the same Qwen answer colon gave 0/8 accepted uses from written-word states and 4/8 from the later answer-colon states | 1 |
 
 ### The hidden card
 

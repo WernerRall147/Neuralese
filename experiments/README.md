@@ -17,6 +17,7 @@ Findings cite experiments; experiments never depend on findings.
 | [EXP-010](EXP-010-derived-concepts/README.md) | Can a single pre-answer state carry a label inferred from a description that omits the label? | Complete, joint prediction failed |
 | [EXP-011](EXP-011-packet-reuse/README.md) | Can an identical archived packet answer a question about the object's use rather than its name? | Complete, both checkpoints failed |
 | [EXP-012](EXP-012-use-calibration/README.md) | Does a receiver validated on unrelated written names recover uses from the unchanged packets? | Complete, only Qwen qualified and its transfer prediction failed |
+| [EXP-013](EXP-013-injection-control/README.md) | Can the same layer-16 intervention elicit a use from the written word or the subsequent answer cue? | Complete, primary failed and positive control passed |
 
 ## Running an experiment
 

@@ -28,6 +28,7 @@ self-reported or cited.
 | [F-019](F-019-derived-concepts.md) | With no answer word in either prompt, Qwen recovered the label on 11/48 trials and SmolLM2 on 0/48. The two-model prediction failed | 1 | [EXP-010](../experiments/EXP-010-derived-concepts/README.md) |
 | [F-020](F-020-packet-reuse.md) | The same packets elicited the correct use first on 0/12 primary trials per checkpoint. Even written names often elicited another name | 1 | [EXP-011](../experiments/EXP-011-packet-reuse/README.md) |
 | [F-021](F-021-use-calibration.md) | Qwen gave an accepted use for 10/10 held-out written names, but no accepted use first on the eight primary packet trials whose written names worked. SmolLM2 missed the gate | 1 | [EXP-012](../experiments/EXP-012-use-calibration/README.md) |
+| [F-022](F-022-injection-control.md) | At the same Qwen answer position, written-word states gave 0/8 accepted uses and later answer-colon states gave 4/8. Each negative control scored zero | 1 | [EXP-013](../experiments/EXP-013-injection-control/README.md) |
 
 ## Adding a finding
 

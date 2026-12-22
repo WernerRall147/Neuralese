@@ -37,6 +37,10 @@ chain-of-thought monitorability position paper, applied to communication.
   and the original compass clue but `radio` for the unchanged packet. It gave
   no accepted use first on the eight primary trials with accepted written-name
   answers ([F-021](../findings/F-021-use-calibration.md)).
+- *Measured.* [EXP-013](../experiments/EXP-013-injection-control/README.md)
+  used the same receiver with new packets from written names. At the receiver's
+  final colon, the name states yielded 0/8 accepted uses and the states at the
+  source's own answer colon yielded 4/8 ([F-022](../findings/F-022-injection-control.md)).
 
 ## Suggested approach
 
