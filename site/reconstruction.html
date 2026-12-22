@@ -9,10 +9,10 @@
   <meta name="description" content="Replay word recovery on SmolLM2 and Qwen, from written words to clues and a new question about the same packet.">
   <link rel="canonical" href="https://wernerrall147.github.io/Neuralese/reconstruction.html">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/site.css?v=exp012">
+  <link rel="stylesheet" href="assets/css/site.css?v=exp013">
   <script src="assets/js/neuralese.js" defer></script>
   <script src="assets/js/views.js" defer></script>
-  <script src="assets/js/reconstruction.js?v=exp012" defer></script>
+  <script src="assets/js/reconstruction.js?v=exp013" defer></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -33,12 +33,13 @@
       <a id="clues-link" href="reconstruction.html?study=clues"><span>EXP-010:</span> Clue only</a>
       <a id="reuse-link" href="reconstruction.html?study=reuse"><span>EXP-011:</span> Object use</a>
       <a id="calibrated-link" href="reconstruction.html?study=calibrated"><span>EXP-012:</span> Calibrated use</a>
+      <a id="injection-link" href="reconstruction.html?study=injection"><span>EXP-013:</span> Injection</a>
     </nav>
     <h1 id="question">Can one vector carry a word?</h1>
     <p class="note" id="setup">The sender saw the written word. The listener shared its weights, but saw no answer list.</p>
     <p id="load-state" role="status">Loading recorded responses...</p>
     <div id="study" hidden>
-      <p id="decision" data-study="clues reuse" hidden></p>
+      <p id="decision" data-study="clues reuse injection" hidden></p>
       <details id="written-gate" data-study="calibrated" hidden>
         <summary>Written calibration and held-out answers</summary>
         <p class="note" id="gate-rule"></p>
@@ -65,11 +66,18 @@
         <label><span id="target-label">Target word</span><select id="target"></select></label>
         <label data-study="clues reuse" hidden>Wording<select id="wording"><option value="0">Clue A</option><option value="1">Clue B</option></select></label>
         <label data-study="clues" hidden>Depth<select id="depth"></select></label>
-        <label data-study="reuse" hidden>Packet position<select id="position">
+        <label data-study="injection" hidden>Capture point<select id="capture">
+          <option value="word">Object word</option><option value="colon">Use colon</option>
+        </select></label>
+        <label data-study="reuse injection" hidden>Packet position<select id="position">
           <option value="answer">Answer colon</option><option value="description">Before question</option>
         </select></label>
       </div>
       <p id="original-clue" data-study="reuse" hidden></p>
+      <div class="state-path" data-study="injection" hidden>
+        <div>Source <code id="capture-line"></code></div>
+        <div>Receiver <code id="patch-line"></code></div>
+      </div>
       <div class="transmission" aria-live="polite">
         <div><span id="sent-label">Sent</span><strong id="sent"></strong></div>
         <div id="channel-info"></div>
@@ -88,8 +96,9 @@
         Only the direct run saw the description in full. The last column counts matches among clues solved directly.</p>
       <p class="note" data-study="reuse" hidden>Rank and probability refer to the target use token across the full vocabulary.
         Best use compares only the fixed use tokens after generation. The receiver saw no answer list.</p>
+      <p id="control-note" class="note" data-study="injection" hidden></p>
       <p id="paired" data-study="clues" hidden></p>
-      <details data-study="clues reuse" hidden>
+      <details data-study="clues reuse injection" hidden>
         <summary>Recorded continuations and token IDs</summary>
         <pre class="command" id="continuations"></pre>
       </details>
@@ -103,7 +112,7 @@
           <label class="inline">Packet<select id="packet-channel"></select></label>
           <a id="export" download>Download envelope (JSON)</a>
         </div>
-        <p class="meta" id="packet-source" data-study="clues reuse" hidden></p>
+        <p class="meta" id="packet-source" data-study="clues reuse injection" hidden></p>
         <pre class="packet" id="wire"></pre>
         <p class="meta" id="identity"></p>
       </details>
@@ -127,6 +136,8 @@
         <p class="note" data-study="reuse" hidden>The primary test used the answer colon and clues without the use word.
           A mention includes preregistered phrases on line one. Word-only uses the old first word as text, or blank when missing.
           The written name and clue are separate text runs. A weak written-name result limits what a packet miss can tell us.</p>
+        <p class="note" data-study="injection" hidden>Accepted includes a fixed set of leading phrases. Exact requires the canonical use first.
+          Agreement counts the same first word as the written answer, even if wrong. The later source state may already carry a use prediction.</p>
       </section>
       <section aria-labelledby="example-title" data-study="written">
         <h2 id="example-title">Did the errors follow the last example?</h2>

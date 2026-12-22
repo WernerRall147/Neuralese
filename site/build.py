@@ -40,6 +40,7 @@ DATA = {
     "packet_reuse": "experiments/EXP-011-packet-reuse/results.json",
     "use_calibration": "experiments/EXP-012-use-calibration/results.json",
     "written_calibration": "experiments/EXP-012-use-calibration/calibration.json",
+    "injection_control": "experiments/EXP-013-injection-control/results.json",
 }
 DEFAULT_REPOSITORY = "WernerRall147/Neuralese"
 REPOSITORY = re.compile(r"^[A-Za-z0-9][\w.-]*/[\w.-]+$")

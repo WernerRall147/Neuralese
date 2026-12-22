@@ -253,12 +253,12 @@ button.small { padding: 6px 12px; font-size: 0.85rem; }
 .study-links a { padding: 8px 0; color: var(--muted); font-size: 0.9rem; text-decoration: none; }
 .study-links a:hover { color: var(--text); }
 .study-links [aria-current] { color: var(--mint); border-bottom: 2px solid currentColor; }
-@media (max-width: 800px) {
-  .study-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 980px) {
+  .study-links { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
   .study-links a { font-size: 0.84rem; }
   .study-links span { display: block; }
 }
-@media (max-width: 480px) {
+@media (max-width: 580px) {
   .study-links, .clues .study-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
   .study-links a { padding-block: 5px; font-size: 0.8rem; }
   .study-links span { display: inline; }
@@ -294,7 +294,15 @@ button.small { padding: 6px 12px; font-size: 0.85rem; }
 .calibrated #freeze-id { margin-top: 10px; }
 .calibrated #received { color: var(--amber); }
 .calibrated #sent { color: var(--mint); }
-.calibrated #checkpoint:disabled { appearance: none; opacity: 1; }
+.reconstruction #checkpoint:disabled { appearance: none; opacity: 1; }
+.state-path { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin: 14px 0; }
+.state-path > div { color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+.state-path code { color: var(--text); margin-left: 6px; font-size: 1em; }
+.state-path mark { color: var(--bg); background: var(--mint); padding-block: 2px; }
+.state-path > div:last-child mark { background: var(--amber); }
+.injection .transmission strong { color: var(--text); }
+.injection .transmission .active-source strong { color: var(--mint); }
+.injection .findings td { overflow-wrap: anywhere; }
 @media (min-width: 721px) {
   .calibrated #responses td:is(:nth-child(3), :last-child) { white-space: nowrap; }
 }

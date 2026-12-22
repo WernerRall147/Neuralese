@@ -323,13 +323,105 @@
     update();
   }
 
+  function renderInjection({ provenance, summary, trials, blank, self }) {
+    const { protocol, items, engine, receiver, template } = provenance;
+    const target = $('target'), capture = $('capture'), site = $('position'), packet = $('packet-channel');
+    const sources = { word: 'Object word', colon: 'Use colon' };
+    const sites = { answer: 'Answer colon', description: 'Item slot' };
+    const channels = { real: 'Real packet', blank: 'Blank', self: 'Self', random: 'Random vector', swapped: 'Swapped packet' };
+    const { cells, decisions, written } = summary;
+    const count = written.trials;
+    const decision = name => `${decisions[name].passed ? 'passed' : 'failed'} (${cells[name].answer.real.accepted}/${count} accepted)`;
+    $('decision').textContent = `Word to answer: ${decision('word')}. Colon to answer: ${decision('colon')}.`;
+    $('checkpoint').disabled = true;
+    $('target-label').textContent = 'Written object';
+    for (const item of items) target.append(option(item.object, item.object));
+    target.value = protocol.primary.object;
+    site.options[1].text = sites.description;
+    for (const name of ['real', 'self', 'random', 'swapped']) packet.append(option(name, channels[name]));
+    $('listener-input').textContent = receiver;
+    $('identity').textContent = `${engine.model} / ${engine.revision} / weights SHA-256: ${engine.fingerprint}`;
+    $('all-words').textContent = 'Capture and replacement positions';
+    $('selection').textContent = `Written baseline: ${written.accepted}/${count} accepted, ${written.strict}/${count} exact. ` +
+      'The last column counts accepted hits only where the written input worked.';
+    setHeaders('responses', 'Control responses and scores for the selected intervention',
+      ['Input', 'First word', 'Use rank', 'Use probability', 'Accepted', 'Exact']);
+    setHeaders('totals', 'Real packet outcomes for all four interventions',
+      ['Capture / replacement', 'Accepted', 'Exact', 'Agreement', 'Written hits']);
+
+    function markLine(id, prompt, span, colon) {
+      const line = prompt.split('\n').at(-1);
+      const start = colon ? line.length - 1 : line.indexOf(span);
+      const end = start + (colon ? 1 : span.length);
+      $(id).replaceChildren(line.slice(0, start), el('mark', { text: line.slice(start, end) }), line.slice(end));
+    }
+
+    function update() {
+      const index = target.selectedIndex, item = items[index], row = trials[index], donor = trials[row.swapped_from];
+      const source = capture.value, position = site.value;
+      const outputs = row.responses[source][position], totals = cells[source][position];
+      const replies = { ...outputs, blank, self: self[position].reply, swapped: donor.responses[source][position].real };
+      const sourcePrompt = template.replace('{input}', item.object);
+      const pieces = row.source_positions.word - protocol.positions.description + 1;
+      const split = source === 'word' && pieces > 1 ? ` (last of ${pieces} name tokens)` : '';
+      markLine('capture-line', sourcePrompt, item.object, source === 'colon');
+      markLine('patch-line', receiver, 'unknown', position === 'answer');
+      for (const [name, id] of [['word', 'sent'], ['colon', 'received']]) {
+        $(`${id}-label`).textContent = `From ${sources[name].toLowerCase()}`;
+        const first = row.responses[name][position].real.first;
+        $(id).textContent = first === null ? 'No word' : core.show(first);
+        $(id).parentElement.classList.toggle('active-source', name === source);
+      }
+      $('channel-info').textContent = `${sites[position]} / Layer ${protocol.layer} of ${engine.layers}`;
+      $('outcome').textContent = `Target use: ${item.use}. Written reply: ${row.written.first ?? 'No word'}. ` +
+        `Capture: ${sources[source].toLowerCase()} at ${row.source_positions[source]}${split}. Replacement: ${protocol.positions[position]}.`;
+      $('responses').replaceChildren();
+      const continuations = [continuation('Written baseline', row.written)];
+      for (const [name, label] of Object.entries(channels)) {
+        const reply = replies[name], use = reply.uses[item.use], score = totals[name];
+        appendRow('responses', name === 'real' ? 'residual' : '', [cell(label), cell(reply.first ?? 'No word'),
+          cell(use.rank), cell(probability(Math.exp(use.logp))), meter(score.accepted, count), meter(score.strict, count)]);
+        continuations.push(continuation(label, reply));
+      }
+      if (outputs.unrounded) continuations.push(continuation('Unrounded', outputs.unrounded));
+      $('continuations').textContent = continuations.join('\n\n');
+      $('control-note').textContent = `First word, use rank and probability refer to ${item.object}. Scores cover all objects. ` +
+        `Self replaces the receiver's state with its own rounded state. Swapped source: ${items[row.swapped_from].object}.` +
+        (outputs.unrounded ? ` Unrounded first word: ${core.show(outputs.unrounded.first)}.` : '');
+      $('totals').replaceChildren();
+      for (const [name, sourceLabel] of Object.entries(sources)) {
+        for (const [dest, destLabel] of Object.entries(sites)) {
+          const result = cells[name][dest].real;
+          appendRow('totals', name === source && dest === position ? 'residual' : '',
+            [cell(`${sourceLabel} / ${destLabel}`), meter(result.accepted, count), meter(result.strict, count),
+              meter(result.agreement, count), written.accepted ? meter(result.among_written, written.accepted) : cell('n/a')]);
+        }
+      }
+      packet.onchange = () => {
+        const owner = packet.value === 'swapped' ? row.swapped_from : index;
+        const own = packet.value === 'self';
+        const payload = own ? self[position].packet : trials[owner].packets[source][packet.value === 'random' ? 'random' : 'real'];
+        $('sender-input').textContent = own ? receiver : template.replace('{input}', items[owner].object);
+        const token = own ? protocol.positions[position] : trials[owner].source_positions[source];
+        const origin = packet.value === 'random' ? 'Random direction matched to the source norm' : channels[packet.value];
+        $('packet-source').textContent = `${origin} / source index ${token} / ${engine.d_model} ${protocol.dtype} values`;
+        download({ sender: 'EXP-013 sender', receiver: 'EXP-013 listener',
+          payload_type: 'neuralese_packet', payload }, 'exp013-packet.json');
+      };
+      packet.onchange();
+    }
+    for (const field of [target, capture, site]) field.onchange = update;
+    update();
+  }
+
   async function main() {
     const requested = new URLSearchParams(location.search).get('study');
     const studies = {
       written: { data: 'open_reconstruction', finding: 'F-018', render: renderWritten },
       clues: { data: 'derived_concepts', finding: 'F-019', render: renderClues },
       reuse: { data: 'packet_reuse', finding: 'F-020', render: renderReuse },
-      calibrated: { data: 'use_calibration', finding: 'F-021', render: renderReuse }
+      calibrated: { data: 'use_calibration', finding: 'F-021', render: renderReuse },
+      injection: { data: 'injection_control', finding: 'F-022', render: renderInjection }
     };
     const mode = Object.hasOwn(studies, requested) ? requested : 'written';
     const study = studies[mode];
@@ -338,7 +430,12 @@
       const modes = part.dataset.study.split(' ');
       part.hidden = !modes.includes(mode) && !(mode === 'calibrated' && modes.includes('reuse'));
     }
-    if (mode === 'calibrated') {
+    if (mode === 'injection') {
+      document.title = 'Written-state injection controls | Neuralese';
+      $('content').classList.add('clues', 'reuse', 'injection');
+      $('question').textContent = 'Does the capture point change the answer?';
+      $('setup').textContent = 'Recorded first words from the same receiver. One state came from the written name, the other from the later colon after the use cue.';
+    } else if (mode === 'calibrated') {
       document.title = 'Calibrated use questions | Neuralese';
       $('content').classList.add('clues', 'reuse', 'calibrated');
       $('question').textContent = 'Can the calibrated receiver tell us the use?';
@@ -357,7 +454,8 @@
     const manifest = await load('data/site.json');
     const path = manifest.data[study.data][0];
     const data = await load(path);
-    for (const [slug, model] of Object.entries(data.models)) {
+    const checkpoints = data.models ?? { [data.provenance.protocol.checkpoint]: data.provenance };
+    for (const [slug, model] of Object.entries(checkpoints)) {
       $('checkpoint').append(option(slug, model.engine.model.split('/').pop().replace(/-Instruct$/, '')));
     }
     const base = `https://github.com/${manifest.build.repository}/blob/${manifest.build.commit || 'main'}/`;
@@ -368,6 +466,7 @@
       ' / ', link('Protocol', protocol), ' / ', link('Full report', protocol.replace(/README\.md$/, 'results.md')),
       ' / ', link('Raw trials (JSON)', path));
     if (study.render === renderReuse) $('sources').append(' / ', link('Original packets (JSON)', manifest.data.derived_concepts[0]));
+    if (mode === 'injection') $('sources').append(' / ', link('Frozen receiver', 'reconstruction.html?study=calibrated'));
     study.render(data);
     if (mode === 'calibrated') {
       const freeze = manifest.data.written_calibration[0];
